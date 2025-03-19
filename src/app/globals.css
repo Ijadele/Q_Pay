@@ -46,6 +46,8 @@
 
 :root {
   --radius: 0.625rem;
+  --font-albert-sans: "Albert Sans", sans-serif;
+  --font-rubik: "Rubik", sans-serif;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);
@@ -119,5 +121,6 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'Albert Sans', sans-serif;
   }
 }
