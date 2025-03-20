@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Albert_Sans, Rubik } from "next/font/google";
 import "./globals.css";
-import QueryProvider from "@/providers/query-provider";
+// import QueryProvider from "@/providers/query-provider";
 import { Toaster } from "sonner";
 
 const albertSans = Albert_Sans({
@@ -28,7 +28,9 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${albertSans.variable} ${rubik.variable} antialiased`}>
         <Toaster richColors position="top-right" />
-        <QueryProvider>{children}</QueryProvider>
+        {/* <QueryProvider> */}
+        {children}
+        {/* </QueryProvider> */}
       </body>
     </html>
   );
