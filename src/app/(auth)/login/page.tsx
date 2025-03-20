@@ -1,83 +1,102 @@
 import Logo from "@/components/global/logo";
 import Image from "next/image";
 import React from "react";
-import Link from 'next/link';
-import { FcGoogle } from 'react-icons/fc';
+import Link from "next/link";
+import { FcGoogle } from "react-icons/fc";
 
 const Login = () => {
   return (
-    <main className="flex flex-col items-center min-h-screen ">
+    <main className="flex min-h-screen flex-col items-center">
       {/* Logo Section */}
-      <div className="w-full text-left pt-10 px-8 lg:px-20">
+      <div className="w-full px-8 pt-10 text-left lg:px-20">
         <Logo />
       </div>
-      
-      <div className="flex flex-col md:flex-row items-center lg:items-start justify-between w-full max-w-screen bg-white shadow-lg rounded-lg pt-8">
-        
+
+      <div className="flex w-full max-w-screen flex-col items-center justify-between rounded-lg bg-white pt-8 shadow-lg md:flex-row lg:items-start">
         {/* Illustration Section */}
-        <section className="hidden md:block w-1/2">
-        <Image
-          src="/image/smart-home-control.png"
-          alt="icon"
-          width={1400}
-          height={1400}
-          quality={100}
-        />
+        <section className="hidden w-1/2 md:block">
+          <Image
+            src="/image/smart-home-control.png"
+            alt="icon"
+            width={1400}
+            height={1400}
+            quality={100}
+          />
         </section>
-        
+
         {/* Login Form Section */}
-        <section className="max-w-3xl w-full p-12 lg:px-18 md:w-1/2 lg:pr-30 pt-0">
-          <h1 className="text-3xl font-bold text-center text-[#222222] mb-4">Welcome back</h1>
-          <p className="mb-8 text-sm text-center text-[#9E9E9E]">
-          Welcome back! component variant main layer. Pixel strikethrough style text variant edit italic scale.
+        <section className="w-full max-w-3xl p-12 pt-0 md:w-1/2 lg:px-18 lg:pr-30">
+          <h1 className="mb-4 text-center text-3xl font-bold text-[#222222]">
+            Welcome back
+          </h1>
+          <p className="mb-8 text-center text-sm text-[#9E9E9E]">
+            Welcome back! component variant main layer. Pixel strikethrough
+            style text variant edit italic scale.
           </p>
-          
+
           <form className="space-y-6">
             <div className="font-['Rubik']">
-              <label htmlFor="email" className="block text-sm font-medium text-[#424242]">Email</label>
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-[#424242]"
+              >
+                Email
+              </label>
               <input
                 type="email"
                 id="email"
-                className="w-full p-3 mt-2 border border-[#BDBDBD] rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
+                className="mt-2 w-full rounded-md border border-[#BDBDBD] p-3 focus:ring-2 focus:ring-green-600 focus:outline-none"
                 placeholder="example@example.com"
               />
             </div>
 
             <div className="font-['Rubik']">
-              <label htmlFor="password" className="block text-sm font-medium text-[#424242]">Password</label>
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-[#424242]"
+              >
+                Password
+              </label>
               <input
                 type="password"
                 id="password"
-                className="w-full p-3 mt-2 border border-[#BDBDBD] rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
+                className="mt-2 w-full rounded-md border border-[#BDBDBD] p-3 focus:ring-2 focus:ring-green-600 focus:outline-none"
                 placeholder="••••••••"
               />
             </div>
-            
-            <Link className="flex justify-end text-[#000501] text-sm" href="#">Forgot Password?</Link>
+
+            <Link className="flex justify-end text-sm text-[#000501]" href="#">
+              Forgot Password?
+            </Link>
 
             <button
               type="submit"
-              className="w-full py-3 bg-[#093824] text-white font-['Rubik'] rounded-lg shadow-md hover:bg-[#06291B] transition duration-200"
+              className="w-full rounded-lg bg-[#093824] py-3 font-['Rubik'] text-white shadow-md transition duration-200 hover:bg-[#06291B]"
             >
               Log In
             </button>
           </form>
-          
+
           {/* OR Divider */}
-          <div className="relative justify-center my-6 flex items-center">
+          <div className="relative my-6 flex items-center justify-center">
             <div className="w-1/8 border-t border-gray-400"></div>
-            <span className="px-2 text-sm text-gray-500 bg-white">or</span>
+            <span className="bg-white px-2 text-sm text-gray-500">or</span>
             <div className="w-1/8 border-t border-gray-400"></div>
           </div>
-          
-          <button className="flex items-center justify-center w-full border border-[#BDBDBD] rounded-lg px-4 py-2 text-gray-500 hover:text-white transition">
-            <FcGoogle className="text-2xl mr-2" />
-            <span className="text-[#424242] text-sm font-medium">Log In with Google</span>
+
+          <button className="flex w-full items-center justify-center rounded-lg border border-[#BDBDBD] px-4 py-2 text-gray-500 transition hover:text-white">
+            <FcGoogle className="mr-2 text-2xl" />
+            <span className="text-sm font-medium text-[#424242]">
+              Log In with Google
+            </span>
           </button>
-          
-          <p className="mt-6 text-sm text-center text-gray-600">
-            Don&apos;t have an account?{' '}
-            <Link href="/register" className="font-extrabold text-neutral-900 underline text-blue-500 hover:underline">
+
+          <p className="mt-6 text-center text-sm text-gray-600">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/register"
+              className="font-extrabold text-blue-500 text-neutral-900 underline hover:underline"
+            >
               Sign up for free
             </Link>
           </p>
