@@ -7,6 +7,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import { useLogin } from "@/services/auth";
 
 const LoginSchema = z.object({
   email: z.string().email(),
@@ -16,6 +17,8 @@ const LoginSchema = z.object({
 type LoginType = z.infer<typeof LoginSchema>;
 
 const LoginForm = () => {
+  const { mutateAsync: login } = useLogin();
+
   const {
     register,
     handleSubmit,
@@ -24,9 +27,9 @@ const LoginForm = () => {
     resolver: zodResolver(LoginSchema),
   });
 
-  const onSubmit: SubmitHandler<LoginType> = (data) => {
+  const onSubmit: SubmitHandler<LoginType> = async (data) => {
     try {
-      console.log(data);
+      await login(data);
       toast.success("Login successful");
     } catch (error) {
       toast.error((error as Error).message);
