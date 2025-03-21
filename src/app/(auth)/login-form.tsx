@@ -41,7 +41,7 @@ const LoginForm = () => {
       <h1 className="mb-4 text-center text-3xl font-bold text-[#222222]">
         Welcome back
       </h1>
-      <p className="text-center text-sm text-[#9E9E9E]">
+      <p className="mb-6 text-center text-sm text-[#9E9E9E]">
         Welcome back! component variant main layer. Pixel strikethrough style
         text variant edit italic scale.
       </p>
