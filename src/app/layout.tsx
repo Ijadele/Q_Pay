@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Albert_Sans, Rubik } from "next/font/google";
 import "./globals.css";
+import QueryProvider from "@/providers/query-provider";
+import { Toaster } from "sonner";
 
 const albertSans = Albert_Sans({
   subsets: ["latin"],
@@ -17,13 +19,18 @@ export const metadata: Metadata = {
   description: "Qorepay qr payment solutions",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
-      <body
-        className={`${albertSans.variable} ${rubik.variable} antialiased`}
-      >
-        {children}
+      <body className={`${albertSans.variable} ${rubik.variable} antialiased`}>
+        <QueryProvider>
+          <Toaster richColors position="top-right" />
+          {children}
+        </QueryProvider>
       </body>
     </html>
   );
