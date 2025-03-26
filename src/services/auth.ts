@@ -16,7 +16,13 @@ export const useLogin = () => {
 export const useRegister = () => {
   return useMutation({
     mutationKey: ["register"],
-    mutationFn: async (data: { businessName: string; businessEmail: string; phone: string; password: string; confirmPassword: string; }) => {
+    mutationFn: async (data: {
+      businessName: string;
+      businessEmail: string;
+      phone: string;
+      password: string;
+      confirmPassword: string;
+    }) => {
       try {
         console.log(data);
       } catch (error) {
@@ -24,4 +30,4 @@ export const useRegister = () => {
       }
     },
   });
-}
+};

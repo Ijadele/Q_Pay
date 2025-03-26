@@ -1,3 +1,4 @@
+import Logo from "@/components/global/logo";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
@@ -19,7 +20,12 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <body className="px-4 md:px-8 lg:px-16">{children}</body>
+      <body className="relative mx-auto max-w-7xl">
+        <div className="fixed top-4 left-0 px-4 md:px-8 lg:px-16">
+          <Logo />
+        </div>
+        <main className="px-4 pt-12 md:px-8 lg:px-16">{children}</main>
+      </body>
     </html>
   );
 }
