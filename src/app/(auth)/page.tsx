@@ -4,11 +4,9 @@ import AuthLayout from "@/components/auth/auth-layout";
 
 const page = async () => {
   return (
-    <main className="flex flex-col items-center bg-white">
-      <AuthLayout imageUrl="/image/smart-home-control.png">
-        <LoginForm />
-      </AuthLayout>
-    </main>
+    <AuthLayout imageUrl="/image/smart-home-control.png">
+      <LoginForm />
+    </AuthLayout>
   );
 };
 
