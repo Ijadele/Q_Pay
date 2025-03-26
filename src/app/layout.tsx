@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Albert_Sans, Rubik } from "next/font/google";
+import { Albert_Sans, Rubik, Poppins } from "next/font/google";
 import "./globals.css";
 import QueryProvider from "@/providers/query-provider";
 import { Toaster } from "sonner";
@@ -14,6 +14,13 @@ const rubik = Rubik({
   variable: "--font-rubik",
 });
 
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+  variable: '--font-poppins', // Optional: Enables usage via CSS variables
+});
+
+
 export const metadata: Metadata = {
   title: "Qorepay qr payment",
   description: "Qorepay qr payment solutions",
@@ -26,7 +33,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${albertSans.variable} ${rubik.variable} antialiased`}>
+      <body className={`${albertSans.variable} ${poppins.variable} ${rubik.variable} antialiased`}>
         <QueryProvider>
           <Toaster richColors position="top-right" />
           {children}
