@@ -31,3 +31,19 @@ export const useRegister = () => {
     },
   });
 };
+
+export const useResetPassword = () => {
+  return useMutation({
+    mutationKey: ["reset-password"],
+    mutationFn: async (data: { 
+      password: string; 
+      confirmPassword: string; 
+    }) => {
+      try {
+        console.log(data);
+      } catch (error) {
+        throw new Error((error as Error).message);
+      }
+    },
+  });
+};

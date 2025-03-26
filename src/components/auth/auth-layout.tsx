@@ -9,9 +9,9 @@ interface PageLayoutPropTypes {
 const AuthLayout = ({ imageUrl, children }: PageLayoutPropTypes) => {
   return (
     <main className="flex flex-col items-center bg-white">
-      <article className="flex w-full max-w-screen flex-col items-end justify-between rounded-lg bg-white pt-8 md:flex-row lg:items-start">
+      <article className="flex w-full max-w-screen flex-col items-center justify-between rounded-lg bg-white pt-8 md:flex-row lg:items-start">
         {/* Illustration Section */}
-        <section className="hidden w-9/20 md:block">
+        <section className="hidden w-1/2 md:block">
           <Image
             src={imageUrl}
             alt="icon"

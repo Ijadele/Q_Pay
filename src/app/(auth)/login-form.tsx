@@ -96,13 +96,13 @@ const LoginForm = () => {
           )}
         </div>
 
-        <Link className="flex justify-end text-sm text-[#000501]" href="#">
+        <Link className="flex justify-end text-sm text-[#000501]" href="/forget-password">
           Forgot Password?
         </Link>
 
         <Button
-          className={`w-full cursor-pointer rounded-lg py-3 shadow-md transition duration-200 hover:bg-[#FF6D00]/80 disabled:cursor-not-allowed ${
-            isDirty ? "bg-[#FF6D00] text-white" : "bg-[#E9C7AE] text-[#000501]"
+          className={`w-full cursor-pointer rounded-lg py-6 shadow-md transition duration-200 hover:bg-[#FF6D00]/80 disabled:cursor-not-allowed ${
+            isDirty ? "bg-orange-300 text-[#000501]" : "bg-[#FF6D00] text-white"
           }`}
           disabled={isDirty || isSubmitting}
         >

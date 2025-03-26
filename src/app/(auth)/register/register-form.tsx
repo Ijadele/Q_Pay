@@ -57,7 +57,7 @@ const RegisterForm = () => {
   };
 
   return (
-    <section className="w-full max-w-3xl overflow-y-auto px-12 pt-0 pb-4 font-['Poppins'] md:max-h-[calc(100vh-6rem)] md:w-1/2 lg:px-18 lg:pr-30">
+    <section className="w-full max-w-3xl px-12 pt-0 pb-4 font-['Poppins'] md:max-h-[calc(100vh-6rem)] md:w-1/2 lg:px-18 lg:pr-30">
       <h1 className="mb-4 text-center font-['Rubik'] text-3xl font-bold text-zinc-800">
         Create an Account
       </h1>
@@ -211,7 +211,7 @@ const RegisterForm = () => {
           type="submit"
           disabled={isSubmitting || isDirty}
           className={`w-full rounded-lg py-3 shadow-md transition duration-200 ${
-            isDirty ? "bg-[#FF6D00] text-white" : "bg-[#E9C7AE] text-[#000501]"
+            isDirty ? "bg-[#E9C7AE] text-[#000501]" : "bg-[#FF6D00] text-white"
           } ${isSubmitting ? "cursor-not-allowed opacity-50" : ""}`}
         >
           {isSubmitting ? "Signing In..." : "Sign In"}

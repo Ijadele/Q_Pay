@@ -24,7 +24,8 @@ export default async function RootLayout({
         <div className="fixed top-0 left-0 w-full bg-white px-4 py-4 md:px-8 lg:px-16">
           <Logo />
         </div>
-        <main className="px-4 pt-8 md:px-8 lg:px-16">{children}</main>
+        <main className="px-4 pt-8">{children}</main>
+
       </body>
     </html>
   );
