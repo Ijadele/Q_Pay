@@ -81,7 +81,7 @@ const LoginForm = () => {
             type={showPassword ? "text" : "password"}
             id="password"
             {...register("password")}
-            className="lg:text-md mt-2 w-full rounded-md border border-[#BDBDBD] p-3 text-sm text-[#000501] placeholder:text-[#3C3C434A] focus:ring-1 focus:ring-[#BDBDBD] focus:outline-none"
+            className="lg:text-md mt-2 w-full rounded-md border border-gray-400 p-3 text-sm text-[#000501] placeholder:text-[#3C3C434A] focus:ring-1 focus:ring-[#BDBDBD] focus:outline-none"
             placeholder="••••••••"
           />
           <button
