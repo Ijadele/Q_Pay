@@ -35,7 +35,7 @@ const LoginForm = () => {
     try {
       await login(data);
       toast.success("Login successful");
-      router.push("/onboarding");
+      router.push("/dashboard");
     } catch (error) {
       toast.error((error as Error).message);
     }
@@ -96,15 +96,20 @@ const LoginForm = () => {
           )}
         </div>
 
-        <Link className="flex justify-end text-sm text-[#000501]" href="/forget-password">
+        <Link
+          className="flex justify-end text-sm text-[#000501]"
+          href="/forget-password"
+        >
           Forgot Password?
         </Link>
 
         <Button
-          className={`w-full cursor-pointer rounded-lg py-6 shadow-md transition duration-200 hover:bg-[#FF6D00]/80 disabled:cursor-not-allowed ${
-            isDirty ? "bg-orange-300 text-[#000501]" : "bg-[#FF6D00] text-white"
+          className={`w-full cursor-pointer rounded-lg py-6 shadow-md transition duration-200 hover:bg-orange-500/80 disabled:cursor-not-allowed ${
+            isDirty
+              ? "bg-orange-300 text-[#000501]"
+              : "bg-orange-500 text-white"
           }`}
-          disabled={isDirty || isSubmitting}
+          disabled={!isDirty || isSubmitting}
         >
           Log In
         </Button>
