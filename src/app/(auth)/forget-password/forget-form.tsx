@@ -7,15 +7,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
+import { useForgotPassword } from "@/services/auth";
 
 // Validation schema
 const ForgotPasswordSchema = z.object({
-  businessEmail: z.string().email("Invalid email address"),
+  email: z.string().email("Invalid email address"),
 });
 
 type ForgotPasswordType = z.infer<typeof ForgotPasswordSchema>;
 
 const ForgotPasswordForm = () => {
+  const { mutateAsync: forgotPassword } = useForgotPassword();
   const {
     register,
     handleSubmit,
@@ -27,7 +29,7 @@ const ForgotPasswordForm = () => {
   const onSubmit = async (data: ForgotPasswordType) => {
     try {
       // Simulating API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await forgotPassword({ email: data.email});
       toast.success("Password reset link sent to your email.");
     } catch (error) {
       toast.error("Something went wrong. Please try again.");
@@ -59,8 +61,8 @@ const ForgotPasswordForm = () => {
             placeholder="email@example.com"
             {...register("businessEmail")}
           />
-          {errors.businessEmail && (
-            <p className="text-sm text-red-500">{errors.businessEmail.message}</p>
+          {errors.email && (
+            <p className="text-sm text-red-500">{errors.email.message}</p>
           )}
         </div>
 

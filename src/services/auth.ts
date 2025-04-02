@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import axios from "axios";
 
 export const useLogin = () => {
   return useMutation({
@@ -29,6 +30,20 @@ export const useRegister = () => {
         throw new Error((error as Error).message);
       }
     },
+  });
+};
+
+export const useForgotPassword = () => {
+  return useMutation({
+    mutationKey: ["forgot-password"],
+    mutationFn: async (data: { email: string }) => {
+      try {
+        const response = await axios.post("auth/forgot-password", data)
+        return response.data
+      } catch (error) {
+        throw new Error((error as Error).message);
+      }
+  },
   });
 };
 
