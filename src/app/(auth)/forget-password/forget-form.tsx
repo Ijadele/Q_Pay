@@ -59,7 +59,7 @@ const ForgotPasswordForm = () => {
             type="email"
             className="mt-2 w-full rounded-md border border-[#BDBDBD] p-3 text-sm text-[#000501] placeholder:text-[#3C3C434A] focus:ring-1 focus:ring-[#BDBDBD] focus:outline-none"
             placeholder="email@example.com"
-            {...register("businessEmail")}
+            {...register("email")}
           />
           {errors.email && (
             <p className="text-sm text-red-500">{errors.email.message}</p>

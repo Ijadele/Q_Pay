@@ -13,7 +13,8 @@ import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { useRegister } from "@/services/auth";
 import { Eye, EyeOff } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { SuccessModal } from "@/components/auth/success-modal";
+import { RegisterType } from "@/__types__";
 
 const RegisterSchema = z
   .object({
@@ -28,36 +29,44 @@ const RegisterSchema = z
     path: ["confirmPassword"],
   });
 
-type RegisterType = z.infer<typeof RegisterSchema>;
+type RegisterFormType = z.infer<typeof RegisterSchema>;
 
 const RegisterForm = () => {
   const { mutateAsync: registerUser } = useRegister();
+  const [open, setOpen] = useState(false);
+
   const {
     register,
     handleSubmit,
     control,
     formState: { errors, isDirty, isSubmitting },
-  } = useForm<RegisterType>({
+  } = useForm<RegisterFormType>({
     resolver: zodResolver(RegisterSchema),
     mode: "onChange",
   });
 
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(true);
   const [showConfirmPassword, setShowConfirmPassword] = useState(true);
 
-  const onSubmit: SubmitHandler<RegisterType> = async (data) => {
+  const onSubmit: SubmitHandler<RegisterFormType> = async (data) => {
     try {
-      await registerUser(data);
-      toast.success("Registration successful");
-      router.push("/"); // Redirect to the login page
+      const payload: RegisterType = {
+        email: data.businessEmail,
+        password: data.password,
+        confirmPassword: data.confirmPassword,
+        phone: data.phone,
+        name: data.businessName,
+      };
+      await registerUser(payload);
+      setOpen(true);
     } catch (error) {
       toast.error((error as Error).message);
     }
   };
 
   return (
-    <section className="w-full max-w-3xl px-12 pt-0 pb-4 font-['Poppins'] md:max-h-[calc(100vh-6rem)] md:w-1/2 lg:px-18 lg:pr-30">
+    <section className="h-full w-full max-w-3xl overflow-y-auto pt-0 pb-4 font-['Poppins'] md:max-h-[calc(100vh-6rem)] md:w-1/2 lg:px-18 lg:pr-30">
+      <SuccessModal modalState={open} />
       <h1 className="mb-4 text-center font-['Rubik'] text-3xl font-bold text-zinc-800">
         Create an Account
       </h1>
@@ -209,7 +218,7 @@ const RegisterForm = () => {
 
         <button
           type="submit"
-          disabled={isSubmitting || isDirty}
+          disabled={isSubmitting}
           className={`w-full rounded-lg py-3 shadow-md transition duration-200 ${
             isDirty ? "bg-[#E9C7AE] text-[#000501]" : "bg-[#FF6D00] text-white"
           } ${isSubmitting ? "cursor-not-allowed opacity-50" : ""}`}

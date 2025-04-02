@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Qorepay qr payment login",
@@ -14,7 +15,7 @@ export default async function RootLayout({
   const cookie = (await cookies()).get("token");
 
   if (!cookie) {
-    window.location.href = "/";
+    redirect("/");
   }
 
   return (
