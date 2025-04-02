@@ -47,7 +47,7 @@ export const useForgotPassword = () => {
     mutationFn: async (data: { email: string }) => {
       try {
         const response = await axios.post("auth/forgot-password", data)
-        return response.data
+        return response.data;
       } catch (error) {
         throw new Error((error as Error).message);
       }
@@ -60,7 +60,8 @@ export const useResetPassword = () => {
     mutationKey: ["reset-password"],
     mutationFn: async (data: { password: string; confirmPassword: string }) => {
       try {
-        console.log(data);
+        const response = await axios.post("auth/forgot-password", data);
+        return response.data;
       } catch (error) {
         throw new Error((error as Error).message);
       }

@@ -44,7 +44,7 @@ const ResetPassword = () => {
     try {
       await resetPassword(data);
       toast.success("Password reset successful");
-      router.push("/login"); // Redirect to login page
+      router.push("/"); // Redirect to login page
     } catch (error) {
       toast.error((error as Error).message);
     }
@@ -105,10 +105,8 @@ const ResetPassword = () => {
           </div>
 
           <div className="flex mt-12 justify-end text-sm">
-          <Button className="bg-orange-200 w-1/2 text-gray-600" asChild>
-            <Link href="/">
+          <Button className="bg-orange-200 w-1/2 text-gray-600" disabled={isSubmitting}>
             {isSubmitting ? "Resetting..." : "Next"}
-            </Link>
           </Button>
         </div>
         </form>

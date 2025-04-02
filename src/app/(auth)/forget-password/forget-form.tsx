@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useForgotPassword } from "@/services/auth";
+import { useRouter } from "next/navigation";
 
 // Validation schema
 const ForgotPasswordSchema = z.object({
@@ -17,6 +18,7 @@ const ForgotPasswordSchema = z.object({
 type ForgotPasswordType = z.infer<typeof ForgotPasswordSchema>;
 
 const ForgotPasswordForm = () => {
+  const router = useRouter();
   const { mutateAsync: forgotPassword } = useForgotPassword();
   const {
     register,
@@ -31,6 +33,7 @@ const ForgotPasswordForm = () => {
       // Simulating API call
       await forgotPassword({ email: data.email});
       toast.success("Password reset link sent to your email.");
+      router.push('/recovery')
     } catch (error) {
       toast.error("Something went wrong. Please try again.");
     }
@@ -68,8 +71,8 @@ const ForgotPasswordForm = () => {
 
         {/* Submit Button */}
         <div className="mt-12 flex justify-end text-sm">
-          <Button type="submit" className="w-1/2 bg-orange-200 text-gray-600" disabled={isSubmitting} asChild>
-            <Link href='/recovery'>{isSubmitting ? "Processing..." : "Next"}</Link>
+          <Button type="submit" className="w-1/2 bg-orange-200 text-gray-600" disabled={isSubmitting}>
+            {isSubmitting ? "Processing..." : "Next"}
           </Button>
         </div>
       </form>
