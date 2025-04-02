@@ -42,18 +42,11 @@ const ResetPassword = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  useEffect(() => {
-    if (!token) {
-      toast.error("Invalid or missing token.");
-    }
-  }, [token]);
-
   const onSubmit: SubmitHandler<ResetPasswordType> = async (data) => {
     if (!token) {
-      toast.error("Invalid or expired reset token.");
+      toast.error("Invalid or expired reset link. Please request a new one.");
       return;
     }
-
     try {
       await resetPassword({ ...data, token });
       toast.success("Password reset successful");

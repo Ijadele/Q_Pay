@@ -1,4 +1,4 @@
-import { LoginResponseType, RegisterType, SignupResponseType } from "@/__types__";
+import { ForgotPasswordResponseType, ForgetPasswordType, LoginResponseType, RegisterType, ResetPasswordResponseType, ResetPasswordType, SignupResponseType } from "@/__types__";
 import { setCookie } from "@/lib/encryption";
 import { useMutation } from "@tanstack/react-query";
 import axios from "@/config/axios";
@@ -44,9 +44,9 @@ export const useRegister = () => {
 export const useForgotPassword = () => {
   return useMutation({
     mutationKey: ["forgot-password"],
-    mutationFn: async (data: { email: string }) => {
+    mutationFn: async (data: ForgetPasswordType) => {
       try {
-        const response = await axios.post("auth/forgot-password", data)
+        const response = await axios.post<ForgotPasswordResponseType>("auth/forgot-password", data)
         return response.data;
       } catch (error) {
         throw new Error((error as Error).message);
@@ -58,13 +58,11 @@ export const useForgotPassword = () => {
 export const useResetPassword = () => {
   return useMutation({
     mutationKey: ["reset-password"],
-    mutationFn: async (data: { password: string; confirmPassword: string;  token: string}) => {
+    mutationFn: async (data: ResetPasswordType & { token: string}) => {
       try {
-        const response = await axios.post("auth/forgot-password", data, {
-          headers: {
-            Authorization: `Bearer ${data.token}`
-          }
-        });
+        const response = await axios.post<ResetPasswordResponseType>("auth/forgot-password", data);
+        setCookie("token", response.data.data?.token || "");
+        setCookie("businessInfo", JSON.stringify(response.data.data));
         return response.data;
       } catch (error) {
         throw new Error((error as Error).message);

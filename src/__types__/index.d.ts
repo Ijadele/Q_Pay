@@ -56,3 +56,32 @@ interface RegisterType {
   phone: string;
   name: string;
 }
+
+// Forgot Password Request Type
+export interface ForgetPasswordType {
+  email: string;
+}
+
+// Forgot Password Response Type
+export interface ForgotPasswordResponseType {
+  status: 201;
+  success: true;
+  message: string;
+}
+
+// Reset Password Request Type
+export interface ResetPasswordType {
+  password: string;
+  confirmPassword: string;
+  token: string;
+}
+
+// Reset Password Response Type
+export interface ResetPasswordResponseType {
+  status: 200;
+  success: true;
+  message: string;
+  data: {
+    token?: string;
+  };
+}
