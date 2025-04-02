@@ -28,7 +28,7 @@ const RegisterSchema = z
     path: ["confirmPassword"],
   });
 
-type RegisterType = z.infer<typeof RegisterSchema>;
+type RegisterFormType = z.infer<typeof RegisterSchema>;
 
 const RegisterForm = () => {
   const { mutateAsync: registerUser } = useRegister();
@@ -39,7 +39,7 @@ const RegisterForm = () => {
     handleSubmit,
     control,
     formState: { errors, isDirty, isSubmitting },
-  } = useForm<RegisterType>({
+  } = useForm<RegisterFormType>({
     resolver: zodResolver(RegisterSchema),
     mode: "onChange",
   });
@@ -47,9 +47,16 @@ const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(true);
   const [showConfirmPassword, setShowConfirmPassword] = useState(true);
 
-  const onSubmit: SubmitHandler<RegisterType> = async (data) => {
+  const onSubmit: SubmitHandler<RegisterFormType> = async (data) => {
     try {
-      await registerUser(data);
+      const payload: RegisterType = {
+        email: data.businessEmail,
+        password: data.password,
+        confirmPassword: data.confirmPassword,
+        phone: data.phone,
+        name: data.businessName,
+      };
+      await registerUser(payload);
       setOpen(true);
     } catch (error) {
       toast.error((error as Error).message);
@@ -57,7 +64,7 @@ const RegisterForm = () => {
   };
 
   return (
-    <section className="h-full w-full max-w-3xl overflow-y-auto px-12 pt-0 pb-4 font-['Poppins'] md:max-h-[calc(100vh-6rem)] md:w-1/2 lg:px-18 lg:pr-30">
+    <section className="h-full w-full max-w-3xl overflow-y-auto pt-0 pb-4 font-['Poppins'] md:max-h-[calc(100vh-6rem)] md:w-1/2 lg:px-18 lg:pr-30">
       <SuccessModal modalState={open} />
       <h1 className="mb-4 text-center font-['Rubik'] text-3xl font-bold text-zinc-800">
         Create an Account
@@ -210,7 +217,7 @@ const RegisterForm = () => {
 
         <button
           type="submit"
-          // disabled={isSubmitting || isDirty}
+          disabled={isSubmitting}
           className={`w-full rounded-lg py-3 shadow-md transition duration-200 ${
             isDirty ? "bg-[#E9C7AE] text-[#000501]" : "bg-[#FF6D00] text-white"
           } ${isSubmitting ? "cursor-not-allowed opacity-50" : ""}`}

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface Props {
   modalState: boolean;
@@ -11,6 +11,8 @@ interface Props {
 
 export function SuccessModal({ modalState }: Props) {
   const [open, setOpen] = useState(modalState);
+
+  useEffect(() => setOpen(modalState), [modalState]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
