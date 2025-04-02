@@ -58,9 +58,13 @@ export const useForgotPassword = () => {
 export const useResetPassword = () => {
   return useMutation({
     mutationKey: ["reset-password"],
-    mutationFn: async (data: { password: string; confirmPassword: string }) => {
+    mutationFn: async (data: { password: string; confirmPassword: string;  token: string}) => {
       try {
-        const response = await axios.post("auth/forgot-password", data);
+        const response = await axios.post("auth/forgot-password", data, {
+          headers: {
+            Authorization: `Bearer ${data.token}`
+          }
+        });
         return response.data;
       } catch (error) {
         throw new Error((error as Error).message);

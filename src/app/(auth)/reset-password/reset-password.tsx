@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -37,12 +37,25 @@ const ResetPassword = () => {
   });
 
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const token = searchParams.get("token");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  useEffect(() => {
+    if (!token) {
+      toast.error("Invalid or missing token.");
+    }
+  }, [token]);
+
   const onSubmit: SubmitHandler<ResetPasswordType> = async (data) => {
+    if (!token) {
+      toast.error("Invalid or expired reset token.");
+      return;
+    }
+
     try {
-      await resetPassword(data);
+      await resetPassword({ ...data, token });
       toast.success("Password reset successful");
       router.push("/"); // Redirect to login page
     } catch (error) {
