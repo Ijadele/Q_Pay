@@ -1,5 +1,4 @@
 import Error from "@/components/auth/error";
-import Verification from "@/components/auth/verification";
 import { Button } from "@/components/ui/button";
 import React from "react";
 
@@ -11,10 +10,9 @@ const NotFound = () => {
           title="Oh No! Error 404"
           subtext="Please check your email for Oops! That page seems to have taken a detour. Let us guide you back to your destination."
         />
-        <div className="mt-4">
-          <Button aria-label="Contact Support">Contact Support</Button>
-        </div>
-        <p className="text-yellow-1000 text-5xl font-bold">hello world</p>
+        <Button aria-label="Contact Support" className="mt-4">
+          Contact Support
+        </Button>
       </div>
     </section>
   );
