@@ -1,10 +1,10 @@
 import Image from "next/image";
 import React from "react";
 
-const Logo = () => {
+const Logo = ({ secondary = true }: { secondary?: boolean }) => {
   return (
     <Image
-      src="/image/logo.png"
+      src={secondary ? "/image/QR icon.png" : "/image/logo.png"}
       alt="logo"
       width={600}
       height={600}

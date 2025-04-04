@@ -26,8 +26,10 @@ export default async function RootLayout({
       <body className="bg-gray-100">
         <SidebarProvider>
           <AppSidebar />
-          <Navbar />
-          <main>{children}</main>
+          <main className="flex h-screen flex-col overflow-hidden bg-gray-100">
+            <Navbar />
+            {children}
+          </main>
         </SidebarProvider>
       </body>
     </html>

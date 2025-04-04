@@ -1,7 +1,47 @@
+import { Bell } from "lucide-react";
+import Image from "next/image";
 import React from "react";
+import { Input } from "../ui/input";
 
 const Navbar = () => {
-  return <div>Navbar</div>;
+  return (
+    <header className="flex items-center justify-between border-b bg-white px-6 py-4">
+      <h1 className="text-2xl font-bold">Product</h1>
+      <div className="flex items-center gap-4">
+        <div className="relative">
+          <Input
+            type="search"
+            placeholder="Search product name"
+            className="w-[240px] rounded-full pl-10"
+          />
+          <svg
+            className="absolute top-1/2 left-3 -translate-y-1/2 transform text-gray-400"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </div>
+        <Bell size={20} className="text-gray-500" />
+        <div className="h-8 w-8 overflow-hidden rounded-full bg-gray-200">
+          <Image
+            src="/placeholder.svg?height=32&width=32"
+            alt="User avatar"
+            width={32}
+            height={32}
+            className="object-cover"
+          />
+        </div>
+      </div>
+    </header>
+  );
 };
 
 export default Navbar;
