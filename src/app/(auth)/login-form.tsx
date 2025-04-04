@@ -122,7 +122,7 @@ const LoginForm = () => {
         <div className="w-1/8 border-t border-gray-400"></div>
       </div>
 
-      <Button className="flex w-full items-center justify-center rounded-lg border border-[#BDBDBD] px-4 py-2 text-gray-500 transition hover:text-white">
+      <Button className="flex w-full items-center justify-center rounded-lg border border-[#BDBDBD] bg-white px-4 py-2 text-gray-500 transition hover:text-white">
         <FcGoogle className="mr-2 text-2xl" />
         <span className="text-sm font-medium text-[#424242]">
           Log In with Google
