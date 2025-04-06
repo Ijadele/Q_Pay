@@ -3,10 +3,14 @@ import Image from "next/image";
 import React from "react";
 import { Input } from "../ui/input";
 
-const Navbar = () => {
+interface NavbarProps {
+  title: string;
+}
+
+const Navbar = ({ title }: NavbarProps) => {
   return (
-    <header className="flex items-center justify-between border-b bg-white px-6 py-4">
-      <h1 className="text-2xl font-bold">Product</h1>
+    <header className="flex items-center justify-between px-6 py-4">
+      <h1 className="text-2xl font-bold"> {title} </h1>
       <div className="flex items-center gap-4">
         <div className="relative">
           <Input

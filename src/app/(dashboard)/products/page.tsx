@@ -1,7 +1,11 @@
 import React from "react";
 
 const page = () => {
-  return <div>produccts</div>;
+  return (
+    <div>
+      <Navbar title="Products" />
+    </div>
+  );
 };
 
 export default page;
