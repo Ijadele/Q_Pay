@@ -1,19 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  // SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
 import Logo from "../global/logo";
 import { sidebarMenu, sidebarPages } from "@/data/constants";
@@ -48,7 +35,7 @@ const LinkItem = ({
   return (
     <div
       className={cn(
-        "pr-2 before:absolute before:top-0 before:-left-0 before:h-full before:w-2 before:rounded-tr-md before:rounded-br-md before:transition-all before:duration-300",
+        "relative pr-2 before:absolute before:top-0 before:-left-0 before:h-full before:w-2 before:rounded-tr-md before:rounded-br-md before:transition-all before:duration-300",
         {
           "before:bg-primary": currentPath === href,
         },
@@ -77,60 +64,58 @@ const LinkItem = ({
   );
 };
 
-export function AppSidebar() {
+export function AppSidebar({
+  isSidebarOpen = true,
+  // setIsSidebarOpen,
+}: {
+  isSidebarOpen: boolean;
+  setIsSidebarOpen?: React.Dispatch<React.SetStateAction<boolean>>;
+}) {
   const pathName = usePathname();
 
   return (
-    <Sidebar className="border-none bg-white">
-      <SidebarHeader className="mx-auto flex max-w-52 items-center justify-center border-none px-4 py-8">
+    <aside
+      className={cn(
+        "fixed top-0 z-50 h-screen w-72 bg-white pb-40 transition-all duration-300",
+        {
+          "left-0": isSidebarOpen,
+          "-left-full": !isSidebarOpen,
+        },
+      )}
+    >
+      <header className="mx-auto flex max-w-52 items-center justify-center border-none px-4 py-8">
         <Logo secondary />
-      </SidebarHeader>
+      </header>
+      <nav>
+        <div className="flex flex-col space-y-0.5 p-0">
+          <div className="flex flex-col space-y-0.5 p-0">
+            {sidebarMenu.map((item) => (
+              <LinkItem
+                key={item.title}
+                icon={item.icon}
+                label={item.title}
+                href={item.url}
+                currentPath={pathName}
+              />
+            ))}
+          </div>
+        </div>
+        <hr className="mx-auto my-4 w-4/5" />
+        <p className="mx-auto py-1 text-center text-sm text-gray-500">PAGES</p>
+        <div className="flex flex-col space-y-0.5 p-0">
+          {sidebarPages.map((item) => (
+            <LinkItem
+              key={item.title}
+              icon={item.icon}
+              label={item.title}
+              href={item.url}
+              currentPath={pathName}
+            />
+          ))}
+        </div>
+      </nav>
 
-      <SidebarContent>
-        <SidebarGroup className="p-0">
-          <SidebarGroupContent>
-            <SidebarMenu className="space-y-0.5">
-              {sidebarMenu.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <LinkItem
-                      icon={item.icon}
-                      label={item.title}
-                      href={item.url}
-                      currentPath={pathName}
-                    />
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-        {/* --------- */}
-        <hr />
-        <SidebarGroup className="p-0">
-          <SidebarGroupLabel className="mx-auto text-center">
-            PAGES
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu className="space-y-0.5">
-              {sidebarPages.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <LinkItem
-                      icon={item.icon}
-                      label={item.title}
-                      href={item.url}
-                      currentPath={pathName}
-                    />
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-
-      <SidebarFooter>
+      <div className="absolute right-0 bottom-0 left-0 flex flex-col space-y-0.5 bg-white p-0">
         <LinkItem
           icon="icons/Component 16(1).svg"
           label="Settings"
@@ -144,7 +129,7 @@ export function AppSidebar() {
           currentPath={pathName}
           logout={true}
         />
-      </SidebarFooter>
-    </Sidebar>
+      </div>
+    </aside>
   );
 }

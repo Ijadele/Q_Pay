@@ -1,13 +1,12 @@
 import InventoryStatCard  from "@/components/productcard/card";
 import ProductTable from "@/components/productcard/table";
+import Navbar from "@/components/layout/navbar";
 import React from "react";
 
 const Products = () => {
-  return <section>
+  return <div>
+    <Navbar title="Products" />
     <InventoryStatCard />
     <ProductTable />
-  </section>
-
-};
-
-export default Products;
+  </div>
+}
