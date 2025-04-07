@@ -66,13 +66,13 @@ export default function ProductTable() {
         <Table>
           <TableHeader>
             <TableRow className="bg-white">
-              <TableHead>Image</TableHead>
-              <TableHead>Product Name</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Quantity</TableHead>
-              <TableHead>Overview</TableHead>
-              <TableHead>Action</TableHead>
+              <TableHead className="text-gray-600">Image</TableHead>
+              <TableHead className="text-gray-600">Product Name</TableHead>
+              <TableHead className="text-gray-600">Category</TableHead>
+              <TableHead className="text-gray-600">Price</TableHead>
+              <TableHead className="text-gray-600">Quantity</TableHead>
+              <TableHead className="text-gray-600">Overview</TableHead>
+              <TableHead className="text-gray-600">Action</TableHead>
             </TableRow>
           </TableHeader>
           {/* <TableBody>
@@ -107,8 +107,8 @@ export default function ProductTable() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button variant="ghost" className="text-md flex items-center text-black">
-            <SquarePen className="w-[60px] h-[60px]" />
-            <span className="font-normal">Add an Item</span>
+            <SquarePen className='size-[30px]' />
+            <span className="text-md">Add an Item</span>
           </Button>
         </DialogTrigger>
 
