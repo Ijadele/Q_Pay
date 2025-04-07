@@ -1,7 +1,13 @@
+import InventoryStatCard  from "@/components/productcard/card";
+import ProductTable from "@/components/productcard/table";
 import React from "react";
 
-const page = () => {
-  return <div>produccts</div>;
+const Products = () => {
+  return <section>
+    <InventoryStatCard />
+    <ProductTable />
+  </section>
+
 };
 
-export default page;
+export default Products;

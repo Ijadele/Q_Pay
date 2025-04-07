@@ -5,7 +5,7 @@ import { Input } from "../ui/input";
 
 const Navbar = () => {
   return (
-    <header className="flex items-center justify-between border-b bg-white px-6 py-4">
+    <header className="flex items-center justify-between border-b px-6 py-4">
       <h1 className="text-2xl font-bold">Product</h1>
       <div className="flex items-center gap-4">
         <div className="relative">

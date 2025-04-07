@@ -1,0 +1,188 @@
+"use client";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Trash2, FileText, SquarePen } from "lucide-react";
+import { Input } from "../ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { useState } from "react";
+
+type Product = {
+  id: number;
+  image: string;
+  name: string;
+  category: string;
+  price: string;
+  quantity: number;
+};
+
+const products: Product[] = [
+  {
+    id: 1,
+    image: "/images/maggi.png",
+    name: "Maggi Food Seasoning",
+    category: "Food Product",
+    price: "₦690.00",
+    quantity: 63,
+  },
+  {
+    id: 2,
+    image: "/images/maggi.png",
+    name: "Maggi Food Seasoning",
+    category: "Food Product",
+    price: "₦690.00",
+    quantity: 63,
+  },
+  {
+    id: 3,
+    image: "/images/maggi.png",
+    name: "Maggi Food Seasoning",
+    category: "Food Product",
+    price: "₦690.00",
+    quantity: 63,
+  },
+  {
+    id: 4,
+    image: "/images/maggi.png",
+    name: "Maggi Food Seasoning",
+    category: "Food Product",
+    price: "₦690.00",
+    quantity: 63,
+  },
+  {
+    id: 5,
+    image: "/images/maggi.png",
+    name: "Maggi Food Seasoning",
+    category: "Food Product",
+    price: "₦690.00",
+    quantity: 63,
+  },
+];
+
+export default function ProductTable() {
+    const [open, setOpen] = useState(false);
+  return (
+    <div className="p-6">
+      <div className="border rounded-lg">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-white">
+              <TableHead>Image</TableHead>
+              <TableHead>Product Name</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Price</TableHead>
+              <TableHead>Quantity</TableHead>
+              <TableHead>Overview</TableHead>
+              <TableHead>Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          {/* <TableBody>
+            {products.map((product) => (
+              <TableRow key={product.id} className="border-b">
+                <TableCell>
+                  <img src={product.image} alt={product.name} className="w-12 h-12 object-cover" />
+                </TableCell>
+                <TableCell>{product.name}</TableCell>
+                <TableCell>{product.category}</TableCell>
+                <TableCell>{product.price}</TableCell>
+                <TableCell>{product.quantity}</TableCell>
+                <TableCell>
+                  <FileText className="text-gray-500 cursor-pointer" />
+                </TableCell>
+                <TableCell className="flex space-x-2">
+                  <Button variant="outline" size="icon">
+                    <Pencil className="w-4 h-4" />
+                  </Button>
+                  <Button variant="destructive" size="icon">
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody> */}
+        </Table>
+      </div>
+       {/* Add an Item Button - Opens Modal */}
+       <div className="mt-4 flex justify-center">
+      {/* Add an Item Button - Opens Modal */}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="ghost" className="text-md flex items-center text-black">
+            <SquarePen className="w-[60px] h-[60px]" />
+            <span className="font-normal">Add an Item</span>
+          </Button>
+        </DialogTrigger>
+
+        {/* Modal Content */}
+        <DialogContent className="max-w-2xl w-full ">
+          <DialogHeader>
+            <DialogTitle className="text-center text-md text-gray-600 font-semibold">New Product</DialogTitle>
+          </DialogHeader>
+
+          {/* Scrollable Form */}
+          <div className="max-h-[70vh] px-2">
+            <form className="space-y-4">
+              {/* Image Upload */}
+              <div className="flex justify-center items-center">
+                <div className="border-2 border-dashed rounded-md w-20 h-20 flex items-center justify-center">
+                  {/* Placeholder for Image Upload */}
+                </div>
+                <p className="text-gray-400 text-sm px-3">
+                  Drag image here <br /><span className="px-2"> or </span> <br /> <span className="text-orange-500 cursor-pointer">Browse image</span>
+                </p>
+              </div>
+
+              {/* Form Fields */}
+              <div className="flex items-center gap-4">
+                  <label className="w-32 font-medium text-gray-600">Product Name:</label>
+                  <Input className="flex-1" placeholder="Enter product name" />
+              </div>
+
+              <div className="flex items-center gap-4">
+                  <label className="w-32 font-medium text-gray-600">Product ID:</label>
+                  <Input className="flex-1" placeholder="Enter product ID" />
+              </div>
+
+              <div className="flex items-center gap-4">
+                  <label className="w-32 font-medium text-gray-600">Description:</label>
+                  <textarea className="border py-2 px-3 rounded-md flex-1 h-10 resize-none outline-none" placeholder="Enter product description" />
+              </div>
+
+              <div className="flex items-center gap-4">
+                  <label className="w-32 font-medium text-gray-600">Currency:</label>
+                  <Input className="flex-1" placeholder="Enter currency" />
+              </div>
+
+              <div className="flex items-center gap-4">
+                  <label className="w-32 font-medium text-gray-600">Buying Price:</label>
+                  <Input className="flex-1" placeholder="Enter buying price" />
+              </div>
+
+              <div className="flex items-center gap-4">
+                  <label className="w-32 font-medium text-gray-600">Quantity:</label>
+                  <Input className="flex-1" placeholder="Enter product quantity" />
+              </div>
+
+              <div className="flex items-center gap-4">
+                  <label className="w-32 font-medium text-gray-600">Unit:</label>
+                  <Input className="flex-1" placeholder="Enter product unit" />
+              </div>
+
+              <div className="flex items-center gap-4">
+                  <label className="w-32 font-medium text-gray-600">Expiry Date:</label>
+                  <Input className="flex-1" placeholder="Enter expiry date"  />
+              </div>
+            </form>
+          </div>
+
+          {/* Footer Buttons */}
+          <div className="flex justify-end items-center gap-2 mt-4">
+            <Button className="border-gray-400" variant="outline" onClick={() => setOpen(false)}>Discard</Button>
+            <Button className="bg-orange-500 text-white">Add Product</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+    </div>
+  );
+
+}
