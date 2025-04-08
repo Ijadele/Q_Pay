@@ -13,6 +13,7 @@ import { Input } from "../ui/input";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -141,7 +142,7 @@ export default function ProductTable() {
             </DialogHeader>
 
             {/* Scrollable Form */}
-            <div className="max-h-[70vh] px-2">
+            <div className="max-h-[70vh] overflow-y-auto px-2">
               <form className="space-y-4">
                 {/* Image Upload */}
                 <div className="flex items-center justify-center">
@@ -151,7 +152,7 @@ export default function ProductTable() {
                   <p className="px-3 text-sm text-gray-400">
                     Drag image here <br />
                     <span className="px-2"> or </span> <br />{" "}
-                    <span className="cursor-pointer text-orange-500">
+                    <span className="text-primary cursor-pointer">
                       Browse image
                     </span>
                   </p>
@@ -177,7 +178,7 @@ export default function ProductTable() {
                     Description:
                   </label>
                   <textarea
-                    className="h-10 flex-1 resize-none rounded-md border px-3 py-2 outline-none"
+                    className="h-10 flex-1 resize-none rounded-md border px-3 py-2 text-sm outline-none"
                     placeholder="Enter product description"
                   />
                 </div>
@@ -223,7 +224,7 @@ export default function ProductTable() {
             </div>
 
             {/* Footer Buttons */}
-            <div className="mt-4 flex items-center justify-end gap-2">
+            <DialogFooter className="mt-2">
               <Button
                 className="border-gray-400"
                 variant="outline"
@@ -231,8 +232,8 @@ export default function ProductTable() {
               >
                 Discard
               </Button>
-              <Button className="bg-orange-500 text-white">Add Product</Button>
-            </div>
+              <Button className="bg-primary text-white">Add Product</Button>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       </div>
