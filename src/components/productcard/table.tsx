@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Trash2, FileText, SquarePen } from "lucide-react";
 import { Input } from "../ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { useState } from "react";
 
 type Product = {
@@ -119,7 +119,7 @@ export default function ProductTable() {
           </DialogHeader>
 
           {/* Scrollable Form */}
-          <div className="max-h-[70vh] px-2">
+          <div className="max-h-[70vh] overflow-y-auto px-2">
             <form className="space-y-4">
               {/* Image Upload */}
               <div className="flex justify-center items-center">
@@ -127,7 +127,7 @@ export default function ProductTable() {
                   {/* Placeholder for Image Upload */}
                 </div>
                 <p className="text-gray-400 text-sm px-3">
-                  Drag image here <br /><span className="px-2"> or </span> <br /> <span className="text-orange-500 cursor-pointer">Browse image</span>
+                  Drag image here <br /><span className="px-2"> or </span> <br /> <span className="text-primary cursor-pointer">Browse image</span>
                 </p>
               </div>
 
@@ -144,7 +144,7 @@ export default function ProductTable() {
 
               <div className="flex items-center gap-4">
                   <label className="w-32 font-medium text-gray-600">Description:</label>
-                  <textarea className="border py-2 px-3 rounded-md flex-1 h-10 resize-none outline-none" placeholder="Enter product description" />
+                  <textarea className="border py-2 px-3 rounded-md flex-1 h-10 text-sm resize-none outline-none" placeholder="Enter product description" />
               </div>
 
               <div className="flex items-center gap-4">
@@ -175,10 +175,10 @@ export default function ProductTable() {
           </div>
 
           {/* Footer Buttons */}
-          <div className="flex justify-end items-center gap-2 mt-4">
+          <DialogFooter className="mt-2">
             <Button className="border-gray-400" variant="outline" onClick={() => setOpen(false)}>Discard</Button>
-            <Button className="bg-orange-500 text-white">Add Product</Button>
-          </div>
+            <Button className="bg-primary text-white">Add Product</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
