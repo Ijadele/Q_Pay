@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Trash2, FileText, SquarePen } from "lucide-react";
 import { Input } from "../ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
-import { useState } from "react";
+import React, { useRef, useState } from "react";
 
 type Product = {
   id: number;
@@ -60,6 +60,34 @@ const products: Product[] = [
 
 export default function ProductTable() {
     const [open, setOpen] = useState(false);
+    const [preview, setPreview] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        const imageUrl = URL.createObjectURL(file);
+        setPreview(imageUrl)
+      }
+    };
+
+    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+    }
+
+    const handleDrop = (e:React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      const file = e.dataTransfer.files?.[0];
+      if (file) {
+        const imageUrl = URL.createObjectURL(file);
+        setPreview(imageUrl);
+      }
+    };
+
+    const handleClose = () => {
+      setOpen(false);
+      setPreview(null)
+    }
   return (
     <div className="p-6">
       <div className="border rounded-lg">
@@ -123,12 +151,33 @@ export default function ProductTable() {
             <form className="space-y-4">
               {/* Image Upload */}
               <div className="flex justify-center items-center">
-                <div className="border-2 border-dashed rounded-md w-20 h-20 flex items-center justify-center">
-                  {/* Placeholder for Image Upload */}
+                <div 
+                  onClick={() => fileInputRef.current?.click()}
+                  onDragOver={handleDragOver}
+                  onDrop={handleDrop}
+                  className="cursor-pointer border-2 border-dashed rounded-md w-20 h-20 flex items-center justify-center"
+                  >
+                    {preview ? (
+                      <img
+                        src={preview}
+                        alt="Preview"
+                        className="w-full h-full object-cover rounded-md"
+                      />
+                    ) : (
+                      <span className="text-xl"></span>
+                    )}
                 </div>
                 <p className="text-gray-400 text-sm px-3">
-                  Drag image here <br /><span className="px-2"> or </span> <br /> <span className="text-primary cursor-pointer">Browse image</span>
+                  Drag image here <br /><span className="px-2"> or </span> <br /> <span className="text-primary cursor-pointer" 
+                  onClick={() => fileInputRef.current?.click()}>Browse image</span>
                 </p>
+                <input
+                    type="file"
+                    accept="image/*"
+                    ref={fileInputRef}
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
               </div>
 
               {/* Form Fields */}
@@ -176,7 +225,7 @@ export default function ProductTable() {
 
           {/* Footer Buttons */}
           <DialogFooter className="mt-2">
-            <Button className="border-gray-400" variant="outline" onClick={() => setOpen(false)}>Discard</Button>
+            <Button className="border-gray-400" variant="outline" onClick={handleClose}>Discard</Button>
             <Button className="bg-primary text-white">Add Product</Button>
           </DialogFooter>
         </DialogContent>
