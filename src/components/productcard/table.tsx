@@ -18,14 +18,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   Select,
   SelectContent,
   SelectTrigger,
   SelectValue,
+  SelectItem,
 } from "../ui/select";
-import { SelectItem } from "@radix-ui/react-select";
 
 type Product = {
   id: number;
