@@ -7,69 +7,41 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import React, { useRef, useState } from "react";
 import { Select, SelectContent, SelectTrigger, SelectValue } from "../ui/select";
 import { SelectItem } from "@radix-ui/react-select";
+import { useCreateProduct, useGetProducts } from "@/services/products/products";
+import { useGetCategories } from "@/services/products/category";
+import { CreateOrUpdateProductType } from "@/__types__/products";
 
-type Product = {
-  id: number;
-  image: string;
-  name: string;
-  category: string;
-  price: string;
-  quantity: number;
-};
 
-const products: Product[] = [
-  {
-    id: 1,
-    image: "/images/maggi.png",
-    name: "Maggi Food Seasoning",
-    category: "Food Product",
-    price: "₦690.00",
-    quantity: 63,
-  },
-  {
-    id: 2,
-    image: "/images/maggi.png",
-    name: "Maggi Food Seasoning",
-    category: "Food Product",
-    price: "₦690.00",
-    quantity: 63,
-  },
-  {
-    id: 3,
-    image: "/images/maggi.png",
-    name: "Maggi Food Seasoning",
-    category: "Food Product",
-    price: "₦690.00",
-    quantity: 63,
-  },
-  {
-    id: 4,
-    image: "/images/maggi.png",
-    name: "Maggi Food Seasoning",
-    category: "Food Product",
-    price: "₦690.00",
-    quantity: 63,
-  },
-  {
-    id: 5,
-    image: "/images/maggi.png",
-    name: "Maggi Food Seasoning",
-    category: "Food Product",
-    price: "₦690.00",
-    quantity: 63,
-  },
-];
 
 export default function ProductTable() {
     const [open, setOpen] = useState(false);
     const [preview, setPreview] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const {data, isLoading} = useGetProducts();
+    const {mutate: createProduct, isPending} = useCreateProduct();
+    const { data: categoryData } = useGetCategories();
+
+    const [formData, setFormData] = useState<CreateOrUpdateProductType>({
+      name: "",
+      sku: "",
+      description: "",
+      image: "",
+      price: 0,
+      category_id: "",
+      business_id: "",
+    });
+
+    const handleFile = (file: File) => {
+      if (!file) return;
+      const imageUrl = URL.createObjectURL(file);
+      setPreview(imageUrl);
+      setFormData((prev) => ({ ...prev, image: file }));
+    };
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) {
-        const imageUrl = URL.createObjectURL(file);
-        setPreview(imageUrl)
+        handleFile(file);
       }
     };
 
@@ -81,8 +53,7 @@ export default function ProductTable() {
       e.preventDefault();
       const file = e.dataTransfer.files?.[0];
       if (file) {
-        const imageUrl = URL.createObjectURL(file);
-        setPreview(imageUrl);
+        handleFile(file);
       }
     };
 
