@@ -6,8 +6,20 @@ export const sidebarMenu = [
   },
   {
     title: "Products",
-    url: "/products",
+    // url: "/products",
     icon: "icons/dashboard.svg",
+    sublink: [
+      {
+        title: "Items",
+        url: "/products",
+        icon: "icons/dashboard.svg",
+      },
+      {
+        title: "Category",
+        url: "/category",
+        icon: "icons/dashboard.svg",
+      },
+    ],
   },
   {
     title: "Qr Management",

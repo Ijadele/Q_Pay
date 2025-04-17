@@ -14,19 +14,25 @@ const LinkItem = ({
   href,
   currentPath,
   logout,
+  sublink,
 }: {
   icon: string;
   label: string;
-  href: string;
+  href?: string;
   currentPath: string;
   logout?: boolean;
+  sublink?: {
+    title: string;
+    url: string;
+    icon: string;
+  }[];
 }) => {
   const { mutateAsync: logoutUser } = useLogout();
 
   const handlelogout = async () => {
     try {
       await logoutUser();
-      window.location.href = href;
+      window.location.href = href as string;
     } catch (error) {
       console.error("Logout failed", error);
     }
@@ -43,7 +49,7 @@ const LinkItem = ({
       onClick={logout ? handlelogout : undefined}
     >
       <Link
-        href={href}
+        href={href || "#"}
         className={cn(
           "hover:bg-primary/10 ml-7 flex items-center space-x-2 rounded-md p-2.5",
           {
@@ -60,6 +66,25 @@ const LinkItem = ({
         />
         <span className="text-sm">{label}</span>
       </Link>
+      {sublink && sublink.length > 0 && (
+        <div className="mt-2 ml-10 space-y-1">
+          {sublink.map((sub) => (
+            <Link
+              key={sub.title}
+              href={sub.url}
+              className={cn(
+                "hover:bg-primary/10 flex items-center space-x-2 rounded-md p-2.5",
+                {
+                  "bg-primary hover:bg-primary/90 text-white":
+                    currentPath === sub.url,
+                },
+              )}
+            >
+              <span className="text-sm">{sub.title}</span>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
