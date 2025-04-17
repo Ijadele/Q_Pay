@@ -18,7 +18,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
-import { useState } from "react";
+import React, { useRef, useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { SelectItem } from "@radix-ui/react-select";
 
 type Product = {
   id: number;
@@ -126,7 +133,7 @@ export default function ProductTable() {
           <DialogTrigger asChild>
             <Button
               variant="ghost"
-              className="text-md flex items-center text-black"
+              className="text-md flex cursor-pointer items-center text-black"
             >
               <SquarePen className="size-[30px]" />
               <span className="text-md">Add an Item</span>
@@ -168,9 +175,20 @@ export default function ProductTable() {
 
                 <div className="flex items-center gap-4">
                   <label className="w-32 font-medium text-gray-600">
-                    Product ID:
+                    Category:
                   </label>
-                  <Input className="flex-1" placeholder="Enter product ID" />
+                  <Select>
+                    <SelectTrigger className="border-input focus:ring-primary placeholder:text-muted-foreground h-10 flex-1 rounded-md border bg-transparent px-3 text-sm transition-colors focus:ring-1 focus:outline-none">
+                      <SelectValue placeholder="Enter product category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="label1">Label 1</SelectItem>
+                      <SelectItem value="label2">Label 2</SelectItem>
+                      <SelectItem value="label3">Label 3</SelectItem>
+                      <SelectItem value="label4">Label 4</SelectItem>
+                      <SelectItem value="label5">Label 5</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="flex items-center gap-4">

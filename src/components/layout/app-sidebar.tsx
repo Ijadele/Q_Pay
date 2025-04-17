@@ -142,13 +142,13 @@ export function AppSidebar({
 
       <div className="absolute right-0 bottom-0 left-0 flex flex-col space-y-0.5 bg-white p-0">
         <LinkItem
-          icon="icons/Component 16(1).svg"
+          icon="/icons/Component 16(1).svg"
           label="Settings"
           href="settings"
           currentPath={pathName}
         />
         <LinkItem
-          icon="icons/Component 16.svg"
+          icon="/icons/Component 16.svg"
           label="Logout"
           href="/"
           currentPath={pathName}

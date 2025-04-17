@@ -2,7 +2,7 @@ export const sidebarMenu = [
   {
     title: "Dashboard",
     url: "/dashboard",
-    icon: "icons/dashboard.svg",
+    icon: "/icons/dashboard.svg",
   },
   {
     title: "Products",
@@ -24,12 +24,12 @@ export const sidebarMenu = [
   {
     title: "Qr Management",
     url: "/qr-management",
-    icon: "icons/icon.svg",
+    icon: "/icons/icon.svg",
   },
   {
     title: "Order Management",
     url: "/order",
-    icon: "icons/i.svg",
+    icon: "/icons/i.svg",
   },
 ];
 
@@ -37,16 +37,16 @@ export const sidebarPages = [
   {
     title: "Receipt Generation",
     url: "receipt",
-    icon: "icons/role.svg",
+    icon: "/icons/role.svg",
   },
   {
     title: "Analytics",
     url: "/analytics",
-    icon: "icons/charr.svg",
+    icon: "/icons/charr.svg",
   },
   {
     title: "Account",
     url: "/account",
-    icon: "icons/asd.svg",
+    icon: "/icons/asd.svg",
   },
 ];
