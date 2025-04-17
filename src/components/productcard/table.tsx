@@ -5,6 +5,8 @@ import { Trash2, FileText, SquarePen } from "lucide-react";
 import { Input } from "../ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import React, { useRef, useState } from "react";
+import { Select, SelectContent, SelectTrigger, SelectValue } from "../ui/select";
+import { SelectItem } from "@radix-ui/react-select";
 
 type Product = {
   id: number;
@@ -134,7 +136,7 @@ export default function ProductTable() {
       {/* Add an Item Button - Opens Modal */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button variant="ghost" className="text-md flex items-center text-black">
+          <Button variant="ghost" className="text-md flex items-center text-black cursor-pointer">
             <SquarePen className='size-[30px]' />
             <span className="text-md">Add an Item</span>
           </Button>
@@ -187,9 +189,23 @@ export default function ProductTable() {
               </div>
 
               <div className="flex items-center gap-4">
-                  <label className="w-32 font-medium text-gray-600">Product ID:</label>
-                  <Input className="flex-1" placeholder="Enter product ID" />
-              </div>
+                    <label className="w-32 font-medium text-gray-600">Category:</label>
+                    <Select>
+                      <SelectTrigger
+                        className="flex-1 h-10 border border-input rounded-md bg-transparent px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-muted-foreground transition-colors"
+                      >
+                        <SelectValue placeholder="Enter product category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="label1">Label 1</SelectItem>
+                        <SelectItem value="label2">Label 2</SelectItem>
+                        <SelectItem value="label3">Label 3</SelectItem>
+                        <SelectItem value="label4">Label 4</SelectItem>
+                        <SelectItem value="label5">Label 5</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
 
               <div className="flex items-center gap-4">
                   <label className="w-32 font-medium text-gray-600">Description:</label>
