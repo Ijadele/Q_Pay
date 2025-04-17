@@ -23,7 +23,7 @@ export const useGetCategoryById = (id: string) => {
         queryKey: ["category", id],
         queryFn: async () => {
             try {
-                const response = await axios.get<CategoryResponse>(`category/:${id}`)
+                const response = await axios.get<CategoryResponse>(`category/${id}`)
             } catch (error) {
                 throw new Error((error as Error).message);
             }
@@ -66,7 +66,7 @@ export const useUpdateCategory = () => {
         data: Partial<CreateOrUpdateCategoryType>;
       }) => {
         try {
-          const response = await axios.put<CategoryType>(`/category/:${id}`, data);
+          const response = await axios.put<CategoryType>(`/category/${id}`, data);
           return response.data;
         } catch (error) {
           throw new Error((error as Error).message);
@@ -86,7 +86,7 @@ export const useUpdateCategory = () => {
       mutationKey: ["delete-category"],
       mutationFn: async (id: string) => {
         try {
-          await axios.delete(`/category/:${id}`);
+          await axios.delete(`/category/${id}`);
         } catch (error) {
           throw new Error((error as Error).message);
         }

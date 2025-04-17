@@ -4,15 +4,15 @@ import axios from "@/config/axios"
 
 // GET all products
 export const useGetProducts = () => {
-    return useQuery({
+    return useQuery<ProductListResponse>({
         queryKey: ["products"],
         queryFn: async () => {
-            try{
-                const response = await axios.get<ProductListResponse>("product")
-                response.data.data.products;
+            try {
+              const response = await axios.get<ProductListResponse>("product");
+              return response.data;
             } catch (error) {
-                throw new Error((error as Error).message)
-            }   
+              throw new Error((error as Error).message);
+            }  
         },
     });
 };
