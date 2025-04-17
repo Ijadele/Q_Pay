@@ -5,7 +5,7 @@ export interface ProductType {
   name: string;
   sku: string;
   description: string;
-  image: string | File;
+  image: string;
   price: number;
   category_id: string;
   business_id: string;
