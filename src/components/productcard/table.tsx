@@ -1,4 +1,7 @@
+/* eslint-disable jsx-a11y/alt-text */
+/* eslint-disable @next/next/no-img-element */
 "use client";
+
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -26,113 +29,119 @@ import {
   SelectValue,
   SelectItem,
 } from "../ui/select";
-import { useCreateProduct, useDeleteProduct, useGetProducts, useUpdateProduct } from "@/services/products/products";
+import {
+  useCreateProduct,
+  useDeleteProduct,
+  useGetProducts,
+  useUpdateProduct,
+} from "@/services/products/products";
 import { useGetCategories } from "@/services/products/category";
 import { CreateOrUpdateProductType } from "@/__types__/products";
 import { useGetInventories } from "@/services/products/inventory";
 
-
-
 export default function ProductTable() {
-    const [open, setOpen] = useState(false);
-    const [preview, setPreview] = useState<string | null>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const {data, isLoading} = useGetInventories();
-    const {mutate: createProduct, isPending} = useCreateProduct();
-    const { mutate: deleteProduct } = useDeleteProduct();
-    const { mutate: updateProduct } = useUpdateProduct();
-    const { data: categoryData } = useGetCategories();
+  const [open, setOpen] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
 
-    const [formData, setFormData] = useState<CreateOrUpdateProductType>({
-      name: "",
-      sku: "",
-      description: "",
-      image: "",
-      price: 0,
-      category_id: "",
-      business_id: "",
-    });
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { data: inventories } = useGetInventories();
+  const { mutate: createProduct } = useCreateProduct();
+  const { mutate: deleteProduct } = useDeleteProduct();
+  const { mutate: updateProduct } = useUpdateProduct();
+  const { data: categoryData } = useGetCategories();
 
-    const handleFile = (file: File) => {
-      if (!file) return;
-      const imageUrl = URL.createObjectURL(file);
-      setPreview(imageUrl);
-      setFormData((prev) => ({ ...prev, image: file }));
-    };
+  const [formData, setFormData] = useState<CreateOrUpdateProductType>({
+    name: "",
+    sku: "",
+    description: "",
+    image: "",
+    price: 0,
+    category_id: "",
+    business_id: "",
+  });
 
-    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (file) {
-        handleFile(file);
-      }
-    };
+  const handleFile = (file: File) => {
+    if (!file) return;
+    const imageUrl = URL.createObjectURL(file);
+    setPreview(imageUrl);
+    setFormData((prev) => ({ ...prev, image: file }));
+  };
 
-    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-      e.preventDefault();
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleFile(file);
     }
+  };
 
-    const handleDrop = (e:React.DragEvent<HTMLDivElement>) => {
-      e.preventDefault();
-      const file = e.dataTransfer.files?.[0];
-      if (file) {
-        handleFile(file);
-      }
-    };
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+  };
 
-    const handleSubmit = () => {
-      createProduct(formData as any, {
-        onSuccess: () => {
-          setOpen(false);
-          setPreview(null)
-        },
-      });
-    };
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      handleFile(file);
+    }
+  };
 
-    const handleDelete = (id: string) => {
-      deleteProduct(id);
-    };
-  
-    const handleEdit = (id: string) => {
-      updateProduct({
-        id,
-        data: {
-          name: "Updated Name",
-          price: 99.99,
-        },
-      });
-    };
+  // const handleSubmit = () => {
+  //   createProduct(formData as any, {
+  //     onSuccess: () => {
+  //       setOpen(false);
+  //       setPreview(null);
+  //     },
+  //   });
+  // };
+
+  // const handleDelete = (id: string) => {
+  //   deleteProduct(id);
+  // };
+
+  // const handleEdit = (id: string) => {
+  //   updateProduct({
+  //     id,
+  //     data: {
+  //       name: "Updated Name",
+  //       price: 99.99,
+  //     },
+  //   });
+  // };
 
   return (
-    <div className="p-6">
+    <div>
       <div className="rounded-lg border">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-white">
-              <TableHead className="text-gray-600">Image</TableHead>
-              <TableHead className="text-gray-600">Product Name</TableHead>
-              <TableHead className="text-gray-600">Category</TableHead>
-              <TableHead className="text-gray-600">Price</TableHead>
-              <TableHead className="text-gray-600">Quantity</TableHead>
-              <TableHead className="text-gray-600">Overview</TableHead>
-              <TableHead className="text-gray-600">Action</TableHead>
+        <Table className="rounded-lg bg-white">
+          <TableHeader className="">
+            <TableRow className="text-gray-600 *:p-4 *:text-center">
+              <TableHead>Image</TableHead>
+              <TableHead>Product Name</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Price</TableHead>
+              <TableHead>Quantity</TableHead>
+              <TableHead>Overview</TableHead>
+              <TableHead>Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data?.data.inventories.map((inventory) => (
-              <TableRow key={inventory.id} className="border-b">
+            {inventories?.data?.inventory.map((inventory) => (
+              <TableRow
+                key={inventory.id}
+                className="border-b *:px-4 *:py-2 *:text-center"
+              >
                 <TableCell>
-                <img
-                  src={
-                    typeof inventory.product.image === "string"
-                      ? inventory.product.image
-                      : URL.createObjectURL(inventory.product.image)
-                  }
-                  alt={inventory.product.name}
-                  className="h-12 w-12 object-cover"
-                />
+                  <img
+                    src={
+                      inventory.product.image
+                        ? inventory.product.image
+                        : "/images/placeholder.png"
+                    }
+                    className="mx-auto size-12 object-cover"
+                  />
                 </TableCell>
                 <TableCell>{inventory.product.name}</TableCell>
-                <TableCell>{inventory.product.category?.name}</TableCell>
+                <TableCell>{inventory.product.category}</TableCell>
                 <TableCell>{inventory.product.price}</TableCell>
                 <TableCell>{inventory.quantity}</TableCell>
                 <TableCell>
@@ -183,11 +192,15 @@ export default function ProductTable() {
                   onDrop={handleDrop}
                 >
                   <div
-                    className="h-20 w-20 rounded-md border-2 border-dashed flex items-center justify-center cursor-pointer"
+                    className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-md border-2 border-dashed"
                     onClick={() => fileInputRef.current?.click()}
                   >
                     {preview ? (
-                      <img src={preview} className="h-full w-full object-cover" alt="Preview" />
+                      <img
+                        src={preview}
+                        className="h-full w-full object-cover"
+                        alt="Preview"
+                      />
                     ) : (
                       <span className="text-sm text-gray-400">Upload</span>
                     )}
@@ -255,11 +268,16 @@ export default function ProductTable() {
                   <label className="w-32 font-medium text-gray-600">
                     Currency:
                   </label>
-                  <Input className="flex-1" placeholder="Enter currency"
-                  value={formData.description}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, description: e.target.value }))
-                    } 
+                  <Input
+                    className="flex-1"
+                    placeholder="Enter currency"
+                    value={formData.description}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        description: e.target.value,
+                      }))
+                    }
                   />
                 </div>
 
@@ -267,11 +285,16 @@ export default function ProductTable() {
                   <label className="w-32 font-medium text-gray-600">
                     Buying Price:
                   </label>
-                  <Input className="flex-1" placeholder="Enter buying price" 
-                  value={formData.price}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, price: Number(e.target.value) }))
-                  }
+                  <Input
+                    className="flex-1"
+                    placeholder="Enter buying price"
+                    value={formData.price}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        price: Number(e.target.value),
+                      }))
+                    }
                   />
                 </div>
 

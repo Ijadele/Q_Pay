@@ -36,7 +36,7 @@ const Navbar = ({ title }: NavbarProps) => {
         <Bell size={20} className="text-gray-500" />
         <div className="h-8 w-8 overflow-hidden rounded-full bg-gray-200">
           <Image
-            src="/placeholder.svg?height=32&width=32"
+            src="/image/freepik-roses-and-flame-wattpad-book-cover-20250417113604JYvK.png"
             alt="User avatar"
             width={32}
             height={32}

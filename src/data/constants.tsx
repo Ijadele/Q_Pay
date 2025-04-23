@@ -11,12 +11,12 @@ export const sidebarMenu = [
       {
         title: "Items",
         url: "/products",
-        icon: "/icons/dashboard.svg",
+        // icon: "/icons/dashboard.svg",
       },
       {
         title: "Category",
         url: "/products/category",
-        icon: "/icons/dashboard.svg",
+        // icon: "/icons/dashboard.svg",
       },
     ],
   },
