@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { SlHandbag } from 'react-icons/sl'
 import{ FaBagShopping } from 'react-icons/fa6'
-import OrderTable from "@/components/order/OrderTable";
+import OrderTable from "@/app/(dashboard)/order/OrderTable";
 
 const Orderpage = () => {
   const [filter, setFilter] = useState("This week")
