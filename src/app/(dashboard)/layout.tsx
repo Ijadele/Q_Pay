@@ -15,9 +15,9 @@ export default async function RootLayout({
 }) {
   const cookie = (await cookies()).get("token");
 
-  if (!cookie) {
-    redirect("/");
-  }
+  // if (!cookie) {
+  //   redirect("/");
+  // }
 
   return (
     <html lang="en">
