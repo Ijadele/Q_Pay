@@ -8,7 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useForgotPassword } from "@/services/auth";
-import { useRouter } from "next/navigation";
+import { SuccessModal } from "@/components/auth/success-modal";
+import { useState } from "react";
 
 // Validation schema
 const ForgotPasswordSchema = z.object({
@@ -18,8 +19,9 @@ const ForgotPasswordSchema = z.object({
 type ForgotPasswordType = z.infer<typeof ForgotPasswordSchema>;
 
 const ForgotPasswordForm = () => {
-  const router = useRouter();
   const { mutateAsync: forgotPassword } = useForgotPassword();
+  const [open, setOpen] = useState(false);
+
   const {
     register,
     handleSubmit,
@@ -30,24 +32,27 @@ const ForgotPasswordForm = () => {
 
   const onSubmit = async (data: ForgotPasswordType) => {
     try {
-      // Simulating API call
-      await forgotPassword({ email: data.email});
-      toast.success("Password reset link sent to your email.");
-      router.push('/recovery')
+      await forgotPassword({ email: data.email });
+      setOpen(true);
     } catch (error) {
-      toast.error("Something went wrong. Please try again.");
+      toast.error((error as Error).message);
     }
   };
 
   return (
-    <section className="w-full max-w-3xl px-12 pt-0 pb-4 font-['Albert Sans'] md:w-1/2 lg:px-18 lg:pr-30">
+    <section className="mx-auto w-full max-w-xl pb-4 font-['Poppins'] md:px-12">
+      <SuccessModal
+        modalState={open}
+        title="Recovery Email Sent!"
+        description="Please check your email for next steps to reset your password."
+      />
       <h1 className="mb-4 text-center text-2xl font-bold text-[#222222]">
         Reset Your Password
       </h1>
       <p className="mb-8 text-center text-sm text-zinc-500">
         Type in your registered email address to reset your password
       </p>
-      
+
       <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
         {/* Business Email */}
         <div>
@@ -71,7 +76,12 @@ const ForgotPasswordForm = () => {
 
         {/* Submit Button */}
         <div className="mt-12 flex justify-end text-sm">
-          <Button type="submit" className="w-1/2 bg-orange-200 text-gray-600" disabled={isSubmitting}>
+          <Button
+            type="submit"
+            // variant="secondary"
+            className="w-1/2 bg-orange-200 text-gray-600"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Processing..." : "Next"}
           </Button>
         </div>
@@ -84,7 +94,7 @@ const ForgotPasswordForm = () => {
         </Button>
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default ForgotPasswordForm
+export default ForgotPasswordForm;

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FcGoogle } from "react-icons/fc";
 import { z } from "zod";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +14,7 @@ import { useRegister } from "@/services/auth";
 import { Eye, EyeOff } from "lucide-react";
 import { SuccessModal } from "@/components/auth/success-modal";
 import { RegisterType } from "@/__types__";
+import GoogleAuth from "@/components/auth/google-auth";
 
 const RegisterSchema = z
   .object({
@@ -69,8 +69,12 @@ const RegisterForm = () => {
   };
 
   return (
-    <section className="flex h-full max-h-[calc(100vh-4rem)] w-full max-w-3xl flex-col overflow-y-auto pb-8 font-['Poppins'] md:px-6">
-      <SuccessModal modalState={open} />
+    <section className="mx-auto flex h-full max-h-[calc(100vh-4rem)] w-full max-w-xl flex-col overflow-y-auto pb-8 font-['Poppins'] md:px-12">
+      <SuccessModal
+        modalState={open}
+        title="Account created successfully!"
+        description="Welcome aboard! Start your business payment journey with Qore."
+      />
       <h1 className="mb-4 text-center font-['Rubik'] text-3xl font-bold text-zinc-800">
         Create an Account
       </h1>
@@ -221,7 +225,7 @@ const RegisterForm = () => {
           type="submit"
           disabled={isSubmitting}
           size="sm"
-          className={`w-full cursor-pointer py-4 ${isSubmitting ? "cursor-not-allowed opacity-50" : ""}`}
+          className={`w-full cursor-pointer py-5 ${isSubmitting ? "cursor-not-allowed opacity-50" : ""}`}
         >
           {isSubmitting ? "Signing In..." : "Sign In"}
         </Button>
@@ -233,15 +237,7 @@ const RegisterForm = () => {
         <div className="w-1/8 border-t border-zinc-400"></div>
       </div>
 
-      <Button
-        variant="secondary"
-        className="flex w-full cursor-pointer items-center justify-center"
-      >
-        <FcGoogle className="text-2xl" />
-        <span className="text-sm font-medium text-[#424242]">
-          Log in with Google
-        </span>
-      </Button>
+      <GoogleAuth />
 
       <p className="font-['albert sans'] mt-4 text-center text-sm text-[#424242]">
         Already have an account?{" "}
