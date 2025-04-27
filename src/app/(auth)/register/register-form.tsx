@@ -39,7 +39,8 @@ const RegisterForm = () => {
     register,
     handleSubmit,
     control,
-    formState: { errors, isDirty, isSubmitting },
+    formState: { errors, isSubmitting },
+    reset,
   } = useForm<RegisterFormType>({
     resolver: zodResolver(RegisterSchema),
     mode: "onChange",
@@ -57,15 +58,18 @@ const RegisterForm = () => {
         phone: data.phone,
         name: data.businessName,
       };
+
+      console.log("Registering user with payload:", payload);
       await registerUser(payload);
       setOpen(true);
+      reset();
     } catch (error) {
       toast.error((error as Error).message);
     }
   };
 
   return (
-    <section className="h-full w-full max-w-3xl overflow-y-auto pt-0 pb-4 font-['Poppins'] md:max-h-[calc(100vh-6rem)] md:w-1/2 lg:px-18 lg:pr-30">
+    <section className="flex h-full max-h-[calc(100vh-4rem)] w-full max-w-3xl flex-col overflow-y-auto pb-8 font-['Poppins'] md:px-6">
       <SuccessModal modalState={open} />
       <h1 className="mb-4 text-center font-['Rubik'] text-3xl font-bold text-zinc-800">
         Create an Account
@@ -155,9 +159,6 @@ const RegisterForm = () => {
               </div>
             )}
           />
-          {errors.phone && (
-            <p className="text-sm text-red-500">{errors.phone.message}</p>
-          )}
         </div>
 
         {/* Password Field */}
@@ -216,15 +217,14 @@ const RegisterForm = () => {
           )}
         </div>
 
-        <button
+        <Button
           type="submit"
           disabled={isSubmitting}
-          className={`w-full rounded-lg py-3 shadow-md transition duration-200 ${
-            isDirty ? "bg-[#E9C7AE] text-[#000501]" : "bg-[#FF6D00] text-white"
-          } ${isSubmitting ? "cursor-not-allowed opacity-50" : ""}`}
+          size="sm"
+          className={`w-full cursor-pointer py-4 ${isSubmitting ? "cursor-not-allowed opacity-50" : ""}`}
         >
           {isSubmitting ? "Signing In..." : "Sign In"}
-        </button>
+        </Button>
       </form>
 
       <div className="relative my-6 flex items-center justify-center">
@@ -233,7 +233,10 @@ const RegisterForm = () => {
         <div className="w-1/8 border-t border-zinc-400"></div>
       </div>
 
-      <Button className="flex w-full items-center justify-center rounded-lg border border-[#BDBDBD] bg-white px-4 py-2 text-gray-500 transition hover:text-white">
+      <Button
+        variant="secondary"
+        className="flex w-full cursor-pointer items-center justify-center"
+      >
         <FcGoogle className="text-2xl" />
         <span className="text-sm font-medium text-[#424242]">
           Log in with Google

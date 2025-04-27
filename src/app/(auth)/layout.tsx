@@ -25,7 +25,9 @@ export default async function RootLayout({
         <div className="container-padding fixed top-0 left-0 flex h-16 w-full items-center bg-white">
           <Logo />
         </div>
-        <main className="container-padding pt-16">{children}</main>
+        <main className="container-padding h-screen overflow-y-hidden pt-16">
+          {children}
+        </main>
       </body>
     </html>
   );
