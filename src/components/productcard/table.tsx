@@ -149,7 +149,7 @@ export default function ProductTable() {
                 </TableCell>
                 <TableCell className="flex space-x-2">
                   <Button variant="outline" size="icon">
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="size-4" />
                   </Button>
                   <Button variant="destructive" size="icon">
                     <Trash2 className="h-4 w-4" />

@@ -1,17 +1,14 @@
-import { CategoryType } from "./category";
-
 export interface ProductType {
   id: string;
-  name: string;
-  sku: string;
-  description: string;
-  image: string | File;
-  price: number;
-  category_id: string;
   business_id: string;
+  name: string;
+  description: string;
+  image: string;
+  category: string;
+  sku: string;
+  price: number;
   createdAt: string;
   updatedAt: string;
-  category?: CategoryType;
 }
 
 export type CreateOrUpdateProductType = Omit<
