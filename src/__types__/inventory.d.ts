@@ -1,7 +1,15 @@
-import { ProductType } from "./products";
-
-// If needed in full (not just as string)
-import { CategoryType } from "./category";
+export interface InventoryProduct {
+  id: string;
+  business_id: string;
+  name: string;
+  description: string;
+  image: string;
+  category: string;
+  sku: string;
+  price: number;
+  createdAt: string;
+  updatedAt: string;
+}
   
   export interface InventoryType {
     id: string;
@@ -11,7 +19,7 @@ import { CategoryType } from "./category";
     reorder_level: number;
     createdAt: string;
     updatedAt: string;
-    product: ProductType;
+    product: InventoryProduct;
   }
   
   export interface InventoryListResponse {
@@ -19,7 +27,7 @@ import { CategoryType } from "./category";
     success: boolean;
     message: string;
     data: {
-      inventories: InventoryType[];
+      inventory: InventoryType[];
       page: number;
       pageSize: number;
       total: number;

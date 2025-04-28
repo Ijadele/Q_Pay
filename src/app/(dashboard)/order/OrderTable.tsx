@@ -11,7 +11,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar } from "@/components/ui/calendar";
 import {
   Copy,
   Filter,
@@ -24,76 +23,140 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import axios from "axios";
+import { Calendar } from "@/components/ui/calendar";
+import { addDays } from "date-fns";
+import { Switch } from "@/components/ui/switch";
 
-const FilterToolbar = ({ setActiveFilter }: { setActiveFilter: (key: string | null) => void }) => (
-  <div className="flex border rounded-lg divide-x mt-4 overflow-hidden">
-    <button
-      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 w-full"
-      onClick={() => setActiveFilter("date")}
-    >
-      Date <ChevronDown size={14} />
-    </button>
-    <button
-      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 w-full"
-      onClick={() => setActiveFilter("orderType")}
-    >
-      Order Type <ChevronDown size={14} />
-    </button>
-    <button
-      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 w-full"
-      onClick={() => setActiveFilter("orderStatus")}
-    >
-      Order Status <ChevronDown size={14} />
-    </button>
-    <button
-      className="flex items-center gap-2 px-4 py-2 text-red-500 hover:bg-gray-100"
-      onClick={() => setActiveFilter(null)}
-    >
-      <RefreshCcw size={14} /> Reset Filter
-    </button>
+const FilterToolbar = ({
+  toggleFilter,
+  activeFilters,
+}: {
+  toggleFilter: (key: keyof typeof activeFilters) => void;
+  activeFilters: {
+    date: boolean;
+    orderType: boolean;
+    orderStatus: boolean;
+    main: boolean;
+  };
+}) => (
+  <div className="flex items-center justify-end pt-2">
+    <div className="py-1 flex items-center justify-start border rounded-lg divide-x overflow-hidden">
+      <div className="flex items-center gap-2 px-4 py-2">
+        <Filter size={18} />
+      </div>
+      <div className="flex items-center gap-2 px-4 py-2 border-r">
+        <span className="font-medium text-sm">Filter By</span>
+      </div>
+      {[{ label: "Date", key: "date" }, { label: "Order Type", key: "orderType" }, { label: "Order Status", key: "orderStatus" }].map((item) => (
+        <button
+          key={item.key}
+          className="flex items-center font-medium text-sm gap-2 px-4 py-2 hover:bg-gray-100"
+          onClick={() => toggleFilter(item.key as keyof typeof activeFilters)}
+        >
+          {item.label} <ChevronDown size={14} />
+        </button>
+      ))}
+      <button
+        className="flex items-center gap-2 px-4 py-2 text-red-500 hover:bg-gray-100"
+        onClick={() => toggleFilter("main")}
+      >
+        <RefreshCcw size={14} /> Reset Filter
+      </button>
+    </div>
   </div>
 );
 
 const FilterByDate = () => {
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [dateRangeEnabled, setDateRangeEnabled] = useState(true);
+  const [selectedRange, setSelectedRange] = useState<{
+    from: Date | undefined;
+    to: Date | undefined;
+  }>({
+    from: new Date(),
+    to: addDays(new Date(), 5),
+  });
+
+  const [activeTab, setActiveTab] = useState<"from" | "to">("from");
+
+  const handleDateSelect = (date: Date | undefined) => {
+    if (!date) return;
+    if (activeTab === "from") {
+      setSelectedRange((prev) => ({ ...prev, from: date }));
+    } else {
+      setSelectedRange((prev) => ({ ...prev, to: date }));
+    }
+  };
 
   return (
-    <div className="p-4 border rounded-lg mt-2 w-full">
-      <p className="text-sm font-medium mb-2">By Date</p>
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-2">
-          {["This Week", "Last Week", "This Month", "Last Month", "This Year", "Last Year"].map(
-            (label) => (
-              <label key={label} className="flex items-center gap-2">
-                <input type="checkbox" className="accent-orange-500" /> {label}
+    <div className="flex justify-end">
+      <div className="p-4 border rounded-2xl mt-2 w-[320px] bg-white shadow-md">
+        <p className="text-sm font-semibold mb-3">By Date</p>
+
+        <div className="space-y-4">
+          {/* Checkboxes */}
+          <div className="grid grid-cols-2 gap-2">
+            {["This Week", "Last Week", "This Month", "Last Month", "This Year", "Last Year"].map((label) => (
+              <label key={label} className="flex items-center gap-2 text-sm text-gray-700">
+                <input type="checkbox" className="accent-orange-500 w-4 h-4" /> {label}
               </label>
-            )
-          )}
+            ))}
+          </div>
+
+          {/* Date Range */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold">Date Range</p>
+              <Switch
+                checked={dateRangeEnabled}
+                onCheckedChange={setDateRangeEnabled}
+                className="data-[state=checked]:bg-orange-500"
+              />
+            </div>
+
+            {/* From / To Tabs */}
+            <div className="flex">
+              <button
+                className={`w-1/2 py-2 text-sm font-medium rounded-tl-lg border ${activeTab === "from" ? "bg-orange-500 text-white" : "bg-gray-100 text-gray-700"}`}
+                onClick={() => setActiveTab("from")}
+              >
+                From
+              </button>
+              <button
+                className={`w-1/2 py-2 text-sm font-medium rounded-tr-lg border ${activeTab === "to" ? "bg-orange-500 text-white" : "bg-gray-100 text-gray-700"}`}
+                onClick={() => setActiveTab("to")}
+              >
+                To
+              </button>
+            </div>
+
+            {/* Calendar */}
+            {dateRangeEnabled && (
+              <Calendar
+                mode="single"
+                selected={activeTab === "from" ? selectedRange.from : selectedRange.to}
+                onSelect={handleDateSelect}
+                className="rounded-md border w-full"
+              />
+            )}
+          </div>
+
+          {/* Filter Button */}
+          <Button className="w-full mt-2 bg-orange-500 text-white rounded-xl hover:bg-orange-600">
+            Filter
+          </Button>
         </div>
-        <div>
-          <p className="font-medium text-sm mb-2">Select Date</p>
-          <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-md border shadow" />
-        </div>
-        <Button className="w-full bg-orange-500 text-white">Filter</Button>
       </div>
     </div>
   );
 };
 
+
 const OrderTypeFilter = () => (
-  <div className="p-4 border rounded-lg mt-2 w-full">
+  <div className="flex justify-end">
+  <div className="p-4 border rounded-lg mt-2 w-1/2">
     <p className="text-sm font-medium mb-2">Select Order Type</p>
     <div className="grid grid-cols-3 gap-2 text-sm">
-      {[
-        "Health & Medicine",
-        "Book & Stationary",
-        "Services & Industry",
-        "Fashion & Beauty",
-        "Home & Living",
-        "Electronics",
-        "Mobile & Phone",
-        "Accessories",
-      ].map((type) => (
+      {["Health & Medicine", "Book & Stationary", "Services & Industry", "Fashion & Beauty", "Home & Living", "Electronics", "Mobile & Phone", "Accessories"].map((type) => (
         <Button
           key={type}
           variant="outline"
@@ -103,15 +166,46 @@ const OrderTypeFilter = () => (
         </Button>
       ))}
     </div>
-    <p className="text-xs text-gray-500 mt-2">*You can choose multiple Order type</p>
-    <Button className="w-full mt-4 bg-orange-500 text-white">Apply Filter</Button>
+    <p className="text-xs text-gray-500 mt-4 py-2 border-b">*You can choose multiple Order type</p>
+    <div className="flex items-center justify-center pt-3 pb-10">
+      <Button className="bg-orange-500 text-white">Apply filter</Button>
+    </div>
+  </div>
   </div>
 );
+
+const OrderStatusFilter = () => (
+  <div className="flex justify-end">
+  <div className="p-4 border rounded-lg mt-2 w-1/2">
+    <p className="text-sm font-medium mb-2">Select Order Status</p>
+    <div className="grid grid-cols-3 gap-2 text-sm">
+      {["Completed", "Pending", "Cancelled"].map((status) => (
+        <Button
+          key={status}
+          variant='outline'
+          className="w-full text-black border border-gray-300"
+        >
+          {status}
+        </Button>
+      ))}
+    </div>
+    <p className="text-xs text-gray-500 mt-4 py-2 border-t">*You can choose multiple statuses</p>
+    <div className="flex items-center justify-center pt-3 pb-10">
+      <Button className="bg-orange-500 text-white">Apply filter</Button>
+    </div>
+  </div>
+  </div>
+)
 
 const OrderTable = () => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [activeFilter, setActiveFilter] = useState<string | null>(null);
+  const [activeFilters, setActiveFilters] = useState({
+    date: false,
+    orderType: false,
+    orderStatus: false,
+    main: false,
+  });
 
   const { data, isLoading } = useQuery({
     queryKey: ["orders", search, page],
@@ -125,6 +219,19 @@ const OrderTable = () => {
 
   const handleCopy = (qr: string) => {
     navigator.clipboard.writeText(qr);
+  };
+
+  const toggleFilter = (key: keyof typeof activeFilters) => {
+    setActiveFilters((prev) => {
+      const newState = {
+        date: false,
+        orderType: false,
+        orderStatus: false,
+        main: key === "main" ? !prev.main : prev.main,
+      };
+      if (key !== "main") newState[key] = !prev[key];
+      return newState;
+    });
   };
 
   return (
@@ -145,7 +252,7 @@ const OrderTable = () => {
             variant="outline"
             size="sm"
             className="text-zinc-500 border-2 border-zinc-500"
-            onClick={() => setActiveFilter("main")}
+            onClick={() => toggleFilter("main")}
           >
             <Filter className="mr-2" /> Filter
           </Button>
@@ -155,45 +262,30 @@ const OrderTable = () => {
         </div>
       </div>
 
-      {activeFilter === "main" && <FilterToolbar setActiveFilter={setActiveFilter} />}
-      {activeFilter === "date" && <FilterByDate />}
-      {activeFilter === "orderType" && <OrderTypeFilter />}
+      {activeFilters.main && <FilterToolbar toggleFilter={toggleFilter} activeFilters={activeFilters} />}
+      {activeFilters.date && <FilterByDate />}
+      {activeFilters.orderType && <OrderTypeFilter />}
+      {activeFilters.orderStatus && <OrderStatusFilter />}
 
       <div className="rounded-xl overflow-hidden">
         <Table className="border-separate border-spacing-0">
           <TableHeader>
             <TableRow className="border-b">
               <TableHead className="border-b" />
-              <TableHead className="border-b">
-                <div className="flex items-center gap-1">
-                  Order Name <ListFilter size={16} />
-                </div>
-              </TableHead>
-              <TableHead className="border-b">
-                <div className="flex items-center gap-1">
-                  Order Date <ListFilter size={16} />
-                </div>
-              </TableHead>
-              <TableHead className="border-b">
-                <div className="flex items-center gap-1">
-                  Product <ListFilter size={16} />
-                </div>
-              </TableHead>
-              <TableHead className="border-b">
-                <div className="flex items-center gap-1">
-                  QR <ListFilter size={16} />
-                </div>
-              </TableHead>
-              <TableHead className="border-b">
-                <div className="flex items-center gap-1">
-                  Order Total <ListFilter size={16} />
-                </div>
-              </TableHead>
-              <TableHead className="border-b">
-                <div className="flex items-center gap-1">
-                  Status <ListFilter size={16} />
-                </div>
-              </TableHead>
+              {[
+                "Order Name",
+                "Order Date",
+                "Product",
+                "QR",
+                "Order Total",
+                "Status",
+              ].map((header) => (
+                <TableHead key={header} className="border-b">
+                  <div className="flex items-center gap-1">
+                    {header} <ListFilter size={16} />
+                  </div>
+                </TableHead>
+              ))}
             </TableRow>
           </TableHeader>
 
@@ -206,7 +298,7 @@ const OrderTable = () => {
               </TableRow>
             ) : (
               data?.orders.map((order: any) => (
-                <TableRow key={order.id}>
+                <TableRow key={order.id} className="border-b">
                   <TableCell>
                     <input type="checkbox" />
                   </TableCell>
