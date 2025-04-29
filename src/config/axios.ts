@@ -1,6 +1,13 @@
+import { getCookie } from "@/lib/encryption";
 import axios from "axios";
 
 axios.defaults.baseURL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+const token = getCookie("token");
+
+if (token) {
+  axios.defaults.headers.Authorization = `Bearer ${token}`;
+}
 
 // throw default error if network failure request
 axios.interceptors.response.use(
