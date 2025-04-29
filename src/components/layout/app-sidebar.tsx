@@ -106,7 +106,7 @@ const LinkItem = ({
         </Accordion>
       ) : (
         <Link
-          href={href || "#"}
+          href={href === "/auth" ? "/" : href || "#"}
           className={cn(
             "hover:bg-primary/10 ml-7 flex items-center space-x-2 rounded-md p-2.5",
             {

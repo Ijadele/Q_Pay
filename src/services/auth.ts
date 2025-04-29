@@ -21,7 +21,7 @@ export const useLogin = () => {
           data,
         );
         setCookie("token", response.data.data.token);
-        setCookie("businessInfo", JSON.stringify(response.data.data));
+        setCookie("businessInfo", JSON.stringify(response.data.data.user));
       } catch (error) {
         throw new Error((error as Error).message);
       }
@@ -34,13 +34,8 @@ export const useRegister = () => {
     mutationKey: ["register"],
     mutationFn: async (data: RegisterType) => {
       try {
-        const response = await axios.post<SignupResponseType>(
-          "auth/sign-up",
-          data,
-        );
-        setCookie("token", response.data.token);
-        setCookie("businessInfo", JSON.stringify(response.data.data));
-        return response.data;
+        await axios.post<SignupResponseType>("auth/sign-up", data);
+        return;
       } catch (error) {
         throw new Error((error as Error).message);
       }

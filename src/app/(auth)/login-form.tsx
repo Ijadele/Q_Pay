@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useLogin } from "@/services/auth";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import GoogleAuth from "@/components/auth/google-auth";
 
 const LoginSchema = z.object({
@@ -109,7 +109,7 @@ const LoginForm = () => {
           className={`w-full cursor-pointer py-5`}
           disabled={isSubmitting}
         >
-          Log In
+          {isSubmitting ? <Loader2 className="animate-spin" /> : "Login"}
         </Button>
       </form>
 

@@ -55,6 +55,8 @@ interface RegisterType {
   confirmPassword: string;
   phone: string;
   name: string;
+  role: string;
+  type: string;
 }
 
 // Forgot Password Request Type

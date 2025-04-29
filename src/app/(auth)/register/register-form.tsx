@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { useRegister } from "@/services/auth";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { SuccessModal } from "@/components/auth/success-modal";
 import { RegisterType } from "@/__types__";
 import GoogleAuth from "@/components/auth/google-auth";
@@ -57,9 +57,10 @@ const RegisterForm = () => {
         confirmPassword: data.confirmPassword,
         phone: data.phone,
         name: data.businessName,
+        role: "admin",
+        type: "business",
       };
 
-      console.log("Registering user with payload:", payload);
       await registerUser(payload);
       setOpen(true);
       reset();
@@ -227,7 +228,7 @@ const RegisterForm = () => {
           size="sm"
           className={`w-full cursor-pointer py-5 ${isSubmitting ? "cursor-not-allowed opacity-50" : ""}`}
         >
-          {isSubmitting ? "Signing In..." : "Sign In"}
+          {isSubmitting ? <Loader2 className="animate-spin" /> : "Sign In"}
         </Button>
       </form>
 
