@@ -74,7 +74,7 @@ export const useUpdateOrder = (page: number) => {
 };
 
 // DELETE order
-export const useDeleteOrder = () => {
+export const useDeleteOrder = (page: number) => {
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -87,7 +87,8 @@ export const useDeleteOrder = () => {
             }
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['orders'] });
+            // queryClient.removeQueries({ queryKey: ['orders', page] });
+            queryClient.invalidateQueries({ queryKey: ['orders', page] });
         },
     });
 };

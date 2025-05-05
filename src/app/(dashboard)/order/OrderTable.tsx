@@ -22,7 +22,7 @@ import {
   EllipsisVertical,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { Calendar } from "@/components/ui/calendar";
 import { addDays } from "date-fns";
@@ -204,7 +204,13 @@ const OrderStatusFilter = () => (
   </div>
 )
 
-const OrderTable = () => {
+type OrderTableProps = {
+  refetchOrders: () => void;
+  orders: Order[];
+  onDeleteOrder: (orderToDelete: Order) => void;
+};
+
+const OrderTable: React.FC<OrderTableProps> = ({ refetchOrders, orders, onDeleteOrder }) => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [activeFilters, setActiveFilters] = useState({
@@ -213,13 +219,17 @@ const OrderTable = () => {
     orderStatus: false,
     main: false,
   });
-
+  const [displayedOrders, setDisplayedOrders] = useState<Order[]>([]);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showSuccessModal, setshowSuccessModal] = useState(false);
   const [selectedOrderId, setselectedOrderId] = useState<string | null>(null);
   const { data, isLoading, isError, refetch } = useGetOrders(page);
-  const { mutate: deleteOrder, isSuccess } = useDeleteOrder()
+  const { mutate: deleteOrder } = useDeleteOrder(page)
 
+   // Sync local state when data changes
+   useEffect(() => {
+      setDisplayedOrders(orders);
+  }, [orders]);
 
   const handleCopy = (qr: string) => {
     navigator.clipboard.writeText(qr);
@@ -245,16 +255,41 @@ const OrderTable = () => {
 
   const handleConfirmDelete = () => {
     if(!selectedOrderId) return;
-    console.log("Deleting order with ID:", selectedOrderId); // 
     deleteOrder(selectedOrderId, {
-      onSuccess: () => {
-        refetch();
+      onSuccess: async () => {
+        setDisplayedOrders((prevOrders) =>
+          prevOrders.filter((order) => order.id !== selectedOrderId)
+        );
         setShowDeleteModal(false);
         setshowSuccessModal(true);
         setselectedOrderId(null);
+        const deletedOrder = displayedOrders.find(order => order.id === selectedOrderId);
+          if (deletedOrder) {
+            onDeleteOrder(deletedOrder);
+          }
+
+        refetchOrders();
       },
     });
   };
+
+  const filteredOrders = displayedOrders.filter((order) => {
+    const searchTerm = search.toLowerCase();
+  
+    return (
+      order.order_number.toLowerCase().includes(searchTerm) ||
+      order.status.toLowerCase().includes(searchTerm) ||
+      order.total_amount.toString().includes(searchTerm) ||
+      new Date(order.createdAt).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }).toLowerCase().includes(searchTerm) ||
+      order.orderProducts.some((op) =>
+        op.product?.name?.toLowerCase().includes(searchTerm)
+      )
+    );
+  });  
 
   return (
     <div className="space-y-4 bg-white p-6 rounded-xl">
@@ -290,11 +325,11 @@ const OrderTable = () => {
       {activeFilters.orderStatus && <OrderStatusFilter />}
 
       <div className="rounded-xl overflow-hidden">
-        <Table className="border-separate border-spacing-0">
+        <Table className="">
           <TableHeader>
-            <TableRow className="border-b">
-              <TableHead className="border-b" />
-              {["Order Name", "Order Date", "Product", "QR", "Order Total", "Status"].map((header) => (
+            <TableRow >
+              <TableHead />
+              {["Order Name", "Order Date", "Items", "QR", "Order Total", "Status"].map((header) => (
                 <TableHead key={header} className="border-b">
                   <div className="flex items-center gap-1">
                     {header} <ListFilter size={16} />
@@ -317,15 +352,15 @@ const OrderTable = () => {
                   Failed to load orders. Please try again.
                 </TableCell>
               </TableRow>
-            ) : data?.data.rows.length === 0 ? (
+            ) : filteredOrders.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7}>
                   No orders found.
                 </TableCell>
               </TableRow>
             ) : (
-              data?.data.rows.map((order: Order) => (
-                <TableRow key={order.id} className="*:border-b :last-border-none">
+              filteredOrders.map((order: Order) => (
+                <TableRow key={order.id} className="border-b last:border-0">
                   <TableCell>
                     <input type="checkbox" />
                   </TableCell>
@@ -346,7 +381,7 @@ const OrderTable = () => {
                     {order.order_number}
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center justify-center gap-2">
+                    <div className="flex items-center justify-start gap-2">
                     {order.order_number}
                     <Files
                       size={14}
@@ -372,24 +407,27 @@ const OrderTable = () => {
         </Table>
       </div>
 
-      {/* Delete Modal */}
-      <DeleteConfirmationModal
-      open={showDeleteModal}
-      onClose={() => setShowDeleteModal(false)}
-      onConfirm={handleConfirmDelete}
-      title="Delete Order?"
-      text="Do you really want to delete this order?"
-    />
+      {showDeleteModal && (
+        <DeleteConfirmationModal
+          open={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          onConfirm={handleConfirmDelete}
+          title="Delete Order?"
+          text="Do you really want to delete this order?"
+        />
+      )}
 
-    {/* Success Modal */}
-    <ReusableModal
-      open={showSuccessModal}
-      onClose={() => setshowSuccessModal(false)}
-      title="Delete Order"
-      imageSrc="/image/IconContainer.svg"
-      description="Delete Successful"
-      buttonText="Ok! Got it"
-    />
+      {showSuccessModal && (
+        <ReusableModal
+          open={showSuccessModal}
+          onClose={() => setshowSuccessModal(false)}
+          title="Delete Order"
+          imageSrc="/image/IconContainer.svg"
+          description="Delete Successful"
+          buttonText="Ok! Got it"
+        />
+      )}
+
 
 
       <div className="flex justify-end items-center text-sm text-muted-foreground">
