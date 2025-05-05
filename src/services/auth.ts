@@ -92,3 +92,17 @@ export const useLogout = () => {
     },
   });
 };
+
+export const useGoogleSignin = () => {
+  return useMutation({
+    mutationKey: ["googleSignIn"],
+    mutationFn: async () => {
+      try {
+        const response = await axios.get("auth/google-sign-in");
+        return response.data;
+      } catch (error) {
+        throw new Error((error as Error).message);
+      }
+    },
+  });
+};
