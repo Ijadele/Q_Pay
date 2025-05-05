@@ -10,10 +10,35 @@ import React, { useState } from "react";
 import { SlHandbag } from 'react-icons/sl'
 import{ FaBagShopping } from 'react-icons/fa6'
 import OrderTable from "@/app/(dashboard)/order/OrderTable";
+import { useCreateOrder, useGetOrders } from "@/services/order";
+import { OrderFormModal } from "@/components/order/OrderFormModal";
+import { CreateOrUpdateOrderType } from "@/__types__/order";
 
 const Orderpage = () => {
   const [filter, setFilter] = useState("This week")
   const router = useRouter();
+  const { data , refetch} = useGetOrders(1)
+
+  const orders = data?.data.rows || [];
+
+  const statusCount = orders.reduce((acc, order) => {
+    const status = order.status.toLowerCase();
+    acc[status] = (acc[status] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const completed = statusCount["completed"] || 0;
+  const pending = statusCount["pending"] || 0;
+  const canceled = statusCount["canceled"] || 0;
+  const returned = statusCount["returned"] || 0;
+  const damaged = statusCount["damaged"] || 0;
+  const totalOrders = orders.length;
+
+  const { mutate: createOrder } = useCreateOrder();
+ 
+// const handleCreate = () => {
+//   setShowCreateModal(true);
+// };
 
   const handleNewOrderClick = () => {
     router.push("/orders/create"); // or open a modal
@@ -26,12 +51,26 @@ const Orderpage = () => {
       <div className="flex items-center justify-between mb-4">
       <h2 className="text-md font-semibold text-gray-800">Order Summary</h2>
       <div className="flex gap-6">
-        <Link href="#">
-          <Button className="bg-primary rounded-xl text-white flex items-center gap-2">
-            <Plus />
-            Create a New Order
-          </Button>
-        </Link>
+      <OrderFormModal
+  trigger={
+    <Button className="bg-primary rounded-xl text-white flex items-center gap-2">
+      <Plus />
+      Create a New Order
+    </Button>
+  }
+  onSubmit={(formData: CreateOrUpdateOrderType) =>
+    createOrder(formData, {
+      onSuccess: () => {
+        alert("Order created successfully.");
+        refetch(); // ✅ This is enough
+      },
+      onError: (error: any) => {
+        alert(error.message || "Failed to create order.");
+      },
+    })
+  }
+/>
+ 
       </div>
       </div>
 
@@ -41,9 +80,9 @@ const Orderpage = () => {
       <DashboardSummaryCard
       icon={<SlHandbag className="text-[#7C3A1D]" size={24} />}
       stats={[
-        { label: "All Orders", value: 0, color: "text-blue-600" },
-        { label: "Pending", value: 0, color: "text-orange-600" },
-        { label: "Completed", value: 0, color: "text-green-600" },
+        { label: "All Orders", value: totalOrders, color: "text-blue-600" },
+        { label: "Pending", value: pending, color: "text-orange-600" },
+        { label: "Completed", value: completed, color: "text-green-600" },
       ]}
       filter={filter}
       onFilterChange={(newfilter) => setFilter(newfilter)}
@@ -54,9 +93,9 @@ const Orderpage = () => {
       <DashboardSummaryCard
         icon={<SlHandbag className="text-[#7C3A1D] bg-none" size={24} />}
         stats={[
-          { label: "Canceled", value: 0, color: "text-red-600" },
-          { label: "Returned", value: 0, color: "text-purple-600" },
-          { label: "Damaged", value: 0, color: "text-black" },
+          { label: "Canceled", value: canceled, color: "text-red-600" },
+          { label: "Returned", value: returned, color: "text-purple-600" },
+          { label: "Damaged", value: damaged, color: "text-black" },
         ]}
         filter={filter}
         onFilterChange={setFilter}

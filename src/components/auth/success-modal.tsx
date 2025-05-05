@@ -7,9 +7,11 @@ import { useEffect, useState } from "react";
 
 interface Props {
   modalState: boolean;
+  title: string;
+  description: string;
 }
 
-export function SuccessModal({ modalState }: Props) {
+export function SuccessModal({ modalState, title, description }: Props) {
   const [open, setOpen] = useState(modalState);
 
   useEffect(() => setOpen(modalState), [modalState]);
@@ -32,17 +34,19 @@ export function SuccessModal({ modalState }: Props) {
 
               {/* Success Message */}
               <h1 className="mt-4 text-xl font-medium text-[#000501]">
-                Account created successfully!
+                {title}
               </h1>
 
               {/* Subtext */}
               <p className="mt-2 text-sm text-[#1B1F26] opacity-72">
-                Welcome aboard! Start your business payment journey with Qore.
+                {description}
               </p>
             </div>
 
-            <Link href="/" className="my-4">
-              <Button className="cursor-pointer">Login</Button>
+            <Link href="/">
+              <Button className="my-4" size="sm">
+                Login
+              </Button>
             </Link>
           </div>
         </section>

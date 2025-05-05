@@ -10,7 +10,12 @@ export const getCookie = (key: string) => {
 };
 
 export const setCookie = (key: string, value: string) => {
-  cookies.set(key, value, { path: "/" });
+  cookies.set(key, value, {
+    path: "/",
+    expires: new Date(Date.now() + 8 * 60 * 60 * 1000),
+    sameSite: "lax",
+    secure: true,
+  }); // 8 hours
 };
 
 export const removeCookie = (key: string) => {

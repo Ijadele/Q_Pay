@@ -15,31 +15,66 @@ type InventoryStat = {
 
 // Mock Data
 const stats: InventoryStat[] = [
-  { title: "Categories", value: 0, subtitle: "Last 7 days", color: "text-blue-600" },
-  { title: "Total Products", value: 0, subtitle: "Last 7 days", extra: "N0", extraLabel: "Revenue", color: "text-orange-500" },
-  { title: "Top Selling", value: 0, subtitle: "Last 7 days", extra: "N0", extraLabel: "Cost", color: "text-purple-600" },
-  { title: "Low Stocks", value: 0, subtitle: "Ordered", extra: "0", extraLabel: "Not in stock", color: "text-red-500" },
+  {
+    title: "Categories",
+    value: 0,
+    subtitle: "Last 7 days",
+    color: "text-blue-600",
+  },
+  {
+    title: "Total Products",
+    value: 0,
+    subtitle: "Last 7 days",
+    extra: "N0",
+    extraLabel: "Revenue",
+    color: "text-orange-500",
+  },
+  {
+    title: "Top Selling",
+    value: 0,
+    subtitle: "Last 7 days",
+    extra: "N0",
+    extraLabel: "Cost",
+    color: "text-purple-600",
+  },
+  {
+    title: "Low Stocks",
+    value: 0,
+    subtitle: "Ordered",
+    extra: "0",
+    extraLabel: "Not in stock",
+    color: "text-red-500",
+  },
 ];
 
 // Extracted Inventory Card Component
-const InventoryStatCard: React.FC<{ stat: InventoryStat; isLast?: boolean }> = ({ stat, isLast }) => (
+const InventoryStatCard: React.FC<{
+  stat: InventoryStat;
+  isLast?: boolean;
+}> = ({ stat, isLast }) => (
   <li className="flex-grow">
     <Card className={clsx("border-gray-200", !isLast && "border-r-2")}>
-      <CardContent className="py-2 flex flex-col items-start text-left">
-        <h3 className={clsx("text-sm font-semibold", stat.color)}>{stat.title}</h3>
+      <CardContent className="flex flex-col items-start py-2 text-left">
+        <h3 className={clsx("text-sm font-semibold", stat.color)}>
+          {stat.title}
+        </h3>
 
-        <div className="flex items-center justify-between w-full pr-10">
+        <div className="flex w-full items-center justify-between pr-10">
           {/* Left Side: Value and Subtitle */}
           <div>
             <p className="text-sm font-bold text-gray-800">{stat.value}</p>
-            <p className="text-gray-500 text-xs">{stat.subtitle}</p>
+            <p className="text-xs text-gray-500">{stat.subtitle}</p>
           </div>
 
           {/* Right Side: Extra Details */}
           {(stat.extra || stat.extraLabel) && (
             <div className="text-right">
-              {stat.extra && <p className="text-sm text-gray-700 font-bold">{stat.extra}</p>}
-              {stat.extraLabel && <p className="text-gray-500 text-xs">{stat.extraLabel}</p>}
+              {stat.extra && (
+                <p className="text-sm font-bold text-gray-700">{stat.extra}</p>
+              )}
+              {stat.extraLabel && (
+                <p className="text-xs text-gray-500">{stat.extraLabel}</p>
+              )}
             </div>
           )}
         </div>
@@ -51,11 +86,17 @@ const InventoryStatCard: React.FC<{ stat: InventoryStat; isLast?: boolean }> = (
 // Inventory Stats Component
 const InventoryStats = () => {
   return (
-    <section className="p-3 mt-12 ml-6 mr-18 bg-white rounded-xl shadow-md">
-      <h2 className="text-lg font-semibold text-gray-800 mb-1">Overall Inventory</h2>
-      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-18">
+    <section className="w-full rounded-xl bg-white px-6 py-3 shadow-md">
+      <h2 className="mb-1 text-lg font-semibold text-gray-800">
+        Overall Inventory
+      </h2>
+      <ul className="grid grid-cols-1 gap-18 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat, index) => (
-          <InventoryStatCard key={index} stat={stat} isLast={index === stats.length - 1} />
+          <InventoryStatCard
+            key={index}
+            stat={stat}
+            isLast={index === stats.length - 1}
+          />
         ))}
       </ul>
     </section>

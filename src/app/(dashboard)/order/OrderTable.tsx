@@ -12,13 +12,14 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Copy,
   Filter,
   ListFilter,
   Search,
   Send,
   RefreshCcw,
   ChevronDown,
+  Files,
+  EllipsisVertical,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -26,6 +27,12 @@ import axios from "axios";
 import { Calendar } from "@/components/ui/calendar";
 import { addDays } from "date-fns";
 import { Switch } from "@/components/ui/switch";
+import { Order } from "@/__types__/order";
+import { useDeleteOrder, useGetOrders } from "@/services/order";
+import { StatusBadge } from "@/components/order/StatusBadge";
+import { OrderActionMenu } from "@/components/order/OrderActionMenu";
+import ReusableModal from "@/components/productcard/ReusableModal";
+import DeleteConfirmationModal from "@/components/productcard/DeleteconfirmationalModal";
 
 const FilterToolbar = ({
   toggleFilter,
@@ -207,15 +214,12 @@ const OrderTable = () => {
     main: false,
   });
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["orders", search, page],
-    queryFn: async () => {
-      const res = await axios.get("/api/orders", {
-        params: { search, page },
-      });
-      return res.data;
-    },
-  });
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showSuccessModal, setshowSuccessModal] = useState(false);
+  const [selectedOrderId, setselectedOrderId] = useState<string | null>(null);
+  const { data, isLoading, isError, refetch } = useGetOrders(page);
+  const { mutate: deleteOrder, isSuccess } = useDeleteOrder()
+
 
   const handleCopy = (qr: string) => {
     navigator.clipboard.writeText(qr);
@@ -231,6 +235,24 @@ const OrderTable = () => {
       };
       if (key !== "main") newState[key] = !prev[key];
       return newState;
+    });
+  };
+
+  const handleDelectClick = (id: string) => {
+    setselectedOrderId(id);
+    setShowDeleteModal(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if(!selectedOrderId) return;
+    console.log("Deleting order with ID:", selectedOrderId); // 
+    deleteOrder(selectedOrderId, {
+      onSuccess: () => {
+        refetch();
+        setShowDeleteModal(false);
+        setshowSuccessModal(true);
+        setselectedOrderId(null);
+      },
     });
   };
 
@@ -272,14 +294,7 @@ const OrderTable = () => {
           <TableHeader>
             <TableRow className="border-b">
               <TableHead className="border-b" />
-              {[
-                "Order Name",
-                "Order Date",
-                "Product",
-                "QR",
-                "Order Total",
-                "Status",
-              ].map((header) => (
+              {["Order Name", "Order Date", "Product", "QR", "Order Total", "Status"].map((header) => (
                 <TableHead key={header} className="border-b">
                   <div className="flex items-center gap-1">
                     {header} <ListFilter size={16} />
@@ -292,33 +307,64 @@ const OrderTable = () => {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell className="border-none" colSpan={7}>
+                <TableCell colSpan={7}>
                   Loading...
                 </TableCell>
               </TableRow>
+            ) : isError ? (
+              <TableRow>
+                <TableCell className="text-red-500" colSpan={7}>
+                  Failed to load orders. Please try again.
+                </TableCell>
+              </TableRow>
+            ) : data?.data.rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={7}>
+                  No orders found.
+                </TableCell>
+              </TableRow>
             ) : (
-              data?.orders.map((order: any) => (
-                <TableRow key={order.id} className="border-b">
+              data?.data.rows.map((order: Order) => (
+                <TableRow key={order.id} className="*:border-b :last-border-none">
                   <TableCell>
                     <input type="checkbox" />
                   </TableCell>
-                  <TableCell>{order.name}</TableCell>
-                  <TableCell>{order.date}</TableCell>
-                  <TableCell>{order.product}</TableCell>
-                  <TableCell className="flex items-center gap-2">
-                    {order.qr}
-                    <Copy
+                  <TableCell>{order.orderProducts.map((op, index) => (
+                      <div key={index}>
+                        {op.product?.name ?? "Unnamed Product"} 
+                      </div>
+                    ))}
+                  </TableCell>
+                  <TableCell>
+                    {new Date(order.createdAt).toLocaleDateString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </TableCell>
+                  <TableCell>
+                    {order.order_number}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center justify-center gap-2">
+                    {order.order_number}
+                    <Files
                       size={14}
                       className="cursor-pointer text-muted-foreground"
-                      onClick={() => handleCopy(order.qr)}
+                      onClick={() => handleCopy(order.id)}
                     />
+                    </div>
+                  </TableCell>
+                  <TableCell>₦{order.total_amount.toLocaleString("en-NG", { minimumFractionDigits: 2 })}</TableCell>
+                  <TableCell>
+                    <StatusBadge status={order.status} />
                   </TableCell>
                   <TableCell>
-                    ₦{order.total.toLocaleString("en-NG")}
-                  </TableCell>
-                  <TableCell>
-                    <Badge className="bg-green-100 text-green-700">{order.status}</Badge>
-                  </TableCell>
+                  <OrderActionMenu
+                    onEdit={() => console.log("Edit", order.id)}
+                    onDelete={() => handleDelectClick(order.id)}
+                  />
+                </TableCell>
                 </TableRow>
               ))
             )}
@@ -326,9 +372,29 @@ const OrderTable = () => {
         </Table>
       </div>
 
+      {/* Delete Modal */}
+      <DeleteConfirmationModal
+      open={showDeleteModal}
+      onClose={() => setShowDeleteModal(false)}
+      onConfirm={handleConfirmDelete}
+      title="Delete Order?"
+      text="Do you really want to delete this order?"
+    />
+
+    {/* Success Modal */}
+    <ReusableModal
+      open={showSuccessModal}
+      onClose={() => setshowSuccessModal(false)}
+      title="Delete Order"
+      imageSrc="/image/IconContainer.svg"
+      description="Delete Successful"
+      buttonText="Ok! Got it"
+    />
+
+
       <div className="flex justify-end items-center text-sm text-muted-foreground">
         <p>
-          Page {page} of {data?.totalPages ?? 1}
+          Page {page} of {data?.data.count ?? 1}
         </p>
         <div className="flex gap-2">
           <Button
@@ -343,7 +409,7 @@ const OrderTable = () => {
             variant="ghost"
             size="sm"
             onClick={() => setPage((p) => p + 1)}
-            disabled={page >= (data?.totalPages ?? 1)}
+            disabled={page >= (data?.data.count ?? 1)}
           >
             →
           </Button>

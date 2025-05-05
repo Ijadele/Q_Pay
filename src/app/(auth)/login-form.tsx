@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import React, { useState } from "react";
-import { FcGoogle } from "react-icons/fc";
 import { z } from "zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,6 +10,7 @@ import { useLogin } from "@/services/auth";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
+import GoogleAuth from "@/components/auth/google-auth";
 
 const LoginSchema = z.object({
   email: z.string().email({ message: "Email not valid" }),
@@ -25,7 +25,7 @@ const LoginForm = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors, isDirty, isSubmitting },
+    formState: { errors, isSubmitting },
   } = useForm<LoginType>({
     resolver: zodResolver(LoginSchema),
   });
@@ -42,7 +42,7 @@ const LoginForm = () => {
   };
 
   return (
-    <section className="font-['albert sans'] w-full max-w-3xl px-12 pt-0 pb-4 md:w-1/2 lg:px-18 lg:pr-30">
+    <section className="mx-auto w-full max-w-xl pb-4 font-['Poppins'] md:px-12">
       <h1 className="mb-4 text-center text-2xl font-bold text-[#222222]">
         Welcome back
       </h1>
@@ -61,7 +61,7 @@ const LoginForm = () => {
           <Input
             type="email"
             id="email"
-            placeholder="email@gmail.com"
+            placeholder="email@example.com"
             className="placeholder:text-[#3C3C434A]"
             {...register("email")}
           />
@@ -70,27 +70,29 @@ const LoginForm = () => {
           )}
         </div>
 
-        <div className="relative">
+        <div className="space-y-2">
           <label
             htmlFor="password"
             className="block text-sm font-medium text-[#424242]"
           >
             Password
           </label>
-          <Input
-            type={showPassword ? "text" : "password"}
-            id="password"
-            {...register("password")}
-            className="lg:text-md mt-2 w-full rounded-md border border-gray-400 p-3 text-sm text-[#000501] placeholder:text-[#3C3C434A] focus:ring-1 focus:ring-[#BDBDBD] focus:outline-none"
-            placeholder="••••••••"
-          />
-          <button
-            type="button"
-            className="absolute top-10 right-3 text-gray-500"
-            onClick={() => setShowPassword((prev) => !prev)}
-          >
-            {showPassword ? <Eye size={15} /> : <EyeOff size={15} />}
-          </button>
+          <div className="relative">
+            <Input
+              type={showPassword ? "text" : "password"}
+              id="password"
+              {...register("password")}
+              className="placeholder:text-[#3C3C434A]"
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-gray-500"
+              onClick={() => setShowPassword((prev) => !prev)}
+            >
+              {showPassword ? <Eye size={15} /> : <EyeOff size={15} />}
+            </button>
+          </div>
           {errors.password && (
             <p className="text-sm text-red-500">{errors.password.message}</p>
           )}
@@ -104,12 +106,8 @@ const LoginForm = () => {
         </Link>
 
         <Button
-          className={`w-full cursor-pointer rounded-lg py-6 shadow-md transition duration-200 hover:bg-orange-500/80 disabled:cursor-not-allowed ${
-            isDirty
-              ? "bg-orange-300 text-[#000501]"
-              : "bg-orange-500 text-white"
-          }`}
-          disabled={!isDirty || isSubmitting}
+          className={`w-full cursor-pointer py-5`}
+          disabled={isSubmitting}
         >
           Log In
         </Button>
@@ -122,12 +120,7 @@ const LoginForm = () => {
         <div className="w-1/8 border-t border-gray-400"></div>
       </div>
 
-      <Button className="flex w-full items-center justify-center rounded-lg border border-[#BDBDBD] bg-white px-4 py-2 text-gray-500 transition hover:text-white">
-        <FcGoogle className="mr-2 text-2xl" />
-        <span className="text-sm font-medium text-[#424242]">
-          Log In with Google
-        </span>
-      </Button>
+      <GoogleAuth />
 
       <p className="mt-4 text-center text-sm text-gray-600">
         Don&apos;t have an account?{" "}

@@ -3,12 +3,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "@/config/axios"
 
 // GET all orders
-export const useGetOrders = () => {
+export const useGetOrders = (page: number) => {
     return useQuery<OrderListResponse>({
-        queryKey: ['orders'],
+        queryKey: ['orders', page],
         queryFn: async () => {
             try {
-              const response = await axios.get<OrderListResponse>("order");
+              const response = await axios.get<OrderListResponse>(`order?page=${page}`);
               return response.data;
             } catch (error) {
               throw new Error((error as Error).message);
@@ -34,7 +34,7 @@ export const useGetOrderById = (id: string) => {
 };
 
 // CREATE order
-export const useCreateOrder = () => {
+export const useCreateOrder = (page: number) => {
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -48,13 +48,13 @@ export const useCreateOrder = () => {
             }
         }, 
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["orders"] });
+            queryClient.invalidateQueries({ queryKey: ["orders", page] });
         },
     });
 };
 
 // UPDATE order
-export const useUpdateOrder = () => {
+export const useUpdateOrder = (page: number) => {
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -68,7 +68,7 @@ export const useUpdateOrder = () => {
             }
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["orders"] });
+            queryClient.invalidateQueries({ queryKey: ["orders", page] });
         },
     });
 };

@@ -51,10 +51,8 @@ export interface OrderProduct {
     success: boolean;
     message: string;
     data: {
-      orders: Order[];
-      page: number;
-      pageSize: number;
-      total: number;
+      rows: Order[];
+      count?: number;
     };
   }
   

@@ -21,7 +21,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <body className="bg-gray-100 antialiased">
+      <body className="bg-gray-100">
         <DashboardLayout>{children}</DashboardLayout>
       </body>
     </html>

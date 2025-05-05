@@ -237,7 +237,7 @@ const ProductTable = () => {
                       Category:
                     </label>
                     <Select
-                      value={formData.category_id}
+                      value={formData.category}
                       onValueChange={(value) =>
                         setFormData((prev) => ({ ...prev, category_id: value }))
                       }
