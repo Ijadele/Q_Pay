@@ -105,6 +105,8 @@ const categories = [
 
        {/* Modals */}
        <DeleteConfirmationModal
+       title="Delete Category"
+       text="Do you really want to delete this order"
         open={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
         onConfirm={handleConfirmDelete}
