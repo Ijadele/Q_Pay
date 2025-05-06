@@ -50,7 +50,7 @@ export default function DeleteConfirmationModal({
             Decline
           </Button>
           <Button
-            className="bg-primary min-w-8 font-medium text-white hover:bg-orange-600"
+            className="bg-primary min-w-12 font-medium text-white hover:bg-orange-600"
             onClick={onConfirm}
           >
             {loading ? <Loader2 className="animate-spin" /> : "Yes, Delete"}

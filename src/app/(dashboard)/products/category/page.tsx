@@ -98,13 +98,15 @@ const ItemCategoryPage = () => {
                   <TableCell>{item.description}</TableCell>
                   <TableCell className="text-center">
                     <div className="inline-flex items-center overflow-hidden rounded-md border border-gray-300 bg-gray-200">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="rounded-none border-r border-gray-300 text-gray-500 hover:bg-gray-100"
-                      >
-                        <SquarePen className="h-4 w-4" />
-                      </Button>
+                      <Link href={`category/add?id=${item.id}`}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="rounded-none border-r border-gray-300 text-gray-500 hover:bg-gray-100"
+                        >
+                          <SquarePen className="h-4 w-4" />
+                        </Button>
+                      </Link>
                       <Button
                         variant="destructive"
                         size="icon"
@@ -130,23 +132,23 @@ const ItemCategoryPage = () => {
           onConfirm={handleConfirmDelete}
           loading={isDeleting}
         />
-        <ReusableModal
+        {/* <ReusableModal
           open={showCannotDeleteModal}
           title="Delete Category"
           imageSrc="/image/lockbin.svg"
           description="There are some products inside this category. So, you can’t delete this category. To delete this category, delete all the items first."
           buttonText="Ok! got it"
           onClose={() => setShowCannotDeleteModal(false)}
-        />
+        /> */}
 
-        <ReusableModal
+        {/* <ReusableModal
           open={showSuccessModal}
           title="Delete Category"
           imageSrc="/image/IconContainer.svg"
           description="Delete successful."
           buttonText="Ok! got it"
           onClose={() => setshowSuccessModal(false)}
-        />
+        /> */}
 
         {/* Pagination */}
         <div className="mt-4 flex items-center justify-end gap-6 text-sm text-gray-600">

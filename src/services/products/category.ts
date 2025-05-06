@@ -18,19 +18,26 @@ export const useGetCategories = () => {
 };
 
 // GET a single category
-// export const useGetCategoryById = (id: string) => {
-//   return useQuery({
-//     queryKey: ["category", id],
-//     queryFn: async () => {
-//       try {
-//         const response = await axios.get<CategoryResponse>(`category/${id}`);
-//       } catch (error) {
-//         throw new Error((error as Error).message);
-//       }
-//     },
-//     enabled: !!id,
-//   });
-// };
+export const useGetCategoryById = (id: string) => {
+  return useQuery({
+    queryKey: ["category", id],
+    queryFn: async () => {
+      try {
+        const response = await axios.get<{
+          status: number;
+          success: boolean;
+          message: string;
+          data: CategoryType;
+        }>(`category/${id}`);
+
+        return response.data.data;
+      } catch (error) {
+        throw new Error((error as Error).message);
+      }
+    },
+    enabled: !!id,
+  });
+};
 
 // CREATE a category
 export const useCreateCategory = () => {
@@ -52,36 +59,34 @@ export const useCreateCategory = () => {
   });
 };
 
-// UPDATE a category
-// export const useUpdateCategory = () => {
-//   const queryClient = useQueryClient();
+export const useUpdateCategory = () => {
+  const queryClient = useQueryClient();
 
-//   return useMutation({
-//     mutationKey: ["update-category"],
-//     mutationFn: async ({
-//       id,
-//       data,
-//     }: {
-//       id: string;
-//       data: Partial<CreateOrUpdateCategoryType>;
-//     }) => {
-//       try {
-//         const response = await axios.put<CategoryType>(`/category/${id}`, data);
-//         return response.data;
-//       } catch (error) {
-//         throw new Error((error as Error).message);
-//       }
-//     },
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({ queryKey: ["categories"] });
-//     },
-//   });
-// };
+  return useMutation({
+    mutationKey: ["update-category"],
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { name: string; description: string };
+    }) => {
+      try {
+        const response = await axios.put<CategoryType>(`/category/${id}`, data);
+        return response.data;
+      } catch (error) {
+        throw new Error((error as Error).message);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
+    },
+  });
+};
 
 // DELETE a category
 export const useDeleteCategory = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationKey: ["delete-category"],
     mutationFn: async (id: string) => {

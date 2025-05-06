@@ -5,19 +5,38 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useCreateCategory } from "@/services/products/category";
+import {
+  useCreateCategory,
+  useGetCategoryById,
+  useUpdateCategory,
+} from "@/services/products/category";
 import { Loader2 } from "lucide-react";
-import React, { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 const AddCategory = () => {
   const { mutateAsync: createCategory } = useCreateCategory();
+  const { mutateAsync: updateCategory } = useUpdateCategory();
   const [loading, setLoading] = useState(false);
 
+  const id = useSearchParams()?.get("id");
+
+  const { data: category } = useGetCategoryById(id ? id : "");
+
   const [formData, setFormData] = useState({
-    name: "",
-    description: "",
+    name: category?.name || "",
+    description: category?.description || "",
   });
+
+  useEffect(() => {
+    if (category) {
+      setFormData({
+        name: category.name,
+        description: category.description,
+      });
+    }
+  }, [category]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -33,6 +52,16 @@ const AddCategory = () => {
     }
     setLoading(true);
     try {
+      if (id) {
+        const response = await updateCategory({
+          id,
+          data: formData,
+        });
+        toast.success("Category updated successfully!");
+        window.location.href = "/products/category";
+        return;
+      }
+
       const response = await createCategory(formData);
       toast.success("Category created successfully!");
       window.location.href = "/products/category";
@@ -95,7 +124,13 @@ const AddCategory = () => {
               className="bg-primary text-white hover:bg-orange-600"
               disabled={loading}
             >
-              {loading ? <Loader2 className="animate-spin" /> : "Add Category"}
+              {loading ? (
+                <Loader2 className="animate-spin" />
+              ) : id ? (
+                "Update Category"
+              ) : (
+                "Add Category"
+              )}
             </Button>
           </div>
         </form>
