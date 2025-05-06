@@ -1,36 +1,58 @@
 "use client";
 
-import Navbar from '@/components/layout/navbar';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import React, { useState } from 'react';
+import Navbar from "@/components/layout/navbar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useCreateCategory } from "@/services/products/category";
+import { Loader2 } from "lucide-react";
+import React, { useState } from "react";
+import { toast } from "sonner";
 
 const AddCategory = () => {
+  const { mutateAsync: createCategory } = useCreateCategory();
+  const [loading, setLoading] = useState(false);
+
   const [formData, setFormData] = useState({
     name: "",
-    prefix: "",
-    description: ""
+    description: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Submitted data:", formData);
-    // Add form submission logic here
+    if (!formData.name || !formData.description) {
+      toast.error("Please fill in all fields.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await createCategory(formData);
+      toast.success("Category created successfully!");
+      window.location.href = "/products/category";
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div>
       <Navbar title="Products" />
       <div className="p-6">
-        <h2 className="text-xl font-semibold text-gray-800 pb-8">Category</h2>
+        <h2 className="pb-8 text-xl font-semibold text-gray-800">Category</h2>
 
-        <form onSubmit={handleSubmit} className="space-y-6 p-6 rounded-lg bg-white">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-6 rounded-lg bg-white p-6"
+        >
           <div>
             <Label htmlFor="name">Name</Label>
             <Input
@@ -43,7 +65,7 @@ const AddCategory = () => {
             />
           </div>
 
-          <div>
+          {/* <div>
             <Label htmlFor="prefix">Prefix</Label>
             <Input
               id="prefix"
@@ -53,27 +75,27 @@ const AddCategory = () => {
               value={formData.prefix}
               onChange={handleChange}
             />
-          </div>
+          </div> */}
 
           <div>
             <Label htmlFor="description">Description</Label>
             <Textarea
               id="description"
               name="description"
-              className="mt-2 py-8 resize-none"
+              className="mt-2 min-h-32 resize-none"
               placeholder="Write descriptions, separate by comma (,)"
               value={formData.description}
               onChange={handleChange}
             />
           </div>
 
-          {/* Button aligned to the right */}
           <div className="flex justify-end pb-6">
             <Button
               type="submit"
-              className="bg-primary hover:bg-orange-600 text-white"
+              className="bg-primary text-white hover:bg-orange-600"
+              disabled={loading}
             >
-              Add Category
+              {loading ? <Loader2 className="animate-spin" /> : "Add Category"}
             </Button>
           </div>
         </form>
