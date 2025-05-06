@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Qorepay qr payment login",
+  title: "Qorepay qr",
   description: "Qorepay qr payment solutions",
 };
 

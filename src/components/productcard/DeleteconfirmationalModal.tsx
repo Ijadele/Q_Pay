@@ -1,8 +1,15 @@
 // components/DeleteConfirmationModal.tsx
 "use client";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 
 interface DeleteConfirmationModalProps {
   title: string;
@@ -10,35 +17,43 @@ interface DeleteConfirmationModalProps {
   open: boolean;
   onClose: () => void;
   onConfirm: () => void;
+  loading?: boolean;
 }
 
-export default function DeleteConfirmationModal({title, text, open, onClose, onConfirm }: DeleteConfirmationModalProps) {
+export default function DeleteConfirmationModal({
+  title,
+  text,
+  open,
+  onClose,
+  onConfirm,
+  loading = false,
+}: DeleteConfirmationModalProps) {
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="p-0 max-w-sm w-1/4 rounded-xl text-center">
+      <DialogContent className="w-1/4 max-w-sm rounded-xl p-0 text-center">
         <div className="border-b">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold text-center pt-6">{title}</DialogTitle>
+            <DialogTitle className="pt-6 text-center text-lg font-semibold">
+              {title}
+            </DialogTitle>
           </DialogHeader>
         </div>
 
-        <div className="text-sm text-gray-600 pt-2">
-          {text}
-        </div>
+        <div className="pt-2 text-sm text-gray-600">{text}</div>
 
-        <DialogFooter className="flex sm:justify-center items-center gap-4 p-6">
+        <DialogFooter className="flex items-center gap-4 p-6 sm:justify-center">
           <Button
             variant="outline"
-            className="border-gray-300 text-gray-800 font-medium"
+            className="border-gray-300 font-medium text-gray-800"
             onClick={onClose}
           >
             Decline
           </Button>
           <Button
-            className="bg-primary hover:bg-orange-600 text-white font-medium"
+            className="bg-primary min-w-8 font-medium text-white hover:bg-orange-600"
             onClick={onConfirm}
           >
-            Yes, Delete
+            {loading ? <Loader2 className="animate-spin" /> : "Yes, Delete"}
           </Button>
         </DialogFooter>
       </DialogContent>
