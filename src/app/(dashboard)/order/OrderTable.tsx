@@ -33,6 +33,7 @@ import { StatusBadge } from "@/components/order/StatusBadge";
 import { OrderActionMenu } from "@/components/order/OrderActionMenu";
 import ReusableModal from "@/components/productcard/ReusableModal";
 import DeleteConfirmationModal from "@/components/productcard/DeleteconfirmationalModal";
+import { useRouter } from "next/navigation";
 
 const FilterToolbar = ({
   toggleFilter,
@@ -225,6 +226,7 @@ const OrderTable: React.FC<OrderTableProps> = ({ refetchOrders, orders, onDelete
   const [selectedOrderId, setselectedOrderId] = useState<string | null>(null);
   const { data, isLoading, isError, refetch } = useGetOrders(page);
   const { mutate: deleteOrder } = useDeleteOrder(page)
+  const router = useRouter()
 
    // Sync local state when data changes
    useEffect(() => {
@@ -396,7 +398,7 @@ const OrderTable: React.FC<OrderTableProps> = ({ refetchOrders, orders, onDelete
                   </TableCell>
                   <TableCell>
                   <OrderActionMenu
-                    onEdit={() => console.log("Edit", order.id)}
+                    onEdit={() => router.push(`/order/create?edit=true&id=${order.id}`)}
                     onDelete={() => handleDelectClick(order.id)}
                   />
                 </TableCell>
