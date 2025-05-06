@@ -85,7 +85,7 @@ console.log("Status Count Computed:", getStatusCounts(orders));
   const { mutate: createOrder } = useCreateOrder(1);
 
   const handleNewOrderClick = () => {
-    router.push("/orders/create");
+    router.push("/order/create");
   };
 
   
@@ -120,6 +120,7 @@ console.log("Status Count Computed:", getStatusCounts(orders));
                 createOrder(formData, {
                   onSuccess: () => {
                     alert("Order created successfully.");
+                    router.push("/order")
                     refetch()
                   },
                   onError: (error: any) => {
@@ -178,7 +179,7 @@ console.log("Status Count Computed:", getStatusCounts(orders));
             description="Add products to your store and start selling to see orders here."
             buttonText="New Order"
             onNewOrderClick={handleNewOrderClick}
-            icon={<FaBagShopping className="w-8 h-8 text-gray-400" />}
+            icon={<FaBagShopping size={24} className="text-gray-400" />}
           />
         ) : (
           <OrderTable refetchOrders={refetch} orders={orders} onDeleteOrder={handleDeleteOrder}/>
