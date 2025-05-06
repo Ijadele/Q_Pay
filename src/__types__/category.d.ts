@@ -7,10 +7,3 @@ export interface CategoryType {
   createdAt: string;
   updatedAt: string;
 }
-
-export interface CategoryListResponse {
-  status: number;
-  success: boolean;
-  message: string;
-  data: CategoryType[];
-}

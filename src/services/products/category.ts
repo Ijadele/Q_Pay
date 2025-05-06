@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "@/config/axios";
-import { CategoryListResponse, CategoryType } from "@/__types__/category";
+import { CategoryType } from "@/__types__/category";
 
 // GET all categories
 export const useGetCategories = () => {
@@ -8,7 +8,12 @@ export const useGetCategories = () => {
     queryKey: ["categories"],
     queryFn: async () => {
       try {
-        const response = await axios.get<CategoryListResponse>("category");
+        const response = await axios.get<{
+          status: number;
+          success: boolean;
+          message: string;
+          data: CategoryType[];
+        }>("category");
         return response.data.data;
       } catch (error) {
         throw new Error((error as Error).message);
@@ -47,7 +52,7 @@ export const useCreateCategory = () => {
     mutationKey: ["create-category"],
     mutationFn: async (data: { name: string; description: string }) => {
       try {
-        const response = await axios.post<CategoryType>("category/add", data);
+        const response = await axios.post("category/add", data);
         return response.data;
       } catch (error) {
         throw new Error((error as Error).message);
@@ -72,7 +77,7 @@ export const useUpdateCategory = () => {
       data: { name: string; description: string };
     }) => {
       try {
-        const response = await axios.put<CategoryType>(`/category/${id}`, data);
+        const response = await axios.put(`/category/${id}`, data);
         return response.data;
       } catch (error) {
         throw new Error((error as Error).message);

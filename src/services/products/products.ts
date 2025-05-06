@@ -46,9 +46,13 @@ export const useCreateProduct = () => {
 
   return useMutation({
     mutationKey: ["create-product"],
-    mutationFn: async (data: CreateOrUpdateProductType) => {
+    mutationFn: async (data: FormData) => {
       try {
-        const response = await axios.post<ProductType>("product/add", data);
+        const response = await axios.post<ProductType>("product/add", data, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        });
         return response.data;
       } catch (error) {
         throw new Error((error as Error).message);
@@ -56,6 +60,7 @@ export const useCreateProduct = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.refetchQueries({ queryKey: ["products"] });
     },
   });
 };

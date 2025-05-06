@@ -121,7 +121,7 @@ const AddCategory = () => {
           <div className="flex justify-end pb-6">
             <Button
               type="submit"
-              className="bg-primary text-white hover:bg-orange-600"
+              className="bg-primary min-w-16 text-white hover:bg-orange-600"
               disabled={loading}
             >
               {loading ? (

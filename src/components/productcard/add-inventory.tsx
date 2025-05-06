@@ -6,7 +6,6 @@ import * as z from "zod";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -22,25 +21,30 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { useCreateProduct } from "@/services/products/products";
+import { useGetCategories } from "@/services/products/category";
+import { Loader2 } from "lucide-react";
 
 // Zod schema for form validation
 const formSchema = z.object({
   name: z.string().min(1, "Product name is required"),
-  category_id: z.string().min(1, "Category is required"),
   description: z.string().optional(),
-  currency: z.string().min(1, "Currency is required"),
   price: z.number().min(0, "Price must be a positive number"),
   quantity: z.number().min(1, "Quantity must be at least 1"),
-  unit: z.string().min(1, "Unit is required"),
+  category_id: z.string().min(1, "Category is required"),
+  currency: z.string().min(1, "Currency is required"),
+  sku: z.string().min(1, "Product sku is required"),
   expiryDate: z.string().optional(),
+  unit: z.string().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
 
 const AddInventory = () => {
+  const { data: categories } = useGetCategories();
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [file, setFile] = useState<File | null>(null);
 
   const { mutateAsync: createProduct } = useCreateProduct();
 
@@ -49,7 +53,7 @@ const AddInventory = () => {
     handleSubmit,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     reset,
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -66,10 +70,27 @@ const AddInventory = () => {
   });
 
   const onSubmit = async (data: FormData) => {
+    if (!file) {
+      toast.error("Please upload an image.");
+      return;
+    }
     try {
-      // const response = await createProduct(data);
+      const formData = new FormData();
+      formData.append("name", data.name);
+      formData.append("description", data.description || "");
+      formData.append("price", data.price.toString());
+      formData.append("quantity", data.quantity.toString());
+      formData.append("category_id", data.category_id);
+      formData.append("currency", data.currency);
+      formData.append("expiryDate", data.expiryDate || "");
+      formData.append("unit", data.unit || "");
+      formData.append("image", file);
+      formData.append("sku", data.sku || "");
+
+      const response = await createProduct(formData);
       handleDiscardForm();
       toast.success("Product created successfully!");
+      setOpen(false);
     } catch (error) {
       toast.error("Error creating product: " + (error as Error).message);
     }
@@ -78,6 +99,7 @@ const AddInventory = () => {
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setFile(file);
       const reader = new FileReader();
       reader.onload = () => setPreview(reader.result as string);
       reader.readAsDataURL(file);
@@ -90,6 +112,7 @@ const AddInventory = () => {
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
+    setFile(null);
   };
 
   return (
@@ -102,7 +125,7 @@ const AddInventory = () => {
           Add an Item
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full max-w-3xl px-4 py-2">
+      <SheetContent className="w-full max-w-3xl overflow-y-auto px-4 py-2">
         <SheetHeader>
           <SheetTitle className="text-center text-lg font-semibold">
             New Product
@@ -172,9 +195,11 @@ const AddInventory = () => {
                 <SelectValue placeholder="Enter product category" />
               </SelectTrigger>
               <SelectContent>
-                {/* Replace with dynamic category data */}
-                <SelectItem value="1">Category 1</SelectItem>
-                <SelectItem value="2">Category 2</SelectItem>
+                {categories?.map((category) => (
+                  <SelectItem key={category.id} value={category.id}>
+                    {category.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             {errors.category_id && (
@@ -259,13 +284,32 @@ const AddInventory = () => {
             />
           </div>
 
+          <div className="flex items-center gap-4">
+            <label className="w-32 font-medium text-gray-600">
+              Product SKU:
+            </label>
+            <Input
+              className="flex-1"
+              placeholder="Enter expiry date"
+              {...register("sku")}
+            />
+          </div>
+
           {/* Footer Buttons */}
           <div className="mt-4 flex justify-end gap-4">
             <Button className="border-gray-400" variant="outline" type="button">
               Discard
             </Button>
-            <Button className="bg-primary text-white" type="submit">
-              Add Product
+            <Button
+              className="bg-primary min-w-24 text-white"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <Loader2 className="animate-spin" />
+              ) : (
+                "Add Product"
+              )}
             </Button>
           </div>
         </form>
