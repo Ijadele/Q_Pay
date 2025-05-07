@@ -30,7 +30,7 @@ import { PopoverClose } from "@radix-ui/react-popover";
           <div className="flex items-center justify-between px-4 py-2 border-b">
             <button
               onClick={onEdit}
-              className="text-sm text-foreground hover:underline"
+              className="w-full cursor-pointer text-left px-0 text-sm text-foreground"
             >
               Edit
             </button>

@@ -37,7 +37,7 @@ export interface OrderProduct {
   // For creating or updating orders
   export type CreateOrUpdateOrderType = Omit<
     Order,
-    'id' | 'createdAt' | 'updatedAt' | 'orderProducts' | 'order_number'
+    'id' | 'createdAt' | 'updatedAt' | 'orderProducts' 
   > & {
     orderProducts: {
       product_id: string;

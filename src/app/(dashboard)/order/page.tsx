@@ -11,7 +11,6 @@ import { SlHandbag } from 'react-icons/sl';
 import { FaBagShopping } from 'react-icons/fa6';
 import OrderTable from "@/app/(dashboard)/order/OrderTable";
 import { useCreateOrder, useGetOrders } from "@/services/order";
-import { OrderFormModal } from "@/components/order/OrderFormModal";
 import { CreateOrUpdateOrderType, Order } from "@/__types__/order";
 
 const Orderpage = () => {
@@ -109,26 +108,11 @@ console.log("Status Count Computed:", getStatusCounts(orders));
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-md font-semibold text-gray-800">Order Summary</h2>
           <div className="flex gap-6">
-            <OrderFormModal
-              trigger={
-                <Button className="bg-primary rounded-xl text-white flex items-center gap-2">
+              <Button className="bg-primary rounded-xl text-white flex items-center gap-2"
+                onClick={() => router.push('/order/create')}>
                   <Plus />
                   Create a New Order
-                </Button>
-              }
-              onSubmit={(formData: CreateOrUpdateOrderType) =>
-                createOrder(formData, {
-                  onSuccess: () => {
-                    alert("Order created successfully.");
-                    router.push("/order")
-                    refetch()
-                  },
-                  onError: (error: any) => {
-                    alert(error.message || "Failed to create order.");
-                  },
-                })
-              }
-            />
+              </Button>
           </div>
         </div>
 
