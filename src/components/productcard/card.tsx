@@ -54,21 +54,21 @@ const InventoryStatCard: React.FC<{
 }> = ({ stat, isLast }) => (
   <li className="flex-grow">
     <Card className={clsx("border-gray-200", !isLast && "border-r-2")}>
-      <CardContent className="flex flex-col items-start py-2 text-left">
+      <CardContent className="flex flex-col items-start gap-2 py-2 text-left">
         <h3 className={clsx("text-sm font-semibold", stat.color)}>
           {stat.title}
         </h3>
 
         <div className="flex w-full items-center justify-between pr-10">
           {/* Left Side: Value and Subtitle */}
-          <div>
+          <div className="space-y-2">
             <p className="text-sm font-bold text-gray-800">{stat.value}</p>
             <p className="text-xs text-gray-500">{stat.subtitle}</p>
           </div>
 
           {/* Right Side: Extra Details */}
           {(stat.extra || stat.extraLabel) && (
-            <div className="text-right">
+            <div className="space-y-2 text-right">
               {stat.extra && (
                 <p className="text-sm font-bold text-gray-700">{stat.extra}</p>
               )}

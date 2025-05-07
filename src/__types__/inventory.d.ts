@@ -28,9 +28,12 @@ export interface InventoryListResponse {
   message: string;
   data: {
     inventory: InventoryType[];
-    page: number;
-    pageSize: number;
-    total: number;
+    pagination: {
+      total: number;
+      page: number | null;
+      perPage: number | null;
+      totalPages: number | null;
+    };
   };
 }
 

@@ -11,35 +11,80 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Trash2, FileText, Pencil } from "lucide-react";
+import { Trash2, FileText, Pencil, Loader2 } from "lucide-react";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  useCreateProduct,
   useDeleteProduct,
-  useGetProducts,
   useUpdateProduct,
 } from "@/services/products/products";
-import { useGetCategories } from "@/services/products/category";
 import { useGetInventories } from "@/services/products/inventory";
 import AddInventory from "./add-inventory";
+import DeleteConfirmationModal from "./DeleteconfirmationalModal";
+import { toast } from "sonner";
 
 export default function ProductTable() {
-  const [open, setOpen] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const { data: inventories } = useGetInventories();
+  const {
+    data: inventories,
+    isLoading,
+    isRefetching,
+    refetch,
+  } = useGetInventories({
+    page,
+    perPage: 10,
+  });
 
-  const { mutate: deleteProduct } = useDeleteProduct();
+  useEffect(() => {
+    refetch();
+  }, [page]);
+
+  const { mutateAsync: deleteProduct, isPending: isDeleting } =
+    useDeleteProduct();
   const { mutate: updateProduct } = useUpdateProduct();
-  const { data: categoryData } = useGetCategories();
+
+  const handleConfirmDelete = () => {
+    if (!selectedId) {
+      toast.error("No product selected for deletion.");
+      return;
+    }
+    if (selectedId) {
+      deleteProduct(selectedId, {
+        onSuccess: () => {
+          toast.success("Category deleted successfully.");
+          setShowDeleteModal(false);
+        },
+        onError: () => {
+          toast.error("Error deleting category.");
+          setShowDeleteModal(false);
+        },
+      });
+    }
+  };
 
   return (
     <div>
-      <div className="flex justify-end py-2">
-        <AddInventory />
-      </div>
+      <DeleteConfirmationModal
+        title="Delete Product"
+        text="Do you really want to delete this product?"
+        open={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleConfirmDelete}
+        loading={isDeleting}
+      />
+      {!(isRefetching || isLoading) && inventories && (
+        <div className="flex justify-end py-2">
+          <AddInventory />
+        </div>
+      )}
+      {(isRefetching || isLoading) && (
+        <div className="flex items-center justify-center py-4">
+          <Loader2 className="animate-spin" />
+        </div>
+      )}
       <div className="rounded-lg border">
         <Table className="rounded-lg bg-white">
           <TableHeader className="">
@@ -80,7 +125,14 @@ export default function ProductTable() {
                   <Button variant="outline" size="icon">
                     <Pencil className="size-4" />
                   </Button>
-                  <Button variant="destructive" size="icon">
+                  <Button
+                    variant="destructive"
+                    size="icon"
+                    onClick={() => {
+                      setSelectedId(inventory.id);
+                      setShowDeleteModal(true);
+                    }}
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </TableCell>
@@ -89,6 +141,37 @@ export default function ProductTable() {
           </TableBody>
         </Table>
       </div>
+      {!(isRefetching || isLoading) && !inventories && (
+        <div className="flex items-center justify-center py-12">
+          <AddInventory />
+        </div>
+      )}
+      {/* Pagination */}
+      {!isLoading && inventories && (
+        <div className="mt-4 flex items-center justify-end gap-6 text-sm text-gray-600">
+          <span>
+            Page {page} of {inventories?.data?.pagination?.totalPages}{" "}
+          </span>
+          <div className="flex space-x-1">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setPage(page - 1)}
+              disabled={page === 1}
+            >
+              &lt;
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setPage(page + 1)}
+              disabled={page === inventories?.data?.pagination?.totalPages}
+            >
+              &gt;
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

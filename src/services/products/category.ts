@@ -6,6 +6,9 @@ import { CategoryType } from "@/__types__/category";
 export const useGetCategories = () => {
   return useQuery({
     queryKey: ["categories"],
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
+    staleTime: 0,
     queryFn: async () => {
       try {
         const response = await axios.get<{
