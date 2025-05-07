@@ -8,7 +8,15 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "@/config/axios";
 
 // GET all inventories
-export const useGetInventories = () => {
+export const useGetInventories = ({
+  page = 1,
+  perPage = 10,
+  search = "",
+}: {
+  page?: number;
+  perPage?: number;
+  search?: string;
+}) => {
   return useQuery<InventoryListResponse>({
     queryKey: ["inventories"],
     refetchOnMount: true,
@@ -16,7 +24,9 @@ export const useGetInventories = () => {
     staleTime: 0,
     queryFn: async () => {
       try {
-        const response = await axios.get<InventoryListResponse>("inventory");
+        const response = await axios.get<InventoryListResponse>(
+          `inventory?page=${page}&perPage=${perPage}`,
+        );
         return response.data;
       } catch (error) {
         throw new Error((error as Error).message);
