@@ -28,7 +28,7 @@ const AddOrderPage = () => {
   const isEdit = searchParams.get("edit") === "true";
   const orderId = searchParams.get("id");
 
-  const { data: inventories } = useGetInventories();
+  const { data: inventories } = useGetInventories({});
   const { data: orderData, isLoading: orderLoading } = useGetOrderById(orderId || "");
 
   const [formData, setFormData] = useState({
