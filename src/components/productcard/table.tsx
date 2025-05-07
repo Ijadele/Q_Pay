@@ -27,6 +27,7 @@ export default function ProductTable() {
   const [page, setPage] = useState(1);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   const {
     data: inventories,
@@ -77,7 +78,12 @@ export default function ProductTable() {
       />
       {!(isRefetching || isLoading) && inventories && (
         <div className="flex justify-end py-2">
-          <AddInventory />
+          <AddInventory
+            updateData={inventories.data.inventory.find(
+              (item) => item.id === selectedId,
+            )}
+            openModal={open}
+          />
         </div>
       )}
       {(isRefetching || isLoading) && (
@@ -115,14 +121,21 @@ export default function ProductTable() {
                   />
                 </TableCell>
                 <TableCell>{inventory.product.name}</TableCell>
-                <TableCell>{inventory.product.category}</TableCell>
+                <TableCell>{inventory.product.category_id}</TableCell>
                 <TableCell>{inventory.product.price}</TableCell>
                 <TableCell>{inventory.quantity}</TableCell>
                 <TableCell>
                   <FileText className="cursor-pointer text-gray-500" />
                 </TableCell>
                 <TableCell className="flex space-x-2">
-                  <Button variant="outline" size="icon">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => {
+                      setSelectedId(inventory.id);
+                      setOpen(true);
+                    }}
+                  >
                     <Pencil className="size-4" />
                   </Button>
                   <Button

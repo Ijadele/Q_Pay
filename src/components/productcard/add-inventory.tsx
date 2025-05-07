@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { useCreateProduct } from "@/services/products/products";
 import { useGetCategories } from "@/services/products/category";
 import { Loader2, PlusCircle } from "lucide-react";
+import { InventoryType } from "@/__types__/inventory";
 
 // Zod schema for form validation
 const formSchema = z.object({
@@ -39,8 +40,15 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-const AddInventory = () => {
+interface AddInventoryProps {
+  updateData?: InventoryType;
+  openModal?: boolean;
+}
+
+const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
   const { data: categories } = useGetCategories();
+
+  console.log(updateData);
 
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -59,20 +67,29 @@ const AddInventory = () => {
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
-      category_id: "",
-      description: "",
-      currency: "",
-      price: 0,
-      quantity: 1,
-      unit: "",
-      expiryDate: "",
+      name: updateData?.product.name || "",
+      sku: updateData?.product.sku || "",
+      category_id: updateData?.product.category_id || "",
+      description: updateData?.product.description || "",
+      currency: "NGN",
+      price: updateData?.product.price || 0,
+      quantity: updateData?.quantity || 1,
+      unit: updateData?.product.unit || "",
+      expiryDate: updateData?.product.expiryDate || "",
     },
   });
+
+  useEffect(() => {
+    setOpen(openModal || false);
+  }, [openModal]);
 
   const onSubmit = async (data: FormData) => {
     if (!file) {
       toast.error("Please upload an image.");
+      return;
+    }
+    if (updateData) {
+      toast.error("Update functionality is not implemented yet.");
       return;
     }
     try {
@@ -309,6 +326,8 @@ const AddInventory = () => {
             >
               {isSubmitting ? (
                 <Loader2 className="animate-spin" />
+              ) : updateData ? (
+                "Update Product"
               ) : (
                 "Add Product"
               )}
