@@ -37,9 +37,11 @@ export default function ProductTable() {
 
   return (
     <div>
-      <div className="flex justify-end py-2">
-        <AddInventory />
-      </div>
+      {inventories && (
+        <div className="flex justify-end py-2">
+          <AddInventory />
+        </div>
+      )}
       <div className="rounded-lg border">
         <Table className="rounded-lg bg-white">
           <TableHeader className="">
@@ -89,6 +91,11 @@ export default function ProductTable() {
           </TableBody>
         </Table>
       </div>
+      {!inventories && (
+        <div className="flex items-center justify-center py-12">
+          <AddInventory />
+        </div>
+      )}
     </div>
   );
 }

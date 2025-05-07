@@ -22,7 +22,7 @@ import {
 import { toast } from "sonner";
 import { useCreateProduct } from "@/services/products/products";
 import { useGetCategories } from "@/services/products/category";
-import { Loader2 } from "lucide-react";
+import { Loader2, PlusCircle } from "lucide-react";
 
 // Zod schema for form validation
 const formSchema = z.object({
@@ -41,6 +41,7 @@ type FormData = z.infer<typeof formSchema>;
 
 const AddInventory = () => {
   const { data: categories } = useGetCategories();
+
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -122,6 +123,7 @@ const AddInventory = () => {
           variant="ghost"
           className="text-md flex items-center text-black"
         >
+          <PlusCircle />
           Add an Item
         </Button>
       </SheetTrigger>
