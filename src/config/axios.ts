@@ -3,11 +3,13 @@ import axios from "axios";
 
 axios.defaults.baseURL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-const token = getCookie("token");
-
-if (token) {
-  axios.defaults.headers.Authorization = `Bearer ${token}`;
-}
+axios.interceptors.request.use((config) => {
+  const token = getCookie("token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
 
 // throw default error if network failure request
 axios.interceptors.response.use(
