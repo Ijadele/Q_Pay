@@ -11,9 +11,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Trash2, FileText, Pencil, Loader2 } from "lucide-react";
+import { Trash2, FileText, Pencil, Loader2, PlusCircle } from "lucide-react";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   useDeleteProduct,
   useUpdateProduct,
@@ -45,7 +45,6 @@ export default function ProductTable() {
 
   const { mutateAsync: deleteProduct, isPending: isDeleting } =
     useDeleteProduct();
-  const { mutate: updateProduct } = useUpdateProduct();
 
   const handleConfirmDelete = () => {
     if (!selectedId) {
@@ -66,6 +65,11 @@ export default function ProductTable() {
     }
   };
 
+  const onClose = () => {
+    setOpen(false);
+    setSelectedId(null);
+  };
+
   return (
     <div>
       <DeleteConfirmationModal
@@ -76,14 +80,23 @@ export default function ProductTable() {
         onConfirm={handleConfirmDelete}
         loading={isDeleting}
       />
+      <AddInventory
+        updateData={inventories?.data.inventory.find(
+          (item) => item.id === selectedId,
+        )}
+        openModal={open}
+        onClose={onClose}
+      />
       {!(isRefetching || isLoading) && inventories && (
-        <div className="flex justify-end py-2">
-          <AddInventory
-            updateData={inventories.data.inventory.find(
-              (item) => item.id === selectedId,
-            )}
-            openModal={open}
-          />
+        <div className="flex justify-end py-2" onClick={() => setOpen(true)}>
+          <Button
+            variant="ghost"
+            className="text-md flex items-center text-black"
+            onClick={() => setOpen(true)}
+          >
+            <PlusCircle />
+            Add an Item
+          </Button>
         </div>
       )}
       {(isRefetching || isLoading) && (
@@ -156,7 +169,14 @@ export default function ProductTable() {
       </div>
       {!(isRefetching || isLoading) && !inventories && (
         <div className="flex items-center justify-center py-12">
-          <AddInventory />
+          <Button
+            variant="ghost"
+            className="text-md flex items-center text-black"
+            onClick={() => setOpen(true)}
+          >
+            <PlusCircle />
+            Add an Item
+          </Button>
         </div>
       )}
       {/* Pagination */}

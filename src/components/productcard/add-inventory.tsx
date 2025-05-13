@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, use } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -12,18 +12,12 @@ import {
 } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { toast } from "sonner";
 import { useCreateProduct } from "@/services/products/products";
 import { useGetCategories } from "@/services/products/category";
 import { Loader2, PlusCircle } from "lucide-react";
 import { InventoryType } from "@/__types__/inventory";
+import { CategoriesDropdown } from "./category-dropdown";
 
 // Zod schema for form validation
 const formSchema = z.object({
@@ -43,17 +37,22 @@ type FormData = z.infer<typeof formSchema>;
 interface AddInventoryProps {
   updateData?: InventoryType;
   openModal?: boolean;
+  onClose: () => void;
 }
 
-const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
-  const { data: categories } = useGetCategories();
-
-  console.log(updateData);
-
+const AddInventory = ({
+  updateData,
+  openModal = false,
+  onClose,
+}: AddInventoryProps) => {
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [file, setFile] = useState<File | null>(null);
+
+  useEffect(() => {
+    setOpen(openModal || false);
+  }, [openModal]);
 
   const { mutateAsync: createProduct } = useCreateProduct();
 
@@ -80,8 +79,37 @@ const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
   });
 
   useEffect(() => {
+    if (updateData) {
+      setPreview(updateData.product.image);
+      setValue("category_id", updateData.product.category_id);
+      setValue("name", updateData.product.name);
+      setValue("description", updateData.product.description);
+      setValue("currency", "NGN");
+      setValue("price", updateData.product.price);
+      setValue("quantity", updateData.quantity);
+      setValue("unit", updateData.product.unit);
+      setValue("expiryDate", updateData.product.expiryDate);
+      setValue("sku", updateData.product.sku);
+    }
+  });
+
+  const updateCategory = (categoryId: string) => {
+    setValue("category_id", categoryId);
+  };
+
+  useEffect(() => {
     setOpen(openModal || false);
   }, [openModal]);
+
+  const handleDiscardForm = () => {
+    reset();
+    setPreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+    setFile(null);
+    onClose();
+  };
 
   const onSubmit = async (data: FormData) => {
     if (!file) {
@@ -114,6 +142,8 @@ const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
     }
   };
 
+  console.log("updateData", updateData);
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -124,30 +154,25 @@ const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
     }
   };
 
-  const handleDiscardForm = () => {
-    reset();
-    setPreview(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-    setFile(null);
-  };
-
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button
-          variant="ghost"
-          className="text-md flex items-center text-black"
-        >
-          <PlusCircle />
-          Add an Item
-        </Button>
-      </SheetTrigger>
-      <SheetContent className="w-full max-w-3xl overflow-y-auto px-4 py-2">
+    <Sheet
+      open={open}
+      onOpenChange={(val) => {
+        if (!val) {
+          reset();
+          setPreview(null);
+          if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+          }
+          setFile(null);
+          onClose();
+        }
+      }}
+    >
+      <SheetContent className="overflow-y-auto px-8 pb-4 sm:max-w-none lg:w-1/3">
         <SheetHeader>
-          <SheetTitle className="text-center text-lg font-semibold">
-            New Product
+          <SheetTitle className="text-center text-xl font-semibold">
+            {updateData ? "Update Product" : "New Product"}
           </SheetTitle>
         </SheetHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -190,37 +215,28 @@ const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
             </p>
           </div>
 
-          {/* Form Fields */}
-          <div className="flex gap-4">
-            <label className="w-32 font-medium text-gray-600">
+          <div className="flex items-center gap-4">
+            <label className="w-32 text-sm font-medium text-gray-600">
               Product Name:
             </label>
-            <div className="flex flex-col gap-1">
-              <Input
-                className="flex-1"
-                placeholder="Enter product name"
-                {...register("name")}
-              />
-              {errors.name && (
-                <p className="text-xs text-red-500">{errors.name.message}</p>
-              )}
-            </div>
+            <Input
+              className="flex-1 text-sm"
+              placeholder="Enter currency"
+              {...register("name")}
+            />
+            {errors.currency && (
+              <p className="text-sm text-red-500">{errors.currency.message}</p>
+            )}
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="w-32 font-medium text-gray-600">Category:</label>
-            <Select onValueChange={(value) => setValue("category_id", value)}>
-              <SelectTrigger className="border-input focus:ring-primary placeholder:text-muted-foreground h-10 flex-1 rounded-md border bg-transparent px-3 text-sm transition-colors focus:ring-1 focus:outline-none">
-                <SelectValue placeholder="Enter product category" />
-              </SelectTrigger>
-              <SelectContent>
-                {categories?.map((category) => (
-                  <SelectItem key={category.id} value={category.id}>
-                    {category.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <label className="w-32 text-sm font-medium text-gray-600">
+              Product Category:
+            </label>
+            <CategoriesDropdown
+              udpateCategory={updateCategory}
+              categoryId={updateData?.product.category_id || ""}
+            />
             {errors.category_id && (
               <p className="text-sm text-red-500">
                 {errors.category_id.message}
@@ -229,7 +245,7 @@ const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="w-32 font-medium text-gray-600">
+            <label className="w-32 text-sm font-medium text-gray-600">
               Description:
             </label>
             <textarea
@@ -240,9 +256,11 @@ const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="w-32 font-medium text-gray-600">Currency:</label>
+            <label className="w-32 text-sm font-medium text-gray-600">
+              Currency:
+            </label>
             <Input
-              className="flex-1"
+              className="flex-1 text-sm"
               placeholder="Enter currency"
               {...register("currency")}
             />
@@ -252,11 +270,11 @@ const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="w-32 font-medium text-gray-600">
+            <label className="w-32 text-sm font-medium text-gray-600">
               Buying Price:
             </label>
             <Input
-              className="flex-1"
+              className="flex-1 text-sm"
               placeholder="Enter buying price"
               type="number"
               {...register("price", { valueAsNumber: true })}
@@ -267,9 +285,11 @@ const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="w-32 font-medium text-gray-600">Quantity:</label>
+            <label className="w-32 text-sm font-medium text-gray-600">
+              Quantity:
+            </label>
             <Input
-              className="flex-1"
+              className="flex-1 text-sm"
               placeholder="Enter product quantity"
               type="number"
               {...register("quantity", { valueAsNumber: true })}
@@ -280,9 +300,11 @@ const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="w-32 font-medium text-gray-600">Unit:</label>
+            <label className="w-32 text-sm font-medium text-gray-600">
+              Unit:
+            </label>
             <Input
-              className="flex-1"
+              className="flex-1 text-sm"
               placeholder="Enter product unit"
               {...register("unit")}
             />
@@ -292,11 +314,11 @@ const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="w-32 font-medium text-gray-600">
+            <label className="w-32 text-sm font-medium text-gray-600">
               Expiry Date:
             </label>
             <Input
-              className="flex-1"
+              className="flex-1 text-sm"
               placeholder="Enter expiry date"
               type="date"
               {...register("expiryDate")}
@@ -304,11 +326,11 @@ const AddInventory = ({ updateData, openModal }: AddInventoryProps) => {
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="w-32 font-medium text-gray-600">
+            <label className="w-32 text-sm font-medium text-gray-600">
               Product SKU:
             </label>
             <Input
-              className="flex-1"
+              className="flex-1 text-sm"
               placeholder="Enter expiry date"
               {...register("sku")}
             />
