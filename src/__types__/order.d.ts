@@ -26,6 +26,7 @@ export interface OrderProduct {
   export interface Order {
     id: string;
     business_id: string;
+    order_name: string;
     order_number: string;
     total_amount: number;
     status: string;
@@ -39,7 +40,7 @@ export interface OrderProduct {
     Order,
     'id' | 'createdAt' | 'updatedAt' | 'orderProducts' 
   > & {
-    orderProducts: {
+    products: {
       product_id: string;
       quantity: number;
     }[];
