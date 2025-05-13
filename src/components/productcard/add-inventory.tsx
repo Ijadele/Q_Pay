@@ -13,7 +13,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useCreateProduct } from "@/services/products/products";
+import {
+  useCreateProduct,
+  useUpdateProduct,
+} from "@/services/products/products";
 import { useGetCategories } from "@/services/products/category";
 import { Loader2, PlusCircle } from "lucide-react";
 import { InventoryType } from "@/__types__/inventory";
@@ -35,7 +38,7 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 interface AddInventoryProps {
-  updateData?: InventoryType;
+  updateData?: InventoryType | undefined;
   openModal?: boolean;
   onClose: () => void;
 }
@@ -55,43 +58,37 @@ const AddInventory = ({
   }, [openModal]);
 
   const { mutateAsync: createProduct } = useCreateProduct();
+  const { mutateAsync: updateProduct } = useUpdateProduct();
 
   const {
     register,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
     reset,
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: updateData?.product.name || "",
-      sku: updateData?.product.sku || "",
-      category_id: updateData?.product.category_id || "",
-      description: updateData?.product.description || "",
-      currency: "NGN",
-      price: updateData?.product.price || 0,
-      quantity: updateData?.quantity || 1,
-      unit: updateData?.product.unit || "",
-      expiryDate: updateData?.product.expiryDate || "",
-    },
   });
 
   useEffect(() => {
     if (updateData) {
-      setPreview(updateData.product.image);
-      setValue("category_id", updateData.product.category_id);
-      setValue("name", updateData.product.name);
-      setValue("description", updateData.product.description);
-      setValue("currency", "NGN");
-      setValue("price", updateData.product.price);
-      setValue("quantity", updateData.quantity);
-      setValue("unit", updateData.product.unit);
-      setValue("expiryDate", updateData.product.expiryDate);
-      setValue("sku", updateData.product.sku);
+      reset({
+        name: updateData.product.name,
+        description: updateData.product.description,
+        price: updateData.product.price,
+        quantity: updateData.quantity,
+        category_id: updateData.product.category_id,
+        currency: "NGN",
+        sku: updateData.product.sku,
+        expiryDate: updateData.product.expiryDate,
+        unit: updateData.product.unit,
+      });
+      setPreview(updateData.product.image || null);
+    } else {
+      reset(); // also reset if updateData is undefined
+      setPreview(null);
     }
-  });
+  }, [updateData, reset]);
 
   const updateCategory = (categoryId: string) => {
     setValue("category_id", categoryId);
@@ -102,22 +99,28 @@ const AddInventory = ({
   }, [openModal]);
 
   const handleDiscardForm = () => {
-    reset();
+    console.log("Discarding form");
+    reset({
+      name: "",
+      description: "",
+      price: 0,
+      quantity: 1,
+      category_id: "",
+      currency: "",
+      sku: "",
+      expiryDate: "",
+      unit: "",
+    });
     setPreview(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
     setFile(null);
-    onClose();
   };
 
   const onSubmit = async (data: FormData) => {
-    if (!file) {
+    if (!file && !updateData) {
       toast.error("Please upload an image.");
-      return;
-    }
-    if (updateData) {
-      toast.error("Update functionality is not implemented yet.");
       return;
     }
     try {
@@ -130,19 +133,29 @@ const AddInventory = ({
       formData.append("currency", data.currency);
       formData.append("expiryDate", data.expiryDate || "");
       formData.append("unit", data.unit || "");
-      formData.append("image", file);
+      formData.append("image", file || "");
       formData.append("sku", data.sku || "");
 
-      const response = await createProduct(formData);
+      if (updateData) {
+        console.log("id");
+        await updateProduct({
+          id: updateData?.product.id || "",
+          data: {
+            ...data,
+          },
+        });
+      } else {
+        await createProduct(formData);
+      }
+
       handleDiscardForm();
       toast.success("Product created successfully!");
       setOpen(false);
+      onClose();
     } catch (error) {
       toast.error("Error creating product: " + (error as Error).message);
     }
   };
-
-  console.log("updateData", updateData);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -338,7 +351,12 @@ const AddInventory = ({
 
           {/* Footer Buttons */}
           <div className="mt-4 flex justify-end gap-4">
-            <Button className="border-gray-400" variant="outline" type="button">
+            <Button
+              className="border-gray-400"
+              variant="outline"
+              type="button"
+              onClick={handleDiscardForm}
+            >
               Discard
             </Button>
             <Button

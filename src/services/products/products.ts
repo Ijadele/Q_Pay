@@ -68,7 +68,6 @@ export const useCreateProduct = () => {
 // UPDATE product
 export const useUpdateProduct = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationKey: ["update-product"],
     mutationFn: async ({
@@ -79,12 +78,13 @@ export const useUpdateProduct = () => {
       data: Partial<CreateOrUpdateProductType>;
     }) => {
       const response = await axios.put<ProductType>(
-        `product/:${id}/update`,
+        `product/${id}/update`,
         data,
       );
       return response.data;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["inventories"] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },
   });
