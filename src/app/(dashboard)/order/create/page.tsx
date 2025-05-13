@@ -32,20 +32,19 @@ const AddOrderPage = () => {
   const { data: orderData, isLoading: orderLoading } = useGetOrderById(orderId || "");
 
   const [formData, setFormData] = useState({
-    inventory: "",
-    orderName: "",
+    inventory: [""],
+    customerName: "",
     table: "",
   });
 
   useEffect(() => {
     if (isEdit && orderData) {
-        setFormData({
-            inventory: orderData.orderProducts?.[0]?.product_id || "",
-            orderName: orderData.orderProducts
-              .map((item) => item.product.name)
-              .join(", ") || "",
-            table: orderData.order_number || "",
-          });
+      setFormData({
+        customerName: orderData.order_name || "",
+        table: orderData.order_number || "",
+        inventory:
+          orderData.orderProducts?.map((op) => op.product_id) || [""],
+      });
     }
   }, [orderData, isEdit]);
 
@@ -59,21 +58,44 @@ const AddOrderPage = () => {
     setFormData({ ...formData, [name]: value });
   };
 
+  const handleInventoryChange = (index: number, value: string) => {
+    const updated = [...formData.inventory];
+    updated[index] = value;
+    setFormData({ ...formData, inventory: updated });
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    const selectedInventories = formData.inventory.map((productId) => {
+      const found = inventories?.data.inventory.find(
+        (inv) => inv.product.id === productId
+      );
+      return {
+        product_id: productId,
+        quantity:
+          orderData?.orderProducts?.find((op) => op.product_id === productId)?.quantity || 1,
+        price: found?.product.price || 0,
+      };
+    });
+    
+    const totalAmount = selectedInventories.reduce(
+      (acc, item) => acc + item.quantity * item.price,
+      0
+    );
+    
     const payload: CreateOrUpdateOrderType = {
-      business_id: "c0721583-98a4-44c0-bb60-839265882795",
-      total_amount: 1000,
-      status: "pending",
-      orderProducts: [
-        {
-          product_id: formData.inventory,
-          quantity: 1,
-        },
-      ],
+      business_id: orderData?.business_id || "",
+      total_amount: totalAmount,
+      status: orderData?.status || "pending",
+      products: selectedInventories.map(({ product_id, quantity }) => ({
+        product_id,
+        quantity,
+      })),
       order_number: formData.table,
+      order_name: formData.customerName,
     };
+    
 
     if (isEdit && orderId) {
       updateOrderMutation.mutate(
@@ -85,7 +107,7 @@ const AddOrderPage = () => {
       );
     } else {
       createOrderMutation.mutate(payload, {
-        onSuccess: () => router.push("/order"),
+        onSuccess: () => {router.push("/order"); console.log("Order created successfully! Navigating to /order...");},
         onError: (error) => console.error(error.message),
       });
     }
@@ -106,37 +128,39 @@ const AddOrderPage = () => {
           className="bg-white p-8 rounded-lg space-y-6 mx-auto"
         >
           {/* Inventory Select */}
-          <div>
-            <Label className="text-sm font-medium text-gray-800">
-              Inventory
-            </Label>
-            <Select
-              onValueChange={(value) => handleChange("inventory", value)}
-              value={formData.inventory}
-            >
-              <SelectTrigger className="mt-2 w-full border-gray-400">
-                <SelectValue placeholder="Select Items from Inventory" />
-              </SelectTrigger>
-              <SelectContent>
-                {inventories?.data.inventory.map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
-                    {item.product.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <div className="space-y-4">
+  <Label className="text-sm font-medium text-gray-800">Inventory</Label>
+  {formData.inventory.map((productId, index) => (
+    <Select
+      key={index}
+      onValueChange={(value) => handleInventoryChange(index, value)}
+      value={productId}
+    >
+      <SelectTrigger className="mt-2 w-full border-gray-400">
+        <SelectValue placeholder="Select item from inventories" />
+      </SelectTrigger>
+      <SelectContent>
+        {inventories?.data.inventory.map((item) => (
+          <SelectItem key={item.id} value={item.product.id}>
+            {item.product.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  ))}
+</div>
 
-          {/* Order Name */}
+
+          {/* Customer Name */}
           <div>
             <Label className="text-sm font-medium text-gray-800">
-              Order Name
+              Customer Name
             </Label>
             <Input
               placeholder="Enter Order Name"
               className="mt-2 border-gray-400"
-              value={formData.orderName}
-              onChange={(e) => handleChange("orderName", e.target.value)}
+              value={formData.customerName}
+              onChange={(e) => handleChange("customerName", e.target.value)}
             />
           </div>
 

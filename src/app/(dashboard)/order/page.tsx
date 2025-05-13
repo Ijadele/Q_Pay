@@ -14,8 +14,16 @@ import { useCreateOrder, useGetOrders } from "@/services/order";
 import { CreateOrUpdateOrderType, Order } from "@/__types__/order";
 
 const Orderpage = () => {
+  const [page, setPage] = useState(1); 
+  const limit = 10;
   const [filter, setFilter] = useState("This week");
   const [shouldRefresh, setShouldRefresh] = useState(false);
+
+  const router = useRouter();
+  const { data, refetch, isLoading, isError } = useGetOrders(page);
+  const orders = data?.data.rows || [];
+  const totalCount: number = data?.data?.count || 0;
+  const totalPages = Math.ceil(totalCount / limit);
 
   // Define the state with the exact shape
   const [statusCount, setStatusCount] = useState<{
@@ -34,9 +42,7 @@ const Orderpage = () => {
 
   const [totalOrders, setTotalOrders] = useState(0);
 
-  const router = useRouter();
-  const { data, refetch, isFetching } = useGetOrders(1);
-  const orders = data?.data.rows || [];
+ 
 
   // Update the status count and total orders
   const getStatusCounts = (ordersList: typeof orders) => {
@@ -64,12 +70,9 @@ const Orderpage = () => {
 
   // Recalculate status count and total orders whenever orders change
   useEffect(() => {
-    console.log("orders:", orders)
     const updatedStatusCount = getStatusCounts(orders);
     setStatusCount(updatedStatusCount); // Now TypeScript won't complain
     setTotalOrders(orders.length);
-    console.log("Fetched Orders:", orders);
-console.log("Status Count Computed:", getStatusCounts(orders));
   }, [orders]);
 
   // Refetch when we manually request refresh
@@ -157,7 +160,7 @@ console.log("Status Count Computed:", getStatusCounts(orders));
         </div>
 
         {/* Orders Table or Empty State */}
-        {(!orders || orders.length === 0) ? (
+        {(orders.length === 0) ? (
           <EmptyOrderState
             title="No Orders Yet?"
             description="Add products to your store and start selling to see orders here."
@@ -166,7 +169,15 @@ console.log("Status Count Computed:", getStatusCounts(orders));
             icon={<FaBagShopping size={24} className="text-gray-400" />}
           />
         ) : (
-          <OrderTable refetchOrders={refetch} orders={orders} onDeleteOrder={handleDeleteOrder}/>
+          <OrderTable 
+          refetchOrders={refetch} 
+          isLoading={isLoading}
+          isError={isError}
+          totalPages={totalPages}
+          orders={orders} 
+          onDeleteOrder={handleDeleteOrder} 
+          page={page}
+          setPage={setPage}/>
         )}
       </div>
     </div>

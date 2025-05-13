@@ -1,5 +1,4 @@
 "use client";
-
 import {
   Table,
   TableBody,
@@ -205,33 +204,35 @@ const OrderStatusFilter = () => (
   </div>
 )
 
-type OrderTableProps = {
-  refetchOrders: () => void;
+interface OrderTableProps {
   orders: Order[];
-  onDeleteOrder: (orderToDelete: Order) => void;
-};
+  isLoading: boolean;
+  isError: boolean;
+  page: number;
+  setPage: (page: number) => void;
+  totalPages: number;
+  refetchOrders: () => void;
+  onDeleteOrder: (deletedOrder: Order) => void;
+}
 
-const OrderTable: React.FC<OrderTableProps> = ({ refetchOrders, orders, onDeleteOrder }) => {
+const OrderTable: React.FC<OrderTableProps> = ({ refetchOrders, orders, onDeleteOrder, page, setPage, totalPages, isError, isLoading }) => {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
   const [activeFilters, setActiveFilters] = useState({
     date: false,
     orderType: false,
     orderStatus: false,
     main: false,
   });
-  const [displayedOrders, setDisplayedOrders] = useState<Order[]>([]);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [showSuccessModal, setshowSuccessModal] = useState(false);
-  const [selectedOrderId, setselectedOrderId] = useState<string | null>(null);
-  const { data, isLoading, isError, refetch } = useGetOrders(page);
-  const { mutate: deleteOrder } = useDeleteOrder(page)
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const { mutate: deleteOrder } = useDeleteOrder(page);
   const router = useRouter()
 
    // Sync local state when data changes
-   useEffect(() => {
-      setDisplayedOrders(orders);
-  }, [orders]);
+  //  useEffect(() => {
+  //     setDisplayedOrders(orders);
+  // }, [orders]);
 
   const handleCopy = (qr: string) => {
     navigator.clipboard.writeText(qr);
@@ -251,31 +252,27 @@ const OrderTable: React.FC<OrderTableProps> = ({ refetchOrders, orders, onDelete
   };
 
   const handleDelectClick = (id: string) => {
-    setselectedOrderId(id);
+    setSelectedOrderId(id);
     setShowDeleteModal(true);
   };
 
   const handleConfirmDelete = () => {
     if(!selectedOrderId) return;
     deleteOrder(selectedOrderId, {
-      onSuccess: async () => {
-        setDisplayedOrders((prevOrders) =>
-          prevOrders.filter((order) => order.id !== selectedOrderId)
-        );
+      onSuccess: () => {
         setShowDeleteModal(false);
-        setshowSuccessModal(true);
-        setselectedOrderId(null);
-        const deletedOrder = displayedOrders.find(order => order.id === selectedOrderId);
-          if (deletedOrder) {
-            onDeleteOrder(deletedOrder);
-          }
-
+        setShowSuccessModal(true);
+        const deletedOrder = orders.find((order) => order.id === selectedOrderId);
+        if (deletedOrder) {
+          onDeleteOrder(deletedOrder);
+        }
         refetchOrders();
+        setSelectedOrderId(null);
       },
     });
   };
 
-  const filteredOrders = displayedOrders.filter((order) => {
+  const filteredOrders = orders.filter((order) => {
     const searchTerm = search.toLowerCase();
   
     return (
@@ -366,11 +363,8 @@ const OrderTable: React.FC<OrderTableProps> = ({ refetchOrders, orders, onDelete
                   <TableCell>
                     <input type="checkbox" />
                   </TableCell>
-                  <TableCell>{order.orderProducts.map((op, index) => (
-                      <div key={index}>
-                        {op.product?.name ?? "Unnamed Product"} 
-                      </div>
-                    ))}
+                  <TableCell>
+                    {order.order_name}
                   </TableCell>
                   <TableCell>
                     {new Date(order.createdAt).toLocaleDateString("en-GB", {
@@ -380,7 +374,11 @@ const OrderTable: React.FC<OrderTableProps> = ({ refetchOrders, orders, onDelete
                     })}
                   </TableCell>
                   <TableCell>
-                    {order.order_number}
+                  {order.orderProducts.map((op, index) => (
+                      <div key={index}>
+                        {op.product?.name ?? "Unnamed Product"} 
+                      </div>
+                    ))}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-start gap-2">
@@ -422,7 +420,7 @@ const OrderTable: React.FC<OrderTableProps> = ({ refetchOrders, orders, onDelete
       {showSuccessModal && (
         <ReusableModal
           open={showSuccessModal}
-          onClose={() => setshowSuccessModal(false)}
+          onClose={() => setShowSuccessModal(false)}
           title="Delete Order"
           imageSrc="/image/IconContainer.svg"
           description="Delete Successful"
@@ -434,13 +432,13 @@ const OrderTable: React.FC<OrderTableProps> = ({ refetchOrders, orders, onDelete
 
       <div className="flex justify-end items-center text-sm text-muted-foreground">
         <p>
-          Page {page} of {data?.data.count ?? 1}
+          Page {page} 
         </p>
         <div className="flex gap-2">
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setPage((p) => Math.max(p - 1, 1))}
+            onClick={() => setPage(Math.max(1, page - 1))}
             disabled={page === 1}
           >
             ←
@@ -448,8 +446,8 @@ const OrderTable: React.FC<OrderTableProps> = ({ refetchOrders, orders, onDelete
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setPage((p) => p + 1)}
-            disabled={page >= (data?.data.count ?? 1)}
+            onClick={() => setPage(page + 1)}
+            disabled={page >= totalPages}
           >
             →
           </Button>
