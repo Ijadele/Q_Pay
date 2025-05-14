@@ -3,7 +3,13 @@ import axios from "@/config/axios";
 import { CategoryType } from "@/__types__/category";
 
 // GET all categories
-export const useGetCategories = () => {
+export const useGetCategories = ({
+  page,
+  perPage,
+}: {
+  page?: number;
+  perPage?: number;
+} = {}) => {
   return useQuery({
     queryKey: ["categories"],
     refetchOnMount: true,
@@ -16,7 +22,7 @@ export const useGetCategories = () => {
           success: boolean;
           message: string;
           data: CategoryType[];
-        }>("category");
+        }>(`category?page=${page || 1}&perPage=${perPage || 10}`);
         return response.data.data;
       } catch (error) {
         throw new Error((error as Error).message);

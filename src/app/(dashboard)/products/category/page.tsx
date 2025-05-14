@@ -1,8 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Pencil, Trash2, Search, SquarePen } from "lucide-react";
+import { Trash2, Search, SquarePen } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -12,11 +11,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import Navbar from "@/components/layout/navbar";
-import { use, useState } from "react";
+import { useState } from "react";
 import DeleteConfirmationModal from "@/components/productcard/DeleteconfirmationalModal";
-import CannotDeleteModal from "@/components/productcard/ReusableModal";
 import Link from "next/link";
-import ReusableModal from "@/components/productcard/ReusableModal";
 import {
   useDeleteCategory,
   useGetCategories,
@@ -24,7 +21,8 @@ import {
 import { toast } from "sonner";
 
 const ItemCategoryPage = () => {
-  const { data: categories } = useGetCategories();
+  const [page, setPage] = useState(1);
+  const { data: categories } = useGetCategories({ page, perPage: 10 });
   const { mutate: deleteCategory, isPending: isDeleting } = useDeleteCategory();
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);

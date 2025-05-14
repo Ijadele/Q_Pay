@@ -11,9 +11,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Trash2, FileText, Pencil, Loader2 } from "lucide-react";
+import { Trash2, FileText, Pencil, Loader2, PlusCircle } from "lucide-react";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   useDeleteProduct,
   useUpdateProduct,
@@ -27,6 +27,7 @@ export default function ProductTable() {
   const [page, setPage] = useState(1);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   const {
     data: inventories,
@@ -44,7 +45,6 @@ export default function ProductTable() {
 
   const { mutateAsync: deleteProduct, isPending: isDeleting } =
     useDeleteProduct();
-  const { mutate: updateProduct } = useUpdateProduct();
 
   const handleConfirmDelete = () => {
     if (!selectedId) {
@@ -65,6 +65,11 @@ export default function ProductTable() {
     }
   };
 
+  const onClose = () => {
+    setOpen(false);
+    setSelectedId(null);
+  };
+
   return (
     <div>
       <DeleteConfirmationModal
@@ -75,9 +80,23 @@ export default function ProductTable() {
         onConfirm={handleConfirmDelete}
         loading={isDeleting}
       />
+      <AddInventory
+        updateData={inventories?.data.inventory.find(
+          (item) => item.id === selectedId,
+        )}
+        openModal={open}
+        onClose={onClose}
+      />
       {!(isRefetching || isLoading) && inventories && (
-        <div className="flex justify-end py-2">
-          <AddInventory />
+        <div className="flex justify-end py-2" onClick={() => setOpen(true)}>
+          <Button
+            variant="ghost"
+            className="text-md flex items-center text-black"
+            onClick={() => setOpen(true)}
+          >
+            <PlusCircle />
+            Add an Item
+          </Button>
         </div>
       )}
       {(isRefetching || isLoading) && (
@@ -115,14 +134,21 @@ export default function ProductTable() {
                   />
                 </TableCell>
                 <TableCell>{inventory.product.name}</TableCell>
-                <TableCell>{inventory.product.category}</TableCell>
+                <TableCell>{inventory.product.category_id}</TableCell>
                 <TableCell>{inventory.product.price}</TableCell>
                 <TableCell>{inventory.quantity}</TableCell>
                 <TableCell>
                   <FileText className="cursor-pointer text-gray-500" />
                 </TableCell>
                 <TableCell className="flex space-x-2">
-                  <Button variant="outline" size="icon">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => {
+                      setSelectedId(inventory.id);
+                      setOpen(true);
+                    }}
+                  >
                     <Pencil className="size-4" />
                   </Button>
                   <Button
@@ -143,7 +169,14 @@ export default function ProductTable() {
       </div>
       {!(isRefetching || isLoading) && !inventories && (
         <div className="flex items-center justify-center py-12">
-          <AddInventory />
+          <Button
+            variant="ghost"
+            className="text-md flex items-center text-black"
+            onClick={() => setOpen(true)}
+          >
+            <PlusCircle />
+            Add an Item
+          </Button>
         </div>
       )}
       {/* Pagination */}

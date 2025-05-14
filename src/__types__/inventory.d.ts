@@ -1,10 +1,12 @@
 export interface InventoryProduct {
   id: string;
-  business_id: string;
   name: string;
   description: string;
   image: string;
-  category: string;
+  unit: string;
+  expiryDate: string;
+  category_id: string;
+  business_id: string;
   sku: string;
   price: number;
   createdAt: string;
