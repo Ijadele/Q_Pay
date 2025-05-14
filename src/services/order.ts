@@ -1,94 +1,104 @@
-import { CreateOrUpdateOrderType, Order, OrderListResponse, SingleOrderResponse } from "@/__types__/order"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import axios from "@/config/axios"
-
-// GET all orders
-export const useGetOrders = (page: number) => {
+import {
+    CreateOrUpdateOrderType,
+    Order,
+    OrderListResponse,
+    SingleOrderResponse,
+  } from "@/__types__/order";
+  import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+  import axios from "@/config/axios";
+  
+  // Types for query params
+  type OrderQueryParams = {
+    page: number;
+    perPage: number;
+    status: string;
+    search: string;
+    type?: string;
+    date?: string;
+  };
+  
+  // 🔍 GET all orders
+  export const useGetOrders = ({ page, perPage, status, search, type, date }: OrderQueryParams) => {
     return useQuery<OrderListResponse>({
-        queryKey: ['orders', page],
-        queryFn: async () => {
-            try {
-              const response = await axios.get<OrderListResponse>(`order?page=${page}`);
-              return response.data;
-            } catch (error) {
-              throw new Error((error as Error).message);
-            }
-        },
+      queryKey: ["orders", page, perPage, status, search, type, date],
+      queryFn: async () => {
+        const queryParams = new URLSearchParams({
+          page: page.toString(),
+          perPage: perPage.toString(),
+          status,
+          search,
+          ...(type ? { type } : {}),
+          ...(date ? { date } : {}),
+        });
+        const response = await axios.get<OrderListResponse>(
+          `order?${queryParams.toString()}}`
+        );
+        return response.data;
+      },
     });
-};
-
-// GET single order
-export const useGetOrderById = (id: string) => {
+  };
+  
+  // 🔍 GET single order by ID
+  export const useGetOrderById = (id: string) => {
     return useQuery<Order>({
-        queryKey: ["order", id],
-        queryFn: async () => {
-            try {
-                const response = await axios.get<SingleOrderResponse>(`order/${id}`);
-                return response.data.data;
-            } catch (error) {
-                throw new Error((error as Error).message);
-            }
-        },
-        enabled: !!id,
+      queryKey: ["order", id],
+      queryFn: async () => {
+        const response = await axios.get<SingleOrderResponse>(`order/${id}`);
+        return response.data.data;
+      },
+      enabled: !!id,
     });
-};
-
-// CREATE order
-export const useCreateOrder = (page: number) => {
+  };
+  
+  // ➕ CREATE order
+  export const useCreateOrder = (params: OrderQueryParams) => {
     const queryClient = useQueryClient();
-
+  
     return useMutation({
-        mutationKey: ["create-order"],
-        mutationFn: async (data: CreateOrUpdateOrderType) => {
-            try {
-                const response = await axios.post<Order>("order/create", data)
-                return response.data;
-            } catch (error) {
-                throw new Error((error as Error).message);
-            }
-        }, 
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["orders", page] });
-        },
+      mutationKey: ["create-order"],
+      mutationFn: async (data: CreateOrUpdateOrderType) => {
+        const response = await axios.post<{ data: Order }>("order/create", data);
+        return response.data.data;
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["orders", params.page] });
+      },
     });
-};
-
-// UPDATE order
-export const useUpdateOrder = (page: number) => {
+  };
+  
+  // ✏️ UPDATE order
+  export const useUpdateOrder = (params: OrderQueryParams) => {
     const queryClient = useQueryClient();
-
+  
     return useMutation({
-        mutationKey: ["update-order"],
-        mutationFn: async ({id, data}: { id: string; data: Partial<CreateOrUpdateOrderType>}) => {
-            try {
-                const response = await axios.put<Order>(`order/${id}/status`, data);
-                return response.data;
-            } catch (error) {
-                throw new Error((error as Error).message);
-            }
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["orders", page] });
-        },
+      mutationKey: ["update-order"],
+      mutationFn: async ({
+        id,
+        data,
+      }: {
+        id: string;
+        data: Partial<CreateOrUpdateOrderType>;
+      }) => {
+        const response = await axios.put<{ data: Order }>(`order/${id}/status`, data);
+        return response.data.data;
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["orders", params.page] });
+      },
     });
-};
-
-// DELETE order
-export const useDeleteOrder = (page: number) => {
+  };
+  
+  // ❌ DELETE order
+  export const useDeleteOrder = (params: Pick<OrderQueryParams, "page">) => {
     const queryClient = useQueryClient();
-
+  
     return useMutation({
-        mutationKey: ["delete-order"],
-        mutationFn: async (id: string) => {
-            try {
-                await axios.delete(`order/${id}/delete`);
-            } catch (error) {
-                throw new Error((error as Error).message)
-            }
-        },
-        onSuccess: () => {
-            // queryClient.removeQueries({ queryKey: ['orders', page] });
-            queryClient.invalidateQueries({ queryKey: ['orders', page] });
-        },
+      mutationKey: ["delete-order"],
+      mutationFn: async (id: string) => {
+        await axios.delete(`order/${id}/delete`);
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["orders", params.page] });
+      },
     });
-};
+  };  

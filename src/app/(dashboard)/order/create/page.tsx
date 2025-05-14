@@ -48,8 +48,16 @@ const AddOrderPage = () => {
     }
   }, [orderData, isEdit]);
 
-  const createOrderMutation = useCreateOrder(1);
-  const updateOrderMutation = useUpdateOrder(1);
+  // Proper default OrderQueryParams
+  const defaultParams = {
+    page: 1,
+    perPage: 10,
+    status: "",
+    search: "",
+  };
+
+  const createOrderMutation = useCreateOrder(defaultParams);
+  const updateOrderMutation = useUpdateOrder(defaultParams);
 
   const isSubmitting =
     createOrderMutation.isPending || updateOrderMutation.isPending;
