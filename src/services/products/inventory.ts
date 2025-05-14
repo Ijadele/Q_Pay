@@ -16,7 +16,7 @@ export const useGetInventories = ({
   page?: number;
   perPage?: number;
   search?: string;
-}) => {
+} = {}) => {
   return useQuery<InventoryListResponse>({
     queryKey: ["inventories"],
     refetchOnMount: true,
