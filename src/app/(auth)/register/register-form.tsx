@@ -46,8 +46,8 @@ const RegisterForm = () => {
     mode: "onChange",
   });
 
-  const [showPassword, setShowPassword] = useState(true);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const onSubmit: SubmitHandler<RegisterFormType> = async (data) => {
     try {

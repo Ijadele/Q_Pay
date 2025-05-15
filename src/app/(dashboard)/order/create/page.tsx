@@ -29,7 +29,9 @@ const AddOrderPage = () => {
   const orderId = searchParams.get("id");
 
   const { data: inventories } = useGetInventories({});
-  const { data: orderData, isLoading: orderLoading } = useGetOrderById(orderId || "");
+  const { data: orderData, isLoading: orderLoading } = useGetOrderById(
+    orderId || "",
+  );
 
   const [formData, setFormData] = useState({
     inventory: [""],
@@ -42,8 +44,7 @@ const AddOrderPage = () => {
       setFormData({
         customerName: orderData.order_name || "",
         table: orderData.order_number || "",
-        inventory:
-          orderData.orderProducts?.map((op) => op.product_id) || [""],
+        inventory: orderData.orderProducts?.map((op) => op.product_id) || [""],
       });
     }
   }, [orderData, isEdit]);
@@ -69,21 +70,22 @@ const AddOrderPage = () => {
 
     const selectedInventories = formData.inventory.map((productId) => {
       const found = inventories?.data.inventory.find(
-        (inv) => inv.product.id === productId
+        (inv) => inv.product.id === productId,
       );
       return {
         product_id: productId,
         quantity:
-          orderData?.orderProducts?.find((op) => op.product_id === productId)?.quantity || 1,
+          orderData?.orderProducts?.find((op) => op.product_id === productId)
+            ?.quantity || 1,
         price: found?.product.price || 0,
       };
     });
-    
+
     const totalAmount = selectedInventories.reduce(
       (acc, item) => acc + item.quantity * item.price,
-      0
+      0,
     );
-    
+
     const payload: CreateOrUpdateOrderType = {
       business_id: orderData?.business_id || "",
       total_amount: totalAmount,
@@ -95,7 +97,6 @@ const AddOrderPage = () => {
       order_number: formData.table,
       order_name: formData.customerName,
     };
-    
 
     if (isEdit && orderId) {
       updateOrderMutation.mutate(
@@ -103,11 +104,14 @@ const AddOrderPage = () => {
         {
           onSuccess: () => router.push("/order"),
           onError: (error) => console.error(error.message),
-        }
+        },
       );
     } else {
       createOrderMutation.mutate(payload, {
-        onSuccess: () => {router.push("/order"); console.log("Order created successfully! Navigating to /order...");},
+        onSuccess: () => {
+          router.push("/order");
+          console.log("Order created successfully! Navigating to /order...");
+        },
         onError: (error) => console.error(error.message),
       });
     }
@@ -119,37 +123,38 @@ const AddOrderPage = () => {
     <div>
       <Navbar title="Orders" />
       <div className="p-8 pr-12">
-        <h1 className="text-xl font-semibold text-gray-800 pb-8">
+        <h1 className="pb-8 text-xl font-semibold text-gray-800">
           {isEdit ? "Edit Order" : "Create New Order"}
         </h1>
 
         <form
           onSubmit={handleSubmit}
-          className="bg-white p-8 rounded-lg space-y-6 mx-auto"
+          className="mx-auto space-y-6 rounded-lg bg-white p-8"
         >
           {/* Inventory Select */}
           <div className="space-y-4">
-  <Label className="text-sm font-medium text-gray-800">Inventory</Label>
-  {formData.inventory.map((productId, index) => (
-    <Select
-      key={index}
-      onValueChange={(value) => handleInventoryChange(index, value)}
-      value={productId}
-    >
-      <SelectTrigger className="mt-2 w-full border-gray-400">
-        <SelectValue placeholder="Select item from inventories" />
-      </SelectTrigger>
-      <SelectContent>
-        {inventories?.data.inventory.map((item) => (
-          <SelectItem key={item.id} value={item.product.id}>
-            {item.product.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  ))}
-</div>
-
+            <Label className="text-sm font-medium text-gray-800">
+              Inventory
+            </Label>
+            {formData.inventory.map((productId, index) => (
+              <Select
+                key={index}
+                onValueChange={(value) => handleInventoryChange(index, value)}
+                value={productId}
+              >
+                <SelectTrigger className="mt-2 w-full border-gray-400">
+                  <SelectValue placeholder="Select item from inventories" />
+                </SelectTrigger>
+                <SelectContent>
+                  {inventories?.data.inventory.map((item) => (
+                    <SelectItem key={item.id} value={item.product.id}>
+                      {item.product.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ))}
+          </div>
 
           {/* Customer Name */}
           <div>
@@ -185,14 +190,14 @@ const AddOrderPage = () => {
           <div className="flex justify-end pt-4">
             <Button
               type="submit"
-              className="bg-orange-500 hover:bg-orange-600 text-white rounded-md"
+              className="rounded-md bg-orange-500 text-white hover:bg-orange-600"
               disabled={isSubmitting}
             >
               {isSubmitting
                 ? "Submitting..."
                 : isEdit
-                ? "Update Order"
-                : "Add New Order"}
+                  ? "Update Order"
+                  : "Add New Order"}
             </Button>
           </div>
         </form>

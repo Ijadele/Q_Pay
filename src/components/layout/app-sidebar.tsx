@@ -131,7 +131,7 @@ const LinkItem = ({
 };
 
 export function AppSidebar({
-  isSidebarOpen = true,
+  isSidebarOpen = false,
   // setIsSidebarOpen,
 }: {
   isSidebarOpen: boolean;
@@ -144,8 +144,8 @@ export function AppSidebar({
       className={cn(
         "fixed top-0 z-50 h-screen w-72 bg-white pb-40 transition-all duration-300",
         {
-          "left-0": isSidebarOpen,
-          "-left-full": !isSidebarOpen,
+          "left-0 md:left-0": isSidebarOpen,
+          "-left-full md:left-0": !isSidebarOpen,
         },
       )}
     >

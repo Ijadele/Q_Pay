@@ -7,9 +7,9 @@ interface DashboardLayoutProps {
 }
 
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   return (
-    <main className="h-screen bg-gray-100 pl-0 md:pl-72">
+    <main className="min-h-screen bg-gray-100 pl-0 md:pl-72">
       <AppSidebar
         isSidebarOpen={isSidebarOpen}
         setIsSidebarOpen={setIsSidebarOpen}
