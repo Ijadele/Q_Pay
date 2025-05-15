@@ -1,7 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Trash2, Search, SquarePen } from "lucide-react";
+import {
+  Trash2,
+  Search,
+  SquarePen,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -11,7 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import Navbar from "@/components/layout/navbar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DeleteConfirmationModal from "@/components/productcard/DeleteconfirmationalModal";
 import Link from "next/link";
 import {
@@ -19,15 +26,23 @@ import {
   useGetCategories,
 } from "@/services/products/category";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 
 const ItemCategoryPage = () => {
   const [page, setPage] = useState(1);
-  const { data: categories } = useGetCategories({ page, perPage: 10 });
+  const [search, setSearch] = useState("");
+
+  const {
+    data: categories,
+    isLoading,
+    isRefetching,
+    refetch: refetchCategories,
+  } = useGetCategories({ page, perPage: 10, search });
   const { mutate: deleteCategory, isPending: isDeleting } = useDeleteCategory();
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [showCannotDeleteModal, setShowCannotDeleteModal] = useState(false);
-  const [showSuccessModal, setshowSuccessModal] = useState(false);
+  // const [showCannotDeleteModal, setShowCannotDeleteModal] = useState(false);
+  // const [showSuccessModal, setshowSuccessModal] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const handleDeleteClick = (id: string) => {
@@ -50,23 +65,50 @@ const ItemCategoryPage = () => {
       });
     }
   };
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      refetchCategories();
+    }, 500);
+
+    return () => clearTimeout(handler);
+  }, [search]);
+
+  useEffect(() => {
+    refetchCategories();
+  }, [page]);
+
   return (
     <div>
-      <Navbar title="Products" />
+      <Navbar title="Product Categories" />
       <div className="p-6">
         {/* Header */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-semibold text-gray-800">Item Category</h2>
-          <div className="flex gap-6">
+          <div className="flex items-center gap-6">
             {/* Search Bar */}
-            <div className="mb-4 flex items-center space-x-2">
-              <Button
-                variant="outline"
-                className="flex items-center gap-1 border-gray-400 bg-transparent text-gray-400"
+            <div className="relative">
+              <Input
+                type="search"
+                placeholder="Search product name"
+                className="bg-white py-5 pl-10"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <svg
+                className="absolute top-1/2 left-3 -translate-y-1/2 transform text-gray-400"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                <Search size={16} />
-                Search
-              </Button>
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
             </div>
             <Button className="bg-primary text-white">
               <Link href="/products/category/add">Add Category</Link>
@@ -74,6 +116,11 @@ const ItemCategoryPage = () => {
           </div>
         </div>
         {/* Table */}
+        <div
+          className={`flex items-center justify-center py-2 ${isLoading || isRefetching ? "" : "hidden"}`}
+        >
+          <Loader2 className="animate-spin" />
+        </div>
         <div className="rounded-md border bg-white">
           <Table>
             <TableHeader>
@@ -149,17 +196,31 @@ const ItemCategoryPage = () => {
         /> */}
 
         {/* Pagination */}
-        <div className="mt-4 flex items-center justify-end gap-6 text-sm text-gray-600">
-          <span>Page 1 of 10</span>
-          <div className="flex space-x-1">
-            <Button variant="outline" size="icon">
-              &lt;
-            </Button>
-            <Button variant="outline" size="icon">
-              &gt;
-            </Button>
+        {categories?.pagination.totalPages && (
+          <div className="mt-4 flex items-center justify-end gap-6 text-sm text-gray-600">
+            <span>
+              Page {page} of {categories?.pagination.totalPages}
+            </span>
+            <div className="flex space-x-1">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setPage((prev) => prev - 1)}
+                disabled={page === 1}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setPage((prev) => prev + 1)}
+                disabled={page === categories?.pagination.totalPages}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

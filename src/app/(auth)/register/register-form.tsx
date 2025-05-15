@@ -228,7 +228,7 @@ const RegisterForm = () => {
           size="sm"
           className={`w-full cursor-pointer py-5 ${isSubmitting ? "cursor-not-allowed opacity-50" : ""}`}
         >
-          {isSubmitting ? <Loader2 className="animate-spin" /> : "Sign In"}
+          {isSubmitting ? <Loader2 className="animate-spin" /> : "Sign Up"}
         </Button>
       </form>
 

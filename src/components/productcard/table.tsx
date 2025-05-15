@@ -11,7 +11,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Trash2, FileText, Pencil, Loader2, PlusCircle } from "lucide-react";
+import {
+  Trash2,
+  FileText,
+  Pencil,
+  Loader2,
+  PlusCircle,
+  ChevronRight,
+  ChevronLeft,
+} from "lucide-react";
 
 import React, { useEffect, useState } from "react";
 import {
@@ -87,7 +95,7 @@ export default function ProductTable() {
         openModal={open}
         onClose={onClose}
       />
-      {!(isRefetching || isLoading) && inventories && (
+      {!(isRefetching || isLoading) && inventories?.data?.inventory.length && (
         <div className="flex justify-end py-2" onClick={() => setOpen(true)}>
           <Button
             variant="ghost"
@@ -167,10 +175,10 @@ export default function ProductTable() {
           </TableBody>
         </Table>
       </div>
-      {!(isRefetching || isLoading) && !inventories && (
+      {!(isRefetching || isLoading) && !inventories?.data?.inventory.length && (
         <div className="flex items-center justify-center py-12">
           <Button
-            variant="ghost"
+            variant="secondary"
             className="text-md flex items-center text-black"
             onClick={() => setOpen(true)}
           >
@@ -180,31 +188,35 @@ export default function ProductTable() {
         </div>
       )}
       {/* Pagination */}
-      {!isLoading && inventories && (
-        <div className="mt-4 flex items-center justify-end gap-6 text-sm text-gray-600">
-          <span>
-            Page {page} of {inventories?.data?.pagination?.totalPages}{" "}
-          </span>
-          <div className="flex space-x-1">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setPage(page - 1)}
-              disabled={page === 1}
-            >
-              &lt;
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setPage(page + 1)}
-              disabled={page === inventories?.data?.pagination?.totalPages}
-            >
-              &gt;
-            </Button>
+      {!isLoading &&
+        inventories &&
+        inventories?.data?.pagination?.totalPages !== 0 && (
+          <div className="mt-4 flex items-center justify-end gap-6 text-sm text-gray-600">
+            <span>
+              Page {page} of {inventories?.data?.pagination?.totalPages}{" "}
+            </span>
+            <div className="flex space-x-1">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setPage(page - 1)}
+                disabled={page === 1}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setPage(page + 1)}
+                disabled={
+                  page >= (inventories?.data?.pagination?.totalPages || 0)
+                }
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
     </div>
   );
 }

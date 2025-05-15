@@ -6,9 +6,11 @@ import { CategoryType } from "@/__types__/category";
 export const useGetCategories = ({
   page,
   perPage,
+  search,
 }: {
   page?: number;
   perPage?: number;
+  search?: string;
 } = {}) => {
   return useQuery({
     queryKey: ["categories"],
@@ -22,7 +24,9 @@ export const useGetCategories = ({
           success: boolean;
           message: string;
           data: CategoryType;
-        }>(`category?page=${page || 1}&perPage=${perPage || 10}`);
+        }>(
+          `category?page=${page || 1}&perPage=${perPage || 10}&search=${search || ""}`,
+        );
         return response.data.data;
       } catch (error) {
         throw new Error((error as Error).message);
