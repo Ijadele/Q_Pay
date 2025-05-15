@@ -51,7 +51,7 @@ export function CategoriesDropdown({ udpateCategory, categoryId }: Props) {
   useEffect(() => {
     setSelectedCategory(categoryId || "");
   }, [categoryId]);
-
+console.log(categories)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild className="flex flex-1 items-start">
@@ -59,14 +59,14 @@ export function CategoriesDropdown({ udpateCategory, categoryId }: Props) {
           className={`"cursor-pointer rounded-md border p-2 text-sm ${selectedCategory ? "text-zinc-800" : "text-gray-500"}`}
         >
           {selectedCategory
-            ? categories?.find((category) => category.id === selectedCategory)
+            ? categories?.category.find((category) => category.id === selectedCategory)
                 ?.name
             : "Select Category"}
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
         <DropdownMenuGroup>
-          {categories?.map((category) => (
+          {categories?.category.map((category) => (
             <DropdownMenuItem
               key={category.id}
               className="cursor-pointer hover:bg-zinc-100"

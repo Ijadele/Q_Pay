@@ -59,8 +59,8 @@ export const useCreateProduct = () => {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["products"] });
-      queryClient.refetchQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["inventories"] });
+      queryClient.refetchQueries({ queryKey: ["inventories"] });
     },
   });
 };

@@ -1,4 +1,4 @@
-export interface CategoryType {
+export interface Category {
   id: string;
   name: string;
   description: string;
@@ -7,3 +7,15 @@ export interface CategoryType {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface CategoryType{
+  category: Category[];
+  pagination: {
+    total: number;
+    page: number;
+    perPage: number;
+   totalPages: number;
+  }
+}
+
+
