@@ -17,7 +17,6 @@ import {
   useCreateProduct,
   useUpdateProduct,
 } from "@/services/products/products";
-import { useGetCategories } from "@/services/products/category";
 import { Loader2, PlusCircle } from "lucide-react";
 import { InventoryType } from "@/__types__/inventory";
 import { CategoriesDropdown } from "./category-dropdown";

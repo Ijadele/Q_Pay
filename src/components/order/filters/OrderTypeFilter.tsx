@@ -21,7 +21,7 @@ export const OrderTypeFilter = ({ updateQueryParam }: OrderTypeFilterProps) =>{
   };
     return (
         <div className="flex justify-end">
-            <div className="p-4 border rounded-lg mt-2 w-1/2">
+            <div className="p-4 border rounded-lg w-full">
             <p className="text-sm font-medium mb-2">Select Order Type</p>
             <div className="grid grid-cols-3 gap-2 text-sm">
                 {[

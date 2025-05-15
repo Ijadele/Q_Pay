@@ -29,9 +29,7 @@ import { OrderActionMenu } from "@/components/order/OrderActionMenu";
 import ReusableModal from "@/components/productcard/ReusableModal";
 import DeleteConfirmationModal from "@/components/productcard/DeleteconfirmationalModal";
 import { FilterToolbar } from "@/components/order/filters/FilterToolbar";
-import { FilterByDate } from "@/components/order/filters/FilterByDate";
-import { OrderTypeFilter } from "@/components/order/filters/OrderTypeFilter";
-import { OrderStatusFilter } from "@/components/order/filters/OrderStatusFilter";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 interface OrderTableProps {
   orders: Order[];
@@ -60,6 +58,8 @@ export default function OrderTable({
   const { mutate: deleteOrder } = useDeleteOrder({page});
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const handleCopy = (text: string) => navigator.clipboard.writeText(text);
 
@@ -125,25 +125,35 @@ export default function OrderTable({
               onChange={(e) => updateQueryParam("search", e.target.value)}
             />
           </div>
-          <Button
+          {/* <Button
             variant="outline"
             size="sm"
             className="text-zinc-500 border-2 border-zinc-500"
             // onClick={() => toggleFilter("main")}
           >
             <Filter className="mr-2" /> Filter
-          </Button>
+          </Button> */}
+
+           {/* ⬇️ Filter Button with Dropdown ⬇️ */}
+          <DropdownMenu onOpenChange={setFilterOpen}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-zinc-500 border-2 border-zinc-500"
+              >
+                <Filter className="mr-2" /> Filter
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="p-0 w-auto">
+              <FilterToolbar toggleFilter={toggleFilter} activeFilters={activeFilters} />
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button variant="outline" size="sm" className="text-zinc-500 border-2 border-zinc-500">
             <Send className="mr-2" /> Share
           </Button>
         </div>
       </div>
-
-      {/* Optional Filters */}
-      <FilterToolbar toggleFilter={toggleFilter} activeFilters={activeFilters} />
-      {activeFilters.date && <FilterByDate updateQueryParam={updateQueryParam} />}
-      {activeFilters.orderType && <OrderTypeFilter updateQueryParam={updateQueryParam} />}
-      {activeFilters.orderStatus && <OrderStatusFilter updateQueryParam={updateQueryParam} />}
 
       {/* Table */}
       <div className="rounded-xl overflow-hidden">
@@ -153,7 +163,7 @@ export default function OrderTable({
               <TableHead />
               {["Order Name", "Order Date", "Items", "QR", "Order Total", "Status", "Actions"].map((header) => (
                 <TableHead key={header} className="border-b">
-                  <div className="flex items-center gap-1">
+                  <div className="flex text-center items-center gap-1">
                     {header} <ListFilter size={16} />
                   </div>
                 </TableHead>

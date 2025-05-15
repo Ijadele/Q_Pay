@@ -21,7 +21,7 @@ export const useGetCategories = ({
           status: number;
           success: boolean;
           message: string;
-          data: CategoryType[];
+          data: CategoryType;
         }>(`category?page=${page || 1}&perPage=${perPage || 10}`);
         return response.data.data;
       } catch (error) {

@@ -36,7 +36,7 @@ const ItemCategoryPage = () => {
   };
 
   const handleConfirmDelete = () => {
-    const category = categories?.find((cat) => cat.id === selectedId);
+    const category = categories?.category.find((cat) => cat.id === selectedId);
     if (category) {
       deleteCategory(category.id, {
         onSuccess: () => {
@@ -90,7 +90,7 @@ const ItemCategoryPage = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {categories?.map((item) => (
+              {categories?.category.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="p-6">{item.name}</TableCell>
                   <TableCell>{item.description}</TableCell>

@@ -19,6 +19,7 @@ import {
   
   // 🔍 GET all orders
   export const useGetOrders = ({ page, perPage, status, search, type, date }: OrderQueryParams) => {
+    console.log({ page, perPage, status, search, type, date })
     return useQuery<OrderListResponse>({
       queryKey: ["orders", page, perPage, status, search, type, date],
       queryFn: async () => {
@@ -31,7 +32,7 @@ import {
           ...(date ? { date } : {}),
         });
         const response = await axios.get<OrderListResponse>(
-          `order?${queryParams.toString()}}`
+          `order?${queryParams.toString()}`
         );
         return response.data;
       },
@@ -51,7 +52,7 @@ import {
   };
   
   // ➕ CREATE order
-  export const useCreateOrder = (params: OrderQueryParams) => {
+  export const useCreateOrder = () => {
     const queryClient = useQueryClient();
   
     return useMutation({
@@ -61,13 +62,13 @@ import {
         return response.data.data;
       },
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["orders", params.page] });
+        queryClient.invalidateQueries({ queryKey: ["orders"] });
       },
     });
   };
   
   // ✏️ UPDATE order
-  export const useUpdateOrder = (params: OrderQueryParams) => {
+  export const useUpdateOrder = () => {
     const queryClient = useQueryClient();
   
     return useMutation({
@@ -83,7 +84,7 @@ import {
         return response.data.data;
       },
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["orders", params.page] });
+        queryClient.invalidateQueries({ queryKey: ["orders"] });
       },
     });
   };

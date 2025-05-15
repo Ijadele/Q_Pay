@@ -21,7 +21,7 @@ export const OrderStatusFilter = ({ updateQueryParam }: OrderStatusFilterProps) 
       };
     return (
         <div className="flex justify-end">
-            <div className="p-4 border rounded-lg mt-2 w-1/2">
+            <div className="p-4 border rounded-lg w-full">
             <p className="text-sm font-medium mb-2">Select Order Status</p>
             <div className="grid grid-cols-3 gap-2 text-sm">
                 {["Completed", "Pending", "Cancelled"].map((status) => (
@@ -37,7 +37,10 @@ export const OrderStatusFilter = ({ updateQueryParam }: OrderStatusFilterProps) 
             </div>
             <p className="text-xs text-gray-500 mt-4 py-2 border-t">*You can choose multiple statuses</p>
             <div className="flex items-center justify-center pt-3 pb-10">
-                <Button onClick={applyFilter} className="bg-orange-500 text-white">Apply filter</Button>
+                <Button onClick={(e) => {
+                    e.stopPropagation();
+                    applyFilter()}} 
+                    className="bg-orange-500 text-white">Apply filter</Button>
             </div>
             </div>
         </div>
