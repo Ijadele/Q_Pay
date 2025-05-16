@@ -21,7 +21,6 @@ import { Loader2, PlusCircle } from "lucide-react";
 import { InventoryType } from "@/__types__/inventory";
 import { CategoriesDropdown } from "./category-dropdown";
 
-// Zod schema for form validation
 const formSchema = z.object({
   name: z.string().min(1, "Product name is required"),
   description: z.string().optional(),
