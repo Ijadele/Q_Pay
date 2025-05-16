@@ -19,19 +19,22 @@ const OrderPage = () => {
   const [dateFilter, setDateFilter] = useState("This week");
   const searchParams = useSearchParams();
 
+  // Use UseState or memos, get rid of the search params
   const page = parseInt(searchParams.get("page") || "1");
   const search = searchParams.get("search") || "";
   const status = searchParams.get("status") || "";
   const type = searchParams.get("type") || "";
   const date = searchParams.get("date") || "";
-
+// You're requesting a data from a far end, always declare variables where they are needed
   const limit = 10;
+  // move to the order table and do the filtering using state
   const { data, refetch, isLoading, isError } = useGetOrders({ page, perPage: limit,  search, status, type, date });
 
   const orders = data?.data.rows || [];
   const totalCount = data?.data.count || 0;
   const totalPages = Math.ceil(totalCount / limit);
 
+  // don't use the state in the parent component, use it directly on the component that is needed DashboardSummaryCard
   const [statusCount, setStatusCount] = useState({
     completed: 0,
     pending: 0,
@@ -41,36 +44,38 @@ const OrderPage = () => {
   });
   const [totalOrders, setTotalOrders] = useState(0);
 
-  useEffect(() => {
-    type StatusKey = 'completed' | 'pending' | 'canceled' | 'returned' | 'damaged';
-  
-    const counts: Record<StatusKey, number> = {
-      completed: 0,
-      pending: 0,
-      canceled: 0,
-      returned: 0,
-      damaged: 0,
-    };
-  
-    for (const order of orders) {
-      const key = order.status.toLowerCase() as StatusKey;
-      if (key in counts) {
-        counts[key]++;
-      }
-    }
-  
-    setStatusCount(counts);
-    setTotalOrders(orders.length);
-  }, [orders]);
+  // These are things you don't handle yourself, remove the entire useEffect
+  // useEffect(() => {
+  //   type StatusKey = 'completed' | 'pending' | 'canceled' | 'returned' | 'damaged';
   
 
+  //   const counts: Record<StatusKey, number> = {
+  //     completed: 0,
+  //     pending: 0,
+  //     canceled: 0,
+  //     returned: 0,
+  //     damaged: 0,
+  //   };
+  
+  //   for (const order of orders) {
+  //     const key = order.status.toLowerCase() as StatusKey;
+  //     if (key in counts) {
+  //       counts[key]++;
+  //     }
+  //   }
+  
+  //   setStatusCount(counts);
+  //   setTotalOrders(orders.length);
+  // }, [orders]);
+  
+// just go with the link navigation by 
   const handleNewOrderClick = () => router.push("/order/create");
 
-  const handleDeleteOrder = (deletedOrder: Order) => {
-    const key = deletedOrder.status.toLowerCase();
-    setStatusCount((prev) => ({ ...prev, [key]: Math.max(0, prev[key as keyof typeof prev] - 1) }));
-    setTotalOrders((prev) => Math.max(0, prev - 1));
-  };
+  // const handleDeleteOrder = (deletedOrder: Order) => {
+  //   const key = deletedOrder.status.toLowerCase();
+  //   setStatusCount((prev) => ({ ...prev, [key]: Math.max(0, prev[key as keyof typeof prev] - 1) }));
+  //   setTotalOrders((prev) => Math.max(0, prev - 1));
+  // };
 
   return (
     <div>
@@ -93,12 +98,12 @@ const OrderPage = () => {
               { label: "Completed", value: statusCount.completed, color: "text-green-600" },
             ]}
             filter={dateFilter}
-            onFilterChange={(newDate) => {
-              setDateFilter(newDate);
-              const params = new URLSearchParams(searchParams);
-              params.set("date", newDate);
-              router.push(`?${params.toString()}`);
-            }}
+            // onFilterChange={(newDate) => {
+            //   setDateFilter(newDate);
+            //   const params = new URLSearchParams(searchParams);
+            //   params.set("date", newDate);
+            //   router.push(`?${params.toString()}`);
+            // }}
             className="w-full"
           />
           <DashboardSummaryCard

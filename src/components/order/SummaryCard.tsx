@@ -23,6 +23,7 @@ type DashboardSummaryCardProps = {
   className?: string;
 };
 
+// find the best way practices to use the status count here
 export default function DashboardSummaryCard({
   icon,
   stats,
