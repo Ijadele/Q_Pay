@@ -7,7 +7,7 @@ const Products = () => {
   return (
     <div>
       <Navbar title="Products" />
-      <div className="flex flex-col gap-4 p-8">
+      <div className="flex flex-col gap-4 p-4 md:p-8">
         <InventoryStatCard />
         <ProductTable />
       </div>

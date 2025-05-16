@@ -29,7 +29,11 @@ import { OrderActionMenu } from "@/components/order/OrderActionMenu";
 import ReusableModal from "@/components/productcard/ReusableModal";
 import DeleteConfirmationModal from "@/components/productcard/DeleteconfirmationalModal";
 import { FilterToolbar } from "@/components/order/filters/FilterToolbar";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface OrderTableProps {
   orders: Order[];
@@ -51,11 +55,10 @@ export default function OrderTable({
   refetchOrders,
   onDeleteOrder,
 }: OrderTableProps) {
-
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  const { mutate: deleteOrder } = useDeleteOrder({page});
+  const { mutate: deleteOrder } = useDeleteOrder({ page });
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -88,7 +91,7 @@ export default function OrderTable({
       }
       router.push(`/order?${params.toString()}`);
     },
-    [router, searchParams]
+    [router, searchParams],
   );
 
   const handleDeleteClick = (id: string) => {
@@ -111,13 +114,16 @@ export default function OrderTable({
   };
 
   return (
-    <div className="space-y-4 bg-white p-6 rounded-xl">
+    <div className="space-y-4 rounded-xl bg-white p-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Customer Orders</h2>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search size={20} className="absolute top-2.5 left-2.5 text-muted-foreground" />
+            <Search
+              size={20}
+              className="text-muted-foreground absolute top-2.5 left-2.5"
+            />
             <Input
               className="pl-10"
               placeholder="Search"
@@ -134,36 +140,51 @@ export default function OrderTable({
             <Filter className="mr-2" /> Filter
           </Button> */}
 
-           {/* ⬇️ Filter Button with Dropdown ⬇️ */}
+          {/* ⬇️ Filter Button with Dropdown ⬇️ */}
           <DropdownMenu onOpenChange={setFilterOpen}>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
                 size="sm"
-                className="text-zinc-500 border-2 border-zinc-500"
+                className="border-2 border-zinc-500 text-zinc-500"
               >
                 <Filter className="mr-2" /> Filter
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="p-0 w-auto">
-              <FilterToolbar toggleFilter={toggleFilter} activeFilters={activeFilters} />
+            <DropdownMenuContent align="end" className="w-auto p-0">
+              <FilterToolbar
+                toggleFilter={toggleFilter}
+                activeFilters={activeFilters}
+              />
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="outline" size="sm" className="text-zinc-500 border-2 border-zinc-500">
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-2 border-zinc-500 text-zinc-500"
+          >
             <Send className="mr-2" /> Share
           </Button>
         </div>
       </div>
 
       {/* Table */}
-      <div className="rounded-xl overflow-hidden">
+      <div className="overflow-hidden rounded-xl">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead />
-              {["Order Name", "Order Date", "Items", "QR", "Order Total", "Status", "Actions"].map((header) => (
+              {[
+                "Order Name",
+                "Order Date",
+                "Items",
+                "QR",
+                "Order Total",
+                "Status",
+                "Actions",
+              ].map((header) => (
                 <TableHead key={header} className="border-b">
-                  <div className="flex text-center items-center gap-1">
+                  <div className="flex items-center gap-1 text-center">
                     {header} <ListFilter size={16} />
                   </div>
                 </TableHead>
@@ -172,15 +193,25 @@ export default function OrderTable({
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableRow><TableCell colSpan={7}>Loading...</TableCell></TableRow>
+              <TableRow>
+                <TableCell colSpan={7}>Loading...</TableCell>
+              </TableRow>
             ) : isError ? (
-              <TableRow><TableCell colSpan={7} className="text-red-500">Error loading orders.</TableCell></TableRow>
+              <TableRow>
+                <TableCell colSpan={7} className="text-red-500">
+                  Error loading orders.
+                </TableCell>
+              </TableRow>
             ) : orders.length === 0 ? (
-              <TableRow><TableCell colSpan={7}>No orders found.</TableCell></TableRow>
+              <TableRow>
+                <TableCell colSpan={7}>No orders found.</TableCell>
+              </TableRow>
             ) : (
               orders.map((order) => (
                 <TableRow key={order.id}>
-                  <TableCell><input type="checkbox" /></TableCell>
+                  <TableCell>
+                    <input type="checkbox" />
+                  </TableCell>
                   <TableCell>{order.order_name}</TableCell>
                   <TableCell>
                     {new Date(order.createdAt).toLocaleDateString("en-GB", {
@@ -197,14 +228,26 @@ export default function OrderTable({
                   <TableCell>
                     <div className="flex items-center gap-2">
                       {order.order_number}
-                      <Files size={14} className="cursor-pointer" onClick={() => handleCopy(order.order_number)} />
+                      <Files
+                        size={14}
+                        className="cursor-pointer"
+                        onClick={() => handleCopy(order.order_number)}
+                      />
                     </div>
                   </TableCell>
-                  <TableCell>₦{order.total_amount.toLocaleString("en-NG", { minimumFractionDigits: 2 })}</TableCell>
-                  <TableCell><StatusBadge status={order.status} /></TableCell>
+                  <TableCell>
+                    ₦
+                    {order.total_amount.toLocaleString("en-NG", {
+                      minimumFractionDigits: 2,
+                    })}
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge status={order.status} />
+                  </TableCell>
                   <TableCell>
                     <OrderActionMenu
-                      onEdit={() => router.push(`/order/create?edit=true&id=${order.id}`)}
+                      // onEdit={() => router.push(`/order/create?edit=true&id=${order.id}`)}
+                      onEdit={() => console.log()}
                       onDelete={() => handleDeleteClick(order.id)}
                     />
                   </TableCell>
@@ -235,11 +278,27 @@ export default function OrderTable({
       />
 
       {/* Pagination */}
-      <div className="flex justify-end items-center text-sm text-muted-foreground pt-2">
-        <p className="mr-4">Page {page} of {totalPages}</p>
+      <div className="text-muted-foreground flex items-center justify-end pt-2 text-sm">
+        <p className="mr-4">
+          Page {page} of {totalPages}
+        </p>
         <div className="flex gap-2">
-          <Button variant="ghost" size="sm" onClick={() => updateQueryParam("page", String(page - 1))} disabled={page <= 1}>←</Button>
-          <Button variant="ghost" size="sm" onClick={() => updateQueryParam("page", String(page + 1))} disabled={page >= totalPages}>→</Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => updateQueryParam("page", String(page - 1))}
+            disabled={page <= 1}
+          >
+            ←
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => updateQueryParam("page", String(page + 1))}
+            disabled={page >= totalPages}
+          >
+            →
+          </Button>
         </div>
       </div>
     </div>

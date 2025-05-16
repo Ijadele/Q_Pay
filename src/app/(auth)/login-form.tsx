@@ -29,7 +29,7 @@ const LoginForm = () => {
   } = useForm<LoginType>({
     resolver: zodResolver(LoginSchema),
   });
-  const [showPassword, setShowPassword] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
 
   const onSubmit: SubmitHandler<LoginType> = async (data) => {
     try {

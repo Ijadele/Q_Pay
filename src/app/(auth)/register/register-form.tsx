@@ -46,8 +46,8 @@ const RegisterForm = () => {
     mode: "onChange",
   });
 
-  const [showPassword, setShowPassword] = useState(true);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const onSubmit: SubmitHandler<RegisterFormType> = async (data) => {
     try {
@@ -228,7 +228,7 @@ const RegisterForm = () => {
           size="sm"
           className={`w-full cursor-pointer py-5 ${isSubmitting ? "cursor-not-allowed opacity-50" : ""}`}
         >
-          {isSubmitting ? <Loader2 className="animate-spin" /> : "Sign In"}
+          {isSubmitting ? <Loader2 className="animate-spin" /> : "Sign Up"}
         </Button>
       </form>
 
