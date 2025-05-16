@@ -39,9 +39,9 @@ const OrderPage = () => {
 
   const orders = data?.data.rows || [];
   const totalCount = data?.data.count || 0;
-  const totalPages = Math.ceil(totalCount / limit);
+  const totalPages = Math.ceil(totalCount / limit);  //remove
 
-  // don't use the state in the parent component, use it directly on the component that is needed DashboardSummaryCard
+  // don't use the state in the parent component, use it directly on the component that is needed DashboardSummaryCard/ it comes from the backend
   const [statusCount, setStatusCount] = useState({
     completed: 0,
     pending: 0,
@@ -99,7 +99,7 @@ const OrderPage = () => {
   
 // just go with the link navigation by 
   const handleNewOrderClick = () => router.push("/order/create");
-
+// 
   const handleDeleteOrder = (deletedOrder: Order) => {
     const key = deletedOrder.status.toLowerCase();
     setStatusCount((prev) => ({
@@ -107,7 +107,7 @@ const OrderPage = () => {
       [key]: Math.max(0, prev[key as keyof typeof prev] - 1),
     }));
     setTotalOrders((prev) => Math.max(0, prev - 1));
-  };
+  }; //remove it , comes from the backend
 
   return (
     <div>
@@ -145,12 +145,12 @@ const OrderPage = () => {
               },
             ]}
             filter={dateFilter}
-            // onFilterChange={(newDate) => {
-            //   setDateFilter(newDate);
-            //   const params = new URLSearchParams(searchParams);
-            //   params.set("date", newDate);
-            //   router.push(`?${params.toString()}`);
-            // }}
+            onFilterChange={(newDate) => {
+              setDateFilter(newDate);
+              const params = new URLSearchParams(searchParams);
+              params.set("date", newDate);
+              router.push(`?${params.toString()}`);
+            }}
             className="w-full"
           />
           <DashboardSummaryCard
@@ -194,7 +194,7 @@ const OrderPage = () => {
             className="w-1/2"
           />
         </div>
-
+        {/* it should be inside the orderTable, remove it here and only show this if it is not searching  & filtering& no order */}
         {orders.length === 0 ? (
           <EmptyOrderState
             title="No Orders Yet?"

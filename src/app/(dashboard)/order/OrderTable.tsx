@@ -193,6 +193,9 @@ export default function OrderTable({
           </TableHeader>
           <TableBody>
             {isLoading ? (
+              // carry the emptystate around here
+              // There is no handling of refetching
+              // include loading spinner
               <TableRow>
                 <TableCell colSpan={7}>Loading...</TableCell>
               </TableRow>
