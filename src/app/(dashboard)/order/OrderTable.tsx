@@ -184,14 +184,14 @@ export default function OrderTable({
                 "Actions",
               ].map((header) => (
                 <TableHead key={header} className="border-b">
-                  <div className="flex items-center gap-1 text-center">
-                    {header} <ListFilter size={16} />
+                  <div className="flex items-center justify-center text-center">
+                    {header}
                   </div>
                 </TableHead>
               ))}
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody className="*:text-center">
             {isLoading ? (
               // carry the emptystate around here
               // There is no handling of refetching
@@ -229,13 +229,8 @@ export default function OrderTable({
                     ))}
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-center gap-2">
                       {order.order_number}
-                      <Files
-                        size={14}
-                        className="cursor-pointer"
-                        onClick={() => handleCopy(order.order_number)}
-                      />
                     </div>
                   </TableCell>
                   <TableCell>
