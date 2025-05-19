@@ -8,6 +8,7 @@ import Link from "next/link";
 import React from "react";
 import { SlHandbag } from "react-icons/sl";
 import OrderTable from "@/app/(dashboard)/order/OrderTable";
+// code cleaned up
 
 const OrderPage = () => {
   return (
