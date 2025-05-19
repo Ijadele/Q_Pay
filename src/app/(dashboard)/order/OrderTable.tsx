@@ -10,12 +10,7 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Loader2,
-  Plus,
-  Search,
-  Send,
-} from "lucide-react";
+import { Loader2, Plus, Search, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDeleteOrder, useGetOrders } from "@/services/order";
 import { StatusBadge } from "@/components/order/StatusBadge";
@@ -34,7 +29,7 @@ export default function OrderTable() {
     type: "",
     date: "",
   });
-  
+
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
@@ -42,24 +37,24 @@ export default function OrderTable() {
   const updateFilters = (updated: Partial<typeof filters>) => {
     setFilters((prev) => ({ ...prev, ...updated }));
   };
-    const limit = 10;
-      
-    const { page, search, status, type, date } = filters;
+  const limit = 10;
 
-    const { data, refetch, isLoading, isError} = useGetOrders({
-      page,
-      perPage: limit,
-      search,
-      status,
-      type,
-      date,
-    });
-  
-    const orders = data?.data.rows || [];
-    const totalCount = data?.data.count || 0;
-    const totalPages = Math.ceil(totalCount / limit); 
+  const { page, search, status, type, date } = filters;
 
-    const { mutate: deleteOrder } = useDeleteOrder({ page });
+  const { data, refetch, isLoading, isError } = useGetOrders({
+    page,
+    perPage: limit,
+    search,
+    status,
+    type,
+    date,
+  });
+
+  const orders = data?.data.rows || [];
+  const totalCount = data?.data.count || 0;
+  const totalPages = Math.ceil(totalCount / limit);
+
+  const { mutate: deleteOrder } = useDeleteOrder({ page });
 
   const handleDeleteClick = (id: string) => {
     setSelectedOrderId(id);
@@ -71,7 +66,7 @@ export default function OrderTable() {
     deleteOrder(selectedOrderId, {
       onSuccess: () => {
         const deleted = orders.find((order) => order.id === selectedOrderId);
-        if (deleted){
+        if (deleted) {
           refetch();
           setShowDeleteModal(false);
           setShowSuccessModal(true);
@@ -82,12 +77,13 @@ export default function OrderTable() {
   };
 
   useEffect(() => {
-      const handler = setTimeout(() => {
-        refetch();
-      }, 500);
-  
-      return () => clearTimeout(handler);
-    }, [page, search, status, type, date]);
+    const handler = setTimeout(() => {
+      refetch();
+    }, 500);
+
+    return () => clearTimeout(handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, search, status, type, date]);
 
   return (
     <div className="space-y-4 rounded-xl bg-white p-6">
@@ -104,7 +100,9 @@ export default function OrderTable() {
               className="pl-10"
               placeholder="Search"
               value={filters.search}
-              onChange={(e) => updateFilters({ search: e.target.value, page: 1 })}
+              onChange={(e) =>
+                updateFilters({ search: e.target.value, page: 1 })
+              }
             />
           </div>
           {/* <Button
@@ -171,7 +169,7 @@ export default function OrderTable() {
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={7}>
-                  <div className="flex justify-center items-center py-4">
+                  <div className="flex items-center justify-center py-4">
                     <Loader2 className="animate-spin" />
                   </div>
                 </TableCell>
@@ -184,26 +182,28 @@ export default function OrderTable() {
               </TableRow>
             ) : orders.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-10">
+                <TableCell colSpan={7} className="py-10 text-center">
                   {search || status || type || date ? (
-                     <div className="text-sm text-muted-foreground">
+                    <div className="text-muted-foreground text-sm">
                       No results found for your search/filter.
                     </div>
-                  ): (
-                  <EmptyOrderState
-                  title="No Orders Yet?"
-                  description="Add products to your store and start selling to see orders here."
-                  buttonElement={
-                  <Link href="/order/create">
-                    <Button className="bg-primary rounded-xl hover:bg-orange-600 text-white">
-                      <Plus className="w-4 h-4 mr-2" />
-                      New Order
-                    </Button>
-                  </Link>
-                  }
-                  icon={<FaBagShopping size={24} className="text-gray-400" />}
-                />
-                )}
+                  ) : (
+                    <EmptyOrderState
+                      title="No Orders Yet?"
+                      description="Add products to your store and start selling to see orders here."
+                      buttonElement={
+                        <Link href="/order/create">
+                          <Button className="bg-primary rounded-xl text-white hover:bg-orange-600">
+                            <Plus className="mr-2 h-4 w-4" />
+                            New Order
+                          </Button>
+                        </Link>
+                      }
+                      icon={
+                        <FaBagShopping size={24} className="text-gray-400" />
+                      }
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
@@ -281,7 +281,9 @@ export default function OrderTable() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => updateFilters({ page: Math.max(filters.page - 1, 1) })}
+            onClick={() =>
+              updateFilters({ page: Math.max(filters.page - 1, 1) })
+            }
             disabled={filters.page <= 1}
           >
             ←
@@ -289,7 +291,7 @@ export default function OrderTable() {
           <Button
             variant="ghost"
             size="sm"
-             onClick={() =>
+            onClick={() =>
               updateFilters({ page: Math.min(filters.page + 1, totalPages) })
             }
             disabled={filters.page >= totalPages}

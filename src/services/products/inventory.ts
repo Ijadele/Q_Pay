@@ -11,7 +11,7 @@ import axios from "@/config/axios";
 export const useGetInventories = ({
   page = 1,
   perPage = 10,
-  search = "",
+  // search = "",
 }: {
   page?: number;
   perPage?: number;

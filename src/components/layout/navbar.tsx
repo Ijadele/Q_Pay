@@ -1,7 +1,6 @@
 import { Bell } from "lucide-react";
 import Image from "next/image";
 import React from "react";
-import { Input } from "../ui/input";
 import { FcMenu } from "react-icons/fc";
 
 interface NavbarProps {

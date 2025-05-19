@@ -32,8 +32,8 @@ const AddCategory = () => {
   useEffect(() => {
     if (category) {
       setFormData({
-       name: category?.category[0].name,
-       description: category?.category[0].description,
+        name: category?.category[0].name,
+        description: category?.category[0].description,
       });
     }
   }, [category]);
@@ -53,7 +53,7 @@ const AddCategory = () => {
     setLoading(true);
     try {
       if (id) {
-        const response = await updateCategory({
+        await updateCategory({
           id,
           data: formData,
         });
@@ -62,7 +62,7 @@ const AddCategory = () => {
         return;
       }
 
-      const response = await createCategory(formData);
+      await createCategory(formData);
       toast.success("Category created successfully!");
       window.location.href = "/products/category";
     } catch (error) {

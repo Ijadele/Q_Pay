@@ -1,7 +1,13 @@
 // components/CannotDeleteModal.tsx
 "use client";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
@@ -15,35 +21,52 @@ interface ReusableModalProps {
   onButtonClick?: () => void;
 }
 
-export default function ReusableModal({ open, onClose, title, imageSrc, buttonText, description, onButtonClick }: ReusableModalProps) {
+export default function ReusableModal({
+  open,
+  onClose,
+  title,
+  imageSrc,
+  buttonText,
+  description,
+  onButtonClick,
+}: ReusableModalProps) {
   const handleClick = () => {
-    onButtonClick ? onButtonClick() : onClose();
+    if (onButtonClick) {
+      onButtonClick();
+      onClose();
+    } else {
+      onClose();
+    }
   };
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-sm p-0 w-1/4 rounded-xl text-center">
+      <DialogContent className="w-1/4 max-w-sm rounded-xl p-0 text-center">
         <div className="border-b">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold text-center w-full pt-6">{title}</DialogTitle>
+            <DialogTitle className="w-full pt-6 text-center text-lg font-semibold">
+              {title}
+            </DialogTitle>
           </DialogHeader>
         </div>
         <div className="flex flex-col items-center px-6">
           {imageSrc && (
-        <Image
-        src={imageSrc}
-        alt="Lock bin category"
-        width={100}
-        height={100}
-        quality={100}
-        />
-       )}
+            <Image
+              src={imageSrc}
+              alt="Lock bin category"
+              width={100}
+              height={100}
+              quality={100}
+            />
+          )}
 
-        <div className="text-sm text-gray-600 py-2">
-          {description}
+          <div className="py-2 text-sm text-gray-600">{description}</div>
         </div>
-    </div>
         <DialogFooter className="flex pb-4 sm:justify-center">
-          <Button onClick={handleClick} className="bg-primary hover:bg-orange-600 text-white font-medium px-12">
+          <Button
+            onClick={handleClick}
+            className="bg-primary px-12 font-medium text-white hover:bg-orange-600"
+          >
             {buttonText}
           </Button>
         </DialogFooter>

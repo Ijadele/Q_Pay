@@ -1,20 +1,5 @@
 "use client";
-import {
-  Cloud,
-  CreditCard,
-  Github,
-  Keyboard,
-  LifeBuoy,
-  LogOut,
-  Mail,
-  MessageSquare,
-  Plus,
-  PlusCircle,
-  Settings,
-  User,
-  UserPlus,
-  Users,
-} from "lucide-react";
+import { PlusCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,13 +7,7 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuPortal,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useGetCategories } from "@/services/products/category";
@@ -46,12 +25,14 @@ export function CategoriesDropdown({ udpateCategory, categoryId }: Props) {
 
   useEffect(() => {
     udpateCategory(selectedCategory ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCategory]);
 
   useEffect(() => {
     setSelectedCategory(categoryId || "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categoryId]);
-console.log(categories)
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild className="flex flex-1 items-start">
@@ -59,8 +40,9 @@ console.log(categories)
           className={`"cursor-pointer rounded-md border p-2 text-sm ${selectedCategory ? "text-zinc-800" : "text-gray-500"}`}
         >
           {selectedCategory
-            ? categories?.category.find((category) => category.id === selectedCategory)
-                ?.name
+            ? categories?.category.find(
+                (category) => category.id === selectedCategory,
+              )?.name
             : "Select Category"}
         </div>
       </DropdownMenuTrigger>

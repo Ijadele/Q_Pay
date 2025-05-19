@@ -3,7 +3,6 @@
 import { Button } from "@/components/ui/button";
 import {
   Trash2,
-  Search,
   SquarePen,
   ChevronLeft,
   ChevronRight,
@@ -72,10 +71,12 @@ const ItemCategoryPage = () => {
     }, 500);
 
     return () => clearTimeout(handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
   useEffect(() => {
     refetchCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
   return (
