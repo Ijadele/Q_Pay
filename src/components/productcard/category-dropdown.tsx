@@ -1,7 +1,6 @@
 "use client";
 import { PlusCircle } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +29,6 @@ export function CategoriesDropdown({ udpateCategory, categoryId }: Props) {
 
   useEffect(() => {
     setSelectedCategory(categoryId || "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categoryId]);
 
   return (
