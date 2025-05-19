@@ -10,89 +10,56 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
-  Filter,
-  ListFilter,
+  Loader2,
+  Plus,
   Search,
   Send,
-  RefreshCcw,
-  ChevronDown,
-  Files,
 } from "lucide-react";
-import { useCallback, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Order } from "@/__types__/order";
-import { useDeleteOrder } from "@/services/order";
+import { useEffect, useState } from "react";
+import { useDeleteOrder, useGetOrders } from "@/services/order";
 import { StatusBadge } from "@/components/order/StatusBadge";
 import { OrderActionMenu } from "@/components/order/OrderActionMenu";
 import ReusableModal from "@/components/productcard/ReusableModal";
 import DeleteConfirmationModal from "@/components/productcard/DeleteconfirmationalModal";
-import { FilterToolbar } from "@/components/order/filters/FilterToolbar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import EmptyOrderState from "@/components/order/EmptyOrder";
+import { FaBagShopping } from "react-icons/fa6";
+import Link from "next/link";
 
-interface OrderTableProps {
-  orders: Order[];
-  isLoading: boolean;
-  isError: boolean;
-  page: number;
-  setPage?: (page: number) => void;
-  totalPages: number;
-  refetchOrders: () => void;
-  onDeleteOrder: (deletedOrder: Order) => void;
-}
-
-export default function OrderTable({
-  orders,
-  isLoading,
-  isError,
-  page,
-  totalPages,
-  refetchOrders,
-  onDeleteOrder,
-}: OrderTableProps) {
+export default function OrderTable() {
+  const [filters, setFilters] = useState({
+    page: 1,
+    search: "",
+    status: "",
+    type: "",
+    date: "",
+  });
+  
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  const { mutate: deleteOrder } = useDeleteOrder({ page });
-  const router = useRouter();
-  const searchParams = useSearchParams();
 
-  const [filterOpen, setFilterOpen] = useState(false);
-
-  const handleCopy = (text: string) => navigator.clipboard.writeText(text);
-
-  const [activeFilters, setActiveFilters] = useState({
-    date: false,
-    orderType: false,
-    orderStatus: false,
-    main: false,
-  });
-
-  const toggleFilter = (key: keyof typeof activeFilters) => {
-    if (key === "main") {
-      router.push("/order"); // reset all query params
-    } else {
-      setActiveFilters((prev) => ({ ...prev, [key]: !prev[key] }));
-    }
+  const updateFilters = (updated: Partial<typeof filters>) => {
+    setFilters((prev) => ({ ...prev, ...updated }));
   };
+    const limit = 10;
+      
+    const { page, search, status, type, date } = filters;
 
-  const updateQueryParam = useCallback(
-    (key: string, value: string | undefined) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (!value) {
-        params.delete(key);
-      } else {
-        params.set(key, value);
-      }
-      router.push(`/order?${params.toString()}`);
-    },
-    [router, searchParams],
-  );
+    const { data, refetch, isLoading, isError} = useGetOrders({
+      page,
+      perPage: limit,
+      search,
+      status,
+      type,
+      date,
+    });
+  
+    const orders = data?.data.rows || [];
+    const totalCount = data?.data.count || 0;
+    const totalPages = Math.ceil(totalCount / limit); 
+
+    const { mutate: deleteOrder } = useDeleteOrder({ page });
 
   const handleDeleteClick = (id: string) => {
     setSelectedOrderId(id);
@@ -104,14 +71,23 @@ export default function OrderTable({
     deleteOrder(selectedOrderId, {
       onSuccess: () => {
         const deleted = orders.find((order) => order.id === selectedOrderId);
-        if (deleted) onDeleteOrder(deleted);
-        refetchOrders();
-        setShowDeleteModal(false);
-        setShowSuccessModal(true);
-        setSelectedOrderId(null);
+        if (deleted){
+          refetch();
+          setShowDeleteModal(false);
+          setShowSuccessModal(true);
+          setSelectedOrderId(null);
+        }
       },
     });
   };
+
+  useEffect(() => {
+      const handler = setTimeout(() => {
+        refetch();
+      }, 500);
+  
+      return () => clearTimeout(handler);
+    }, [page, search, status, type, date]);
 
   return (
     <div className="space-y-4 rounded-xl bg-white p-6">
@@ -127,8 +103,8 @@ export default function OrderTable({
             <Input
               className="pl-10"
               placeholder="Search"
-              defaultValue={searchParams.get("search") || ""}
-              onChange={(e) => updateQueryParam("search", e.target.value)}
+              value={filters.search}
+              onChange={(e) => updateFilters({ search: e.target.value, page: 1 })}
             />
           </div>
           {/* <Button
@@ -141,7 +117,7 @@ export default function OrderTable({
           </Button> */}
 
           {/* ⬇️ Filter Button with Dropdown ⬇️ */}
-          <DropdownMenu onOpenChange={setFilterOpen}>
+          {/* <DropdownMenu onOpenChange={setFilterOpen}>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
@@ -153,11 +129,11 @@ export default function OrderTable({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-auto p-0">
               <FilterToolbar
-                toggleFilter={toggleFilter}
-                activeFilters={activeFilters}
+                // toggleFilter={toggleFilter}
+                // activeFilters={activeFilters}
               />
             </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu> */}
           <Button
             variant="outline"
             size="sm"
@@ -193,11 +169,12 @@ export default function OrderTable({
           </TableHeader>
           <TableBody className="*:text-center">
             {isLoading ? (
-              // carry the emptystate around here
-              // There is no handling of refetching
-              // include loading spinner
               <TableRow>
-                <TableCell colSpan={7}>Loading...</TableCell>
+                <TableCell colSpan={7}>
+                  <div className="flex justify-center items-center py-4">
+                    <Loader2 className="animate-spin" />
+                  </div>
+                </TableCell>
               </TableRow>
             ) : isError ? (
               <TableRow>
@@ -207,7 +184,27 @@ export default function OrderTable({
               </TableRow>
             ) : orders.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7}>No orders found.</TableCell>
+                <TableCell colSpan={7} className="text-center py-10">
+                  {search || status || type || date ? (
+                     <div className="text-sm text-muted-foreground">
+                      No results found for your search/filter.
+                    </div>
+                  ): (
+                  <EmptyOrderState
+                  title="No Orders Yet?"
+                  description="Add products to your store and start selling to see orders here."
+                  buttonElement={
+                  <Link href="/order/create">
+                    <Button className="bg-primary rounded-xl hover:bg-orange-600 text-white">
+                      <Plus className="w-4 h-4 mr-2" />
+                      New Order
+                    </Button>
+                  </Link>
+                  }
+                  icon={<FaBagShopping size={24} className="text-gray-400" />}
+                />
+                )}
+                </TableCell>
               </TableRow>
             ) : (
               orders.map((order) => (
@@ -245,7 +242,7 @@ export default function OrderTable({
                   <TableCell>
                     <OrderActionMenu
                       // onEdit={() => router.push(`/order/create?edit=true&id=${order.id}`)}
-                      onEdit={() => console.log()}
+                      onEdit={() => console.log()} //figure out what exaxctly needs to be done majorly on status
                       onDelete={() => handleDeleteClick(order.id)}
                     />
                   </TableCell>
@@ -278,22 +275,24 @@ export default function OrderTable({
       {/* Pagination */}
       <div className="text-muted-foreground flex items-center justify-end pt-2 text-sm">
         <p className="mr-4">
-          Page {page} of {totalPages}
+          Page {filters.page} of {totalPages}
         </p>
         <div className="flex gap-2">
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => updateQueryParam("page", String(page - 1))}
-            disabled={page <= 1}
+            onClick={() => updateFilters({ page: Math.max(filters.page - 1, 1) })}
+            disabled={filters.page <= 1}
           >
             ←
           </Button>
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => updateQueryParam("page", String(page + 1))}
-            disabled={page >= totalPages}
+             onClick={() =>
+              updateFilters({ page: Math.min(filters.page + 1, totalPages) })
+            }
+            disabled={filters.page >= totalPages}
           >
             →
           </Button>

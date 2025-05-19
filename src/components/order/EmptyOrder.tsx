@@ -7,8 +7,9 @@ type EmptyOrderStateProps = {
   title?: string;
   description?: string;
   buttonText?: string;
-  onNewOrderClick: () => void;
+  onNewOrderClick?: () => void;
   icon?: ReactNode;
+  buttonElement?: ReactNode;
 };
 
 export default function EmptyOrderState({
@@ -17,6 +18,7 @@ export default function EmptyOrderState({
   buttonText, 
   onNewOrderClick,
   icon,
+  buttonElement,
 }: EmptyOrderStateProps) {
   return (
     <div className="w-full h-full bg-white flex flex-col items-center justify-center text-center py-20">
@@ -34,10 +36,18 @@ export default function EmptyOrderState({
       </div>
       <h2 className="text-lg font-semibold text-gray-900 mb-1">{title}</h2>
       <p className="text-gray-500 text-sm max-w-sm mb-4">{description}</p>
-      <Button onClick={onNewOrderClick} className="bg-primary rounded-xl hover:bg-orange-600 text-white">
-        <Plus className="w-4 h-4 mr-2" />
-        {buttonText}
-      </Button>
+      {/* Prefer buttonElement if provided, else fallback to default button */}
+      {buttonElement ? (
+        buttonElement
+      ) : (
+        <Button
+          onClick={onNewOrderClick}
+          className="bg-primary rounded-xl hover:bg-orange-600 text-white"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          {buttonText}
+        </Button>
+      )}
     </div>
   );
 }

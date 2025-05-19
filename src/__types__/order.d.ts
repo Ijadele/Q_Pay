@@ -36,15 +36,21 @@ export interface OrderProduct {
   }
   
   // For creating or updating orders
-  export type CreateOrUpdateOrderType = Omit<
-    Order,
-    'id' | 'createdAt' | 'updatedAt' | 'orderProducts' 
-  > & {
-    products: {
-      product_id: string;
-      quantity: number;
-    }[];
-  };
+ export interface CreateOrderType {
+  order_name: string;
+  total_amount: number;
+  products: {
+    product_id: string;
+    quantity: number;
+  }[];
+}
+
+  // for updating orders
+  export interface UpdateOrderStatusType {
+  id: string;
+  status: string;
+}
+
   
   // List response type
   export interface OrderListResponse {
@@ -64,3 +70,20 @@ export interface OrderProduct {
     message: string;
     data: Order;
   }  
+
+  export interface OrderDashboardStats {
+  allOrders: number;
+  pending: number;
+  completed: number;
+  canceled: number;
+  returned: number;
+  damaged: number;
+  customers: number;
+}
+
+export interface OrderDashboardStatsResponse {
+  status: number;
+  success: boolean;
+  message: string;
+  data: OrderDashboardStats;
+}

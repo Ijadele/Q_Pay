@@ -1,8 +1,11 @@
 import {
-  CreateOrUpdateOrderType,
+  CreateOrderType,
   Order,
+  OrderDashboardStats,
+  OrderDashboardStatsResponse,
   OrderListResponse,
   SingleOrderResponse,
+  UpdateOrderStatusType,
 } from "@/__types__/order";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "@/config/axios";
@@ -64,33 +67,8 @@ export const useCreateOrder = () => {
 
   return useMutation({
     mutationKey: ["create-order"],
-    mutationFn: async (data: CreateOrUpdateOrderType) => {
+    mutationFn: async (data: CreateOrderType) => {
       const response = await axios.post<{ data: Order }>("order/create", data);
-      return response.data.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-    },
-  });
-};
-
-// ✏️ UPDATE order
-export const useUpdateOrder = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationKey: ["update-order"],
-    mutationFn: async ({
-      id,
-      data,
-    }: {
-      id: string;
-      data: Partial<CreateOrUpdateOrderType>;
-    }) => {
-      const response = await axios.put<{ data: Order }>(
-        `order/${id}/status`,
-        data,
-      );
       return response.data.data;
     },
     onSuccess: () => {
@@ -104,11 +82,11 @@ export const useUpdateOrderStatus = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["update-order-status"],
-    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+    mutationFn: async ({ id, status }: UpdateOrderStatusType) => {
       const response = await axios.put<{ data: Order }>(`order/${id}/status`, {
         status,
       });
-      return response.data.data;
+      return response.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
@@ -130,3 +108,15 @@ export const useDeleteOrder = (params: Pick<OrderQueryParams, "page">) => {
     },
   });
 };
+
+// 📊 GET dashboard stats
+export const useGetOrderDashboardStats = () => {
+  return useQuery<OrderDashboardStats>({
+    queryKey: ["order-dashboard-stats"],
+    queryFn: async () => {
+      const response = await axios.get<OrderDashboardStatsResponse>("order/dashboard-stats");
+      return response.data.data;
+    },
+  });
+};
+

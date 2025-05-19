@@ -1,3 +1,4 @@
+"use client";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   DropdownMenu,
@@ -5,36 +6,64 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useGetOrderDashboardStats } from "@/services/order";
 import { ChevronDown } from "lucide-react";
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 
-// Types for stats and component props
+// Types
 type SummaryItem = {
   label: string;
   value: number | string;
   color: string;
 };
 
+type DashboardCardType = "orders" | "others" | "customers";
+
 type DashboardSummaryCardProps = {
   icon: ReactNode;
-  stats: SummaryItem[];
-  filter: string;
-  onFilterChange: (filter: string) => void;
   className?: string;
+  cardType: DashboardCardType;
 };
 
-// find the best way practices to use the status count here
 export default function DashboardSummaryCard({
   icon,
-  stats,
-  filter,
-  onFilterChange,
   className,
+  cardType,
 }: DashboardSummaryCardProps) {
+  const [filter, setFilter] = useState<"Today" | "This Week" | "This Month">("Today")
+  const { data: stats, isLoading } = useGetOrderDashboardStats();
+
+  const getSummaryStats = (): SummaryItem[] => {
+    if (!stats) return [];
+
+    switch (cardType) {
+      case "orders":
+        return [
+          { label: "All Orders", value: stats.allOrders, color: "text-blue-600" },
+          { label: "Pending", value: stats.pending, color: "text-orange-600" },
+          { label: "Completed", value: stats.completed, color: "text-green-600" },
+        ];
+      case "others":
+        return [
+          { label: "Canceled", value: stats.canceled, color: "text-red-600" },
+          { label: "Returned", value: stats.returned, color: "text-purple-600" },
+          { label: "Damaged", value: stats.damaged, color: "text-black" },
+        ];
+      case "customers":
+        return [
+          { label: "Customers", value: stats.customers, color: "text-gray-400" },
+        ];
+      default:
+        return [];
+    }
+  };
+
+  const summaryStats = getSummaryStats();
+
   return (
-    <Card className={`rounded-2xl shadow-md p-4 ${className ?? ''}`}>
+    <Card className={`rounded-2xl shadow-md p-4 ${className ?? ""}`}>
       <CardContent className="p-0 flex flex-col gap-4">
-        {/* Header with icon and filter dropdown */}
+        {/* Header */}
         <div className="flex justify-between items-start">
           <div className="bg-[#F3D9C3] rounded-xl p-2">{icon}</div>
 
@@ -46,7 +75,7 @@ export default function DashboardSummaryCard({
               {["Today", "This Week", "This Month"].map((option) => (
                 <DropdownMenuItem
                   key={option}
-                  onClick={() => onFilterChange(option)}
+                  onClick={() => setFilter(option as typeof filter)}
                 >
                   {option}
                 </DropdownMenuItem>
@@ -55,21 +84,24 @@ export default function DashboardSummaryCard({
           </DropdownMenu>
         </div>
 
-        {/* Summary stats */}
+        {/* Stats Grid */}
         <div
           className={`grid gap-3 ${
-            stats.length === 1
+            summaryStats.length === 1
               ? "grid-cols-1"
-              : stats.length === 2
+              : summaryStats.length === 2
               ? "grid-cols-2"
               : "grid-cols-3"
           }`}
         >
-          {stats.map((item, index) => (
-            <div 
-              key={index}>
-              <div className={`text-sm font-medium ${item.color}`}>{item.label}</div>
-              <div className="text-black text-lg font-semibold">{item.value}</div>
+          {summaryStats.map((item, index) => (
+            <div key={index}>
+              <div className={`text-sm font-medium ${item.color}`}>
+                {item.label}
+              </div>
+              <div className="text-black text-lg font-semibold">
+                {isLoading ? "..." : item.value}
+              </div>
             </div>
           ))}
         </div>
