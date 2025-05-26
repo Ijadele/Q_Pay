@@ -4,6 +4,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import { Children } from "react";
 
 interface ReusableModalProps {
   open: boolean;
@@ -13,9 +14,10 @@ interface ReusableModalProps {
   imageSrc?: string;
   buttonText: string;
   onButtonClick?: () => void;
+  children?: React.ReactNode;
 }
 
-export default function ReusableModal({ open, onClose, title, imageSrc, buttonText, description, onButtonClick }: ReusableModalProps) {
+export default function ReusableModal({ open, onClose, title, imageSrc, buttonText, description, children, onButtonClick }: ReusableModalProps) {
   const handleClick = () => {
     onButtonClick ? onButtonClick() : onClose();
   };
@@ -41,6 +43,7 @@ export default function ReusableModal({ open, onClose, title, imageSrc, buttonTe
         <div className="text-sm text-gray-600 py-2">
           {description}
         </div>
+        {children}
     </div>
         <DialogFooter className="flex pb-4 sm:justify-center">
           <Button onClick={handleClick} className="bg-primary hover:bg-orange-600 text-white font-medium px-12">

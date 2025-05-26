@@ -3,7 +3,6 @@
 import { Button } from "@/components/ui/button";
 import {
   Trash2,
-  Search,
   SquarePen,
   ChevronLeft,
   ChevronRight,
@@ -41,8 +40,6 @@ const ItemCategoryPage = () => {
   const { mutate: deleteCategory, isPending: isDeleting } = useDeleteCategory();
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  // const [showCannotDeleteModal, setShowCannotDeleteModal] = useState(false);
-  // const [showSuccessModal, setshowSuccessModal] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const handleDeleteClick = (id: string) => {
