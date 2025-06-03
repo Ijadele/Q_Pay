@@ -17,7 +17,8 @@ type OrderQueryParams = {
   status: string;
   search: string;
   type?: string;
-  date?: string;
+  startDate: string;
+  endDate: string;
 };
 
 // 🔍 GET all orders
@@ -27,19 +28,21 @@ export const useGetOrders = ({
   status,
   search,
   type,
-  date,
+  startDate,
+  endDate,
 }: OrderQueryParams) => {
-  console.log({ page, perPage, status, search, type, date });
+  console.log({ page, perPage, status, search, type, startDate, endDate });
   return useQuery<OrderListResponse>({
-    queryKey: ["orders", page, perPage, status, search, type, date],
+    queryKey: ["orders", page, perPage, status, search, type, startDate, endDate],
     queryFn: async () => {
       const queryParams = new URLSearchParams({
         page: page.toString(),
         perPage: perPage.toString(),
         status,
         search,
+        startDate, 
+        endDate,
         ...(type ? { type } : {}),
-        ...(date ? { date } : {}),
       });
       const response = await axios.get<OrderListResponse>(
         `order?${queryParams.toString()}`,
@@ -110,9 +113,9 @@ export const useDeleteOrder = (params: Pick<OrderQueryParams, "page">) => {
 };
 
 // 📊 GET dashboard stats
-export const useGetOrderDashboardStats = () => {
+export const useGetOrderDashboardStats = (filter: string, trigger: number) => {
   return useQuery<OrderDashboardStats>({
-    queryKey: ["order-dashboard-stats"],
+    queryKey: ["order-dashboard-stats", filter, trigger],
     queryFn: async () => {
       const response = await axios.get<OrderDashboardStatsResponse>("order/dashboard-stats");
       return response.data.data;

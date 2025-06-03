@@ -20,33 +20,35 @@ import { OrderStatusFilter } from "./OrderStatusFilter";
 import { useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-export const FilterToolbar = ({
-  toggleFilter,
-  activeFilters,
-}: {
-  toggleFilter: (key: keyof typeof activeFilters) => void;
-  activeFilters: {
-    date: boolean;
-    orderType: boolean;
-    orderStatus: boolean;
-    main: boolean;
-  };
-}) => {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+interface Filters {
+  search: string;
+  status: string;
+  type: string;
+  startDate: string;
+  endDate: string;
+  page: number;
+}
 
-  const updateQueryParam = useCallback(
-    (key: string, value: string | undefined) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (!value) {
-        params.delete(key);
-      } else {
-        params.set(key, value);
-      }
-      router.push(`/order?${params.toString()}`);
-    },
-    [router, searchParams]
-  );
+interface FilterToolbarProps {
+  filters: Filters;
+  updateFilters: (updated: Partial<Filters>) => void;
+}
+
+export const FilterToolbar = ({
+  filters,
+  updateFilters,
+}: 
+  FilterToolbarProps) => {
+  const resetFilters = () => {
+    updateFilters({
+      search: "",
+      status: "",
+      type: "",
+      startDate: "",
+      endDate: "",
+      page: 1,
+    });
+  };
 
   return (
     <div className="flex items-center justify-end">
@@ -67,7 +69,7 @@ export const FilterToolbar = ({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="bottom" align="start" sideOffset={4} className="w-full">
-            <FilterByDate updateQueryParam={updateQueryParam} />
+            <FilterByDate filters={filters} updateFilters={updateFilters} />
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -80,7 +82,7 @@ export const FilterToolbar = ({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="bottom" align="end" sideOffset={4} className="w-full">
-            <OrderTypeFilter updateQueryParam={updateQueryParam} />
+            <OrderTypeFilter filters={filters} updateFilters={updateFilters} />
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -93,7 +95,7 @@ export const FilterToolbar = ({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="bottom" align="end" sideOffset={4} className="w-full">
-            <OrderStatusFilter updateQueryParam={updateQueryParam} />
+            <OrderStatusFilter filters={filters} updateFilters={updateFilters} />
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -101,7 +103,7 @@ export const FilterToolbar = ({
         <Button
           variant="ghost"
           className="flex items-center gap-2 px-4 py-2 text-red-500 text-sm"
-          onClick={() => toggleFilter("main")}
+          onClick={resetFilters}
         >
           <RefreshCcw size={14} />
           Reset Filter

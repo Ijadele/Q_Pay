@@ -10,6 +10,12 @@ import { SlHandbag } from "react-icons/sl";
 import OrderTable from "@/app/(dashboard)/order/OrderTable";
 
 const OrderPage = () => {
+   const [changeCounter, setChangeCounter] = useState(0);
+
+  const handleOrderChange = () => {
+    setChangeCounter((prev) => prev + 1);
+  };
+
     return (
     <div>
       <Navbar title="Orders" />
@@ -31,20 +37,23 @@ const OrderPage = () => {
             icon={<SlHandbag className="text-[#7C3A1D]" size={24} />}
             cardType="orders"
             className="w-full"
+            refetchDashboardStats={changeCounter}
           />
           <DashboardSummaryCard
             icon={<SlHandbag className="text-[#7C3A1D]" size={24} />}
             cardType="others"
             className="w-full"
+            refetchDashboardStats={changeCounter}
           />
           <DashboardSummaryCard
             icon={<ShoppingCart className="text-[#7C3A1D]" size={24} />}
             cardType="customers"
             className="w-1/2"
+            refetchDashboardStats={changeCounter}
           />
         </div>
       
-          <OrderTable />
+          <OrderTable onOrderChange={handleOrderChange} />
       </div>
     </div>
   );
