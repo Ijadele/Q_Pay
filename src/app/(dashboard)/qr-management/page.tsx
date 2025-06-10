@@ -10,18 +10,25 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import React from "react";
+import { PlusCircle } from "lucide-react";
+import React, { useState } from "react";
+import QrModal from "./qr-modal";
 
 const page = () => {
+  const [openModal, setOpenModal] = useState(false);
+
   return (
     <main>
       <Navbar title="QR Management" />
+      <QrModal isOpen={openModal} onClose={() => setOpenModal(false)} />
 
       <section className="space-y-4 p-4 py-6 md:px-8 md:pr-12">
         <div className="mb-5 flex items-center justify-between">
-          <h2>Qr Code Generator </h2>
+          <h2 className="text-xl font-medium">Qr Code Generator </h2>
 
-          <Button className="rounded-2xl">+ Generate a Qr Code</Button>
+          <Button className="rounded-xl" onClick={() => setOpenModal(true)}>
+            + Generate a Qr Code
+          </Button>
         </div>
 
         <div>
@@ -43,6 +50,15 @@ const page = () => {
               </TableRow>
             </TableBody>
           </Table>
+        </div>
+
+        <div className="flex w-full items-center justify-between py-12">
+          <button
+            className="mx-auto flex cursor-pointer items-center justify-center gap-2 font-medium"
+            onClick={() => setOpenModal(true)}
+          >
+            <PlusCircle /> Generate a Qr Code
+          </button>
         </div>
       </section>
     </main>
