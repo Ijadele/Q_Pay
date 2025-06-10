@@ -1,14 +1,33 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+interface Filters {
+  search: string;
+  status: string;
+  type: string;
+  startDate: string;
+  endDate: string;
+  page: number;
+}
 
 interface OrderTypeFilterProps {
-    updateQueryParam: (key: string, value: string) => void;
-  }
+  filters: Filters;
+  updateFilters: (updated: Partial<Filters>) => void;
+}
 
-export const OrderTypeFilter = ({ updateQueryParam }: OrderTypeFilterProps) =>{
+export const OrderTypeFilter = ({ filters, updateFilters }: OrderTypeFilterProps) =>{
     const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+
+    // Sync state with filters on open
+    useEffect(() => {
+      if (filters.type) {
+        setSelectedTypes(filters.type.split(","));
+      } else {
+        setSelectedTypes([]);
+      }
+    }, [filters.type]);
 
   const toggleType = (type: string) => {
     setSelectedTypes((prev) =>
@@ -17,8 +36,12 @@ export const OrderTypeFilter = ({ updateQueryParam }: OrderTypeFilterProps) =>{
   };
 
   const applyFilter = () => {
-    updateQueryParam("orderType", selectedTypes.join(","));
+    updateFilters({
+      type: selectedTypes.join(","),
+      page: 1, // Reset pagination on filter change
+    });
   };
+
     return (
         <div className="flex justify-end">
             <div className="p-4 border rounded-lg w-full">
@@ -33,15 +56,19 @@ export const OrderTypeFilter = ({ updateQueryParam }: OrderTypeFilterProps) =>{
                     key={type}
                     variant="outline"
                     className={`w-full ${selectedTypes.includes(type) ? "bg-orange-200" : ""} text-black border border-gray-300`}
-                    onClick={() => toggleType}
+                    onClick={() => toggleType(type)}
                 >
                     {type}
                 </Button>
                 ))}
             </div>
-            <p className="text-xs text-gray-500 mt-4 py-2 border-b">*You can choose multiple Order types</p>
+            <p className="text-xs text-gray-500 mt-4 py-2 border-t">*You can choose multiple Order types</p>
             <div className="flex items-center justify-center pt-3 pb-10">
-                <Button onClick={applyFilter} className="bg-orange-500 text-white">Apply filter</Button>
+                <Button onClick={(e) => {
+                  e.stopPropagation();
+                  applyFilter();
+                }}
+                className="bg-orange-500 text-white">Apply filter</Button>
             </div>
             </div>
         </div>

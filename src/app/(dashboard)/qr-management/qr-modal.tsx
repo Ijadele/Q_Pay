@@ -17,9 +17,9 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
   const [qrName, setQrName] = useState("");
   const [step, setStep] = useState(1); // Step to track the QR code generation process
 
-  const handleGenerateQrCode = () => {};
+  // const handleGenerateQrCode = () => {};
 
-  const handleDownloadQrCode = () => {};
+  // const handleDownloadQrCode = () => {};
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
