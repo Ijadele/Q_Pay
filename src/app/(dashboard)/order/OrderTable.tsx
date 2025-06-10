@@ -111,7 +111,7 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
   };
 
   useEffect(() => {
-    const handler = setTimeout(() => refetch(), 500);
+    const handler = setTimeout(() =>  500);
     return () => clearTimeout(handler);
   }, [page, search, status, type, startDate, endDate]);
 
