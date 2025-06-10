@@ -11,13 +11,13 @@ import OrderTable from "@/app/(dashboard)/order/OrderTable";
 // code cleaned up
 
 const OrderPage = () => {
-   const [changeCounter, setChangeCounter] = useState(0);
+  const [changeCounter, setChangeCounter] = useState(0);
 
   const handleOrderChange = () => {
     setChangeCounter((prev) => prev + 1);
   };
 
-    return (
+  return (
     <div>
       <Navbar title="Orders" />
       <div className="p-8 pr-12">
@@ -51,8 +51,8 @@ const OrderPage = () => {
             refetchDashboardStats={changeCounter}
           />
         </div>
-      
-          <OrderTable onOrderChange={handleOrderChange} />
+
+        <OrderTable onOrderChange={handleOrderChange} />
       </div>
     </div>
   );

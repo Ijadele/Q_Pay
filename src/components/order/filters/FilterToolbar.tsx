@@ -10,8 +10,6 @@ import { Button } from "@/components/ui/button";
 import { FilterByDate } from "./FilterByDate";
 import { OrderTypeFilter } from "./OrderTypeFilter";
 import { OrderStatusFilter } from "./OrderStatusFilter";
-import { useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 
 interface Filters {
   search: string;
@@ -30,8 +28,7 @@ interface FilterToolbarProps {
 export const FilterToolbar = ({
   filters,
   updateFilters,
-}: 
-  FilterToolbarProps) => {
+}: FilterToolbarProps) => {
   const resetFilters = () => {
     updateFilters({
       search: "",
@@ -64,7 +61,12 @@ export const FilterToolbar = ({
               <ChevronDown size={14} />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="bottom" align="start" sideOffset={4} className="w-full">
+          <DropdownMenuContent
+            side="bottom"
+            align="start"
+            sideOffset={4}
+            className="w-full"
+          >
             <FilterByDate filters={filters} updateFilters={updateFilters} />
           </DropdownMenuContent>
         </DropdownMenu>
@@ -80,7 +82,12 @@ export const FilterToolbar = ({
               <ChevronDown size={14} />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="bottom" align="end" sideOffset={4} className="w-full">
+          <DropdownMenuContent
+            side="bottom"
+            align="end"
+            sideOffset={4}
+            className="w-full"
+          >
             <OrderTypeFilter filters={filters} updateFilters={updateFilters} />
           </DropdownMenuContent>
         </DropdownMenu>
@@ -96,15 +103,23 @@ export const FilterToolbar = ({
               <ChevronDown size={14} />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="bottom" align="end" sideOffset={4} className="w-full">
-            <OrderStatusFilter filters={filters} updateFilters={updateFilters} />
+          <DropdownMenuContent
+            side="bottom"
+            align="end"
+            sideOffset={4}
+            className="w-full"
+          >
+            <OrderStatusFilter
+              filters={filters}
+              updateFilters={updateFilters}
+            />
           </DropdownMenuContent>
         </DropdownMenu>
 
         {/* Reset Filter Button */}
         <Button
           variant="ghost"
-          className="flex items-center gap-2 px-4 py-2 text-red-500 text-sm"
+          className="flex items-center gap-2 px-4 py-2 text-sm text-red-500"
           onClick={resetFilters}
         >
           <RefreshCcw size={14} />

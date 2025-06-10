@@ -32,13 +32,20 @@ export default function DashboardSummaryCard({
   cardType,
   refetchDashboardStats,
 }: DashboardSummaryCardProps) {
-  const [filter, setFilter] = useState<"Today" | "This Week" | "This Month" | "Last Month">("Today");
+  const [filter, setFilter] = useState<
+    "Today" | "This Week" | "This Month" | "Last Month"
+  >("Today");
   const [dashboardTrigger, setDashboardTrigger] = useState(0);
 
-  const { data: stats, isLoading, refetch } = useGetOrderDashboardStats(filter, dashboardTrigger);
+  const {
+    data: stats,
+    isLoading,
+    refetch,
+  } = useGetOrderDashboardStats(filter, dashboardTrigger);
 
   useEffect(() => {
     refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter, refetchDashboardStats]);
 
   const getSummaryStats = (): SummaryItem[] => {
@@ -47,19 +54,35 @@ export default function DashboardSummaryCard({
     switch (cardType) {
       case "orders":
         return [
-          { label: "All Orders", value: stats.allOrders, color: "text-blue-600" },
+          {
+            label: "All Orders",
+            value: stats.allOrders,
+            color: "text-blue-600",
+          },
           { label: "Pending", value: stats.pending, color: "text-orange-600" },
-          { label: "Completed", value: stats.completed, color: "text-green-600" },
+          {
+            label: "Completed",
+            value: stats.completed,
+            color: "text-green-600",
+          },
         ];
       case "others":
         return [
           { label: "Canceled", value: stats.canceled, color: "text-red-600" },
-          { label: "Returned", value: stats.returned, color: "text-purple-600" },
+          {
+            label: "Returned",
+            value: stats.returned,
+            color: "text-purple-600",
+          },
           { label: "Damaged", value: stats.damaged, color: "text-black" },
         ];
       case "customers":
         return [
-          { label: "Customers", value: stats.customers, color: "text-gray-400" },
+          {
+            label: "Customers",
+            value: stats.customers,
+            color: "text-gray-400",
+          },
         ];
       default:
         return [];
@@ -69,14 +92,14 @@ export default function DashboardSummaryCard({
   const summaryStats = getSummaryStats();
 
   return (
-    <Card className={`rounded-2xl shadow-md p-4 ${className ?? ""}`}>
-      <CardContent className="p-0 flex flex-col gap-4">
+    <Card className={`rounded-2xl p-4 shadow-md ${className ?? ""}`}>
+      <CardContent className="flex flex-col gap-4 p-0">
         {/* Header */}
-        <div className="flex justify-between items-start">
-          <div className="bg-[#F3D9C3] rounded-xl p-2">{icon}</div>
+        <div className="flex items-start justify-between">
+          <div className="rounded-xl bg-[#F3D9C3] p-2">{icon}</div>
 
           <DropdownMenu>
-            <DropdownMenuTrigger className="text-sm text-gray-500 flex items-center gap-1 focus:outline-none">
+            <DropdownMenuTrigger className="flex items-center gap-1 text-sm text-gray-500 focus:outline-none">
               {filter} <ChevronDown size={18} />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -98,8 +121,8 @@ export default function DashboardSummaryCard({
             summaryStats.length === 1
               ? "grid-cols-1"
               : summaryStats.length === 2
-              ? "grid-cols-2"
-              : "grid-cols-3"
+                ? "grid-cols-2"
+                : "grid-cols-3"
           }`}
         >
           {summaryStats.map((item, index) => (
@@ -107,7 +130,7 @@ export default function DashboardSummaryCard({
               <div className={`text-sm font-medium ${item.color}`}>
                 {item.label}
               </div>
-              <div className="text-black text-lg font-semibold">
+              <div className="text-lg font-semibold text-black">
                 {isLoading ? "..." : item.value}
               </div>
             </div>

@@ -14,8 +14,22 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Filter, Loader2, Pencil, Plus, Search, Send, Trash2 } from "lucide-react";
-import { useDeleteOrder, useGetOrders, useUpdateOrderStatus } from "@/services/order";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  Loader2,
+  Pencil,
+  Plus,
+  Search,
+  Send,
+  Trash2,
+} from "lucide-react";
+import {
+  useDeleteOrder,
+  useGetOrders,
+  useUpdateOrderStatus,
+} from "@/services/order";
 import { StatusBadge } from "@/components/order/StatusBadge";
 import { OrderActionMenu } from "@/components/order/OrderActionMenu";
 import ReusableModal from "@/components/productcard/ReusableModal";
@@ -34,7 +48,7 @@ import { Order } from "@/__types__/order";
 
 interface OrderTableProps {
   onOrderChange?: () => void;
-};
+}
 
 export default function OrderTable({ onOrderChange }: OrderTableProps) {
   const [filters, setFilters] = useState({
@@ -80,7 +94,7 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
 
   const toggleCheckbox = (id: string) => {
     setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
     );
   };
 
@@ -93,13 +107,14 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
     if (!selectedOrderId && selectedIds.length === 0) return;
     const idsToDelete = selectedOrderId ? [selectedOrderId] : selectedIds;
     Promise.all(
-      idsToDelete.map((id) =>
-        new Promise((resolve) => {
-          deleteOrder(id, {
-            onSuccess: () => resolve(true),
-          });
-        })
-      )
+      idsToDelete.map(
+        (id) =>
+          new Promise((resolve) => {
+            deleteOrder(id, {
+              onSuccess: () => resolve(true),
+            });
+          }),
+      ),
     ).then(() => {
       refetch();
       onOrderChange?.();
@@ -111,21 +126,29 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
   };
 
   useEffect(() => {
-    const handler = setTimeout(() =>  500);
+    const handler = setTimeout(() => refetch(), 500);
     return () => clearTimeout(handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, search, status, type, startDate, endDate]);
 
   return (
     <div>
       <div className="space-y-4 rounded-xl bg-white p-6">
-        {!isLoading && !isError && orders.length === 0 && !search && !status && !type && !startDate && !endDate ? (
+        {!isLoading &&
+        !isError &&
+        orders.length === 0 &&
+        !search &&
+        !status &&
+        !type &&
+        !startDate &&
+        !endDate ? (
           <EmptyOrderState
             title="No Orders Yet?"
             description="Add products to your store and start selling to see orders here."
             buttonElement={
               <Link href="/order/create">
-                <Button className="bg-primary rounded-xl hover:bg-orange-600 text-white">
-                  <Plus className="w-4 h-4 mr-2" /> New Order
+                <Button className="bg-primary rounded-xl text-white hover:bg-orange-600">
+                  <Plus className="mr-2 h-4 w-4" /> New Order
                 </Button>
               </Link>
             }
@@ -137,25 +160,39 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
               <h2 className="text-lg font-semibold">Customer Orders</h2>
               <div className="flex items-center gap-2">
                 <div className="relative">
-                  <Search size={20} className="absolute left-2.5 top-2.5 text-muted-foreground" />
+                  <Search
+                    size={20}
+                    className="text-muted-foreground absolute top-2.5 left-2.5"
+                  />
                   <Input
                     className="pl-10"
                     placeholder="Search"
                     value={filters.search}
-                    onChange={(e) => updateFilters({ search: e.target.value, page: 1 })}
+                    onChange={(e) =>
+                      updateFilters({ search: e.target.value, page: 1 })
+                    }
                   />
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="border-2 border-zinc-500 text-zinc-500">
+                    <Button
+                      variant="outline"
+                      className="border-2 border-zinc-500 text-zinc-500"
+                    >
                       <Filter className="mr-2" /> Filter
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-auto py-2">
-                    <FilterToolbar filters={filters} updateFilters={updateFilters} />
+                    <FilterToolbar
+                      filters={filters}
+                      updateFilters={updateFilters}
+                    />
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <Button variant="outline" className="border-2 border-zinc-500 text-zinc-500">
+                <Button
+                  variant="outline"
+                  className="border-2 border-zinc-500 text-zinc-500"
+                >
                   <Send className="mr-2" /> Share
                 </Button>
               </div>
@@ -166,7 +203,15 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
                 <TableHeader>
                   <TableRow>
                     <TableHead />
-                    {["Order Name", "Order Date", "Items", "QR", "Order Total", "Status", "Actions"].map((header) => (
+                    {[
+                      "Order Name",
+                      "Order Date",
+                      "Items",
+                      "QR",
+                      "Order Total",
+                      "Status",
+                      "Actions",
+                    ].map((header) => (
                       <TableHead key={header} className="text-center">
                         {header}
                       </TableHead>
@@ -177,14 +222,17 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
                   {isLoading ? (
                     <TableRow>
                       <TableCell colSpan={8}>
-                        <div className="flex justify-center items-center py-4">
+                        <div className="flex items-center justify-center py-4">
                           <Loader2 className="animate-spin" />
                         </div>
                       </TableCell>
                     </TableRow>
                   ) : orders.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={8} className="py-10 text-muted-foreground text-center">
+                      <TableCell
+                        colSpan={8}
+                        className="text-muted-foreground py-10 text-center"
+                      >
                         No results found for your search/filter.
                       </TableCell>
                     </TableRow>
@@ -199,15 +247,24 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
                           />
                         </TableCell>
                         <TableCell>{order.order_name}</TableCell>
-                        <TableCell>{new Date(order.createdAt).toLocaleDateString("en-GB")}</TableCell>
+                        <TableCell>
+                          {new Date(order.createdAt).toLocaleDateString(
+                            "en-GB",
+                          )}
+                        </TableCell>
                         <TableCell>
                           {order.orderProducts.map((op, i) => (
-                            <div key={i}>{op.product?.name ?? "Unnamed Product"}</div>
+                            <div key={i}>
+                              {op.product?.name ?? "Unnamed Product"}
+                            </div>
                           ))}
                         </TableCell>
                         <TableCell>{order.order_number}</TableCell>
                         <TableCell>
-                          ₦{order.total_amount.toLocaleString("en-NG", { minimumFractionDigits: 2 })}
+                          ₦
+                          {order.total_amount.toLocaleString("en-NG", {
+                            minimumFractionDigits: 2,
+                          })}
                         </TableCell>
                         <TableCell>
                           <StatusBadge status={order.status} />
@@ -258,7 +315,7 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
                       refetch();
                       onOrderChange?.();
                     },
-                  }
+                  },
                 );
               }}
             />
@@ -268,16 +325,17 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
               selectedIds={selectedIds}
               onUpdate={(status) => {
                 Promise.all(
-                  selectedIds.map((id) =>
-                    new Promise((resolve) => {
-                      updateOrderStatus.mutate(
-                        { id, status },
-                        {
-                          onSuccess: () => resolve(true),
-                        }
-                      );
-                    })
-                  )
+                  selectedIds.map(
+                    (id) =>
+                      new Promise((resolve) => {
+                        updateOrderStatus.mutate(
+                          { id, status },
+                          {
+                            onSuccess: () => resolve(true),
+                          },
+                        );
+                      }),
+                  ),
                 ).then(() => {
                   setShowBulkEditModal(false);
                   refetch();
@@ -288,35 +346,59 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
           </>
         )}
       </div>
-      <div className="flex justify-between items-center pt-4">
-            {/* Bulk Actions */}
-            {selectedIds.length > 0 ? (
-                <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setShowBulkEditModal(true)} className="gap-1 bg-transparent border-2 border-gray-400">
-                     <Pencil className="h-4 w-4" />
-                      Edit
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setShowDeleteModal(true)} className="gap-1 bg-transparent border-2 border-gray-400">
-                    <Trash2 className="h-4 w-4" />
-                    Delete
-                  </Button>
-                </div>
-                ) : (
-              <div />
-            )}
+      <div className="flex items-center justify-between pt-4">
+        {/* Bulk Actions */}
+        {selectedIds.length > 0 ? (
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowBulkEditModal(true)}
+              className="gap-1 border-2 border-gray-400 bg-transparent"
+            >
+              <Pencil className="h-4 w-4" />
+              Edit
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowDeleteModal(true)}
+              className="gap-1 border-2 border-gray-400 bg-transparent"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete
+            </Button>
+          </div>
+        ) : (
+          <div />
+        )}
 
-            {/* Pagination */}
-            <div className="text-muted-foreground flex items-center justify-end pt-2 text-sm">
-              <p className="mr-4">Page {page} of {totalCount}</p>
-              <div className="flex gap-2">
-                <Button variant="outline" size="icon" onClick={() => updateFilters({ page: Math.max(page - 1, 1) })} disabled={page <= 1}>
-                <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <Button variant="outline" size="icon" onClick={() => updateFilters({ page: Math.min(page + 1, totalPages) })} disabled={page >= totalPages}>
-                  <ChevronRight className="h-4 w-4" />  
-                </Button>
-              </div>
-            </div>
+        {/* Pagination */}
+        <div className="text-muted-foreground flex items-center justify-end pt-2 text-sm">
+          <p className="mr-4">
+            Page {page} of {totalCount}
+          </p>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => updateFilters({ page: Math.max(page - 1, 1) })}
+              disabled={page <= 1}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() =>
+                updateFilters({ page: Math.min(page + 1, totalPages) })
+              }
+              disabled={page >= totalPages}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   );

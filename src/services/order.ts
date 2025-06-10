@@ -33,14 +33,23 @@ export const useGetOrders = ({
 }: OrderQueryParams) => {
   console.log({ page, perPage, status, search, type, startDate, endDate });
   return useQuery<OrderListResponse>({
-    queryKey: ["orders", page, perPage, status, search, type, startDate, endDate],
+    queryKey: [
+      "orders",
+      page,
+      perPage,
+      status,
+      search,
+      type,
+      startDate,
+      endDate,
+    ],
     queryFn: async () => {
       const queryParams = new URLSearchParams({
         page: page.toString(),
         perPage: perPage.toString(),
         status,
         search,
-        startDate, 
+        startDate,
         endDate,
         ...(type ? { type } : {}),
       });
@@ -117,9 +126,10 @@ export const useGetOrderDashboardStats = (filter: string, trigger: number) => {
   return useQuery<OrderDashboardStats>({
     queryKey: ["order-dashboard-stats", filter, trigger],
     queryFn: async () => {
-      const response = await axios.get<OrderDashboardStatsResponse>("order/dashboard-stats");
+      const response = await axios.get<OrderDashboardStatsResponse>(
+        "order/dashboard-stats",
+      );
       return response.data.data;
     },
   });
 };
-

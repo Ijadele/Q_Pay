@@ -148,6 +148,37 @@
   }
 } */
 
+.scalloped-bottom::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  background: repeating-radial-gradient(
+    circle,
+    white 0px,
+    white 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  background-repeat: repeat-x;
+  background-position: bottom;
+  mask-image: repeating-radial-gradient(
+    circle,
+    black 0 6px,
+    transparent 6px 12px
+  );
+  -webkit-mask-image: repeating-radial-gradient(
+    circle,
+    black 0 6px,
+    transparent 6px 12px
+  );
+  mask-size: 24px 12px;
+  -webkit-mask-size: 24px 12px;
+  pointer-events: none;
+}
+
 @layer utilities {
   .container-padding {
     @apply px-container md:px-container-md lg:px-container-lg;
