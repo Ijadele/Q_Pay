@@ -148,6 +148,15 @@
   }
 } */
 
+.rdrMonth{
+  width: 100% !important;
+}
+
+ .rdrEndEdge, .rdrStartEdge {
+  background: #ff6d00 !important;
+  color: #fff !important;
+}
+
 .scalloped-bottom::after {
   content: "";
   position: absolute;

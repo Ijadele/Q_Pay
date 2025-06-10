@@ -46,11 +46,7 @@ import { EditOrderStatusDialog } from "@/components/order/EditOrderStatus";
 import { BulkEditOrderStatusDialog } from "@/components/order/BulkEditOrderStatus";
 import { Order } from "@/__types__/order";
 
-interface OrderTableProps {
-  onOrderChange?: () => void;
-}
-
-export default function OrderTable({ onOrderChange }: OrderTableProps) {
+export default function OrderTable() {
   const [filters, setFilters] = useState({
     page: 1,
     search: "",
@@ -89,7 +85,7 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
   const totalCount = data?.data.count || 0;
   const totalPages = Math.ceil(totalCount / limit);
 
-  const { mutate: deleteOrder } = useDeleteOrder({ page });
+  const { mutate: deleteOrder } = useDeleteOrder();
   const updateOrderStatus = useUpdateOrderStatus();
 
   const toggleCheckbox = (id: string) => {
@@ -117,7 +113,6 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
       ),
     ).then(() => {
       refetch();
-      onOrderChange?.();
       setShowDeleteModal(false);
       setShowSuccessModal(true);
       setSelectedIds([]);
@@ -313,7 +308,6 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
                     onSuccess: () => {
                       setShowEditModal(false);
                       refetch();
-                      onOrderChange?.();
                     },
                   },
                 );
@@ -338,8 +332,7 @@ export default function OrderTable({ onOrderChange }: OrderTableProps) {
                   ),
                 ).then(() => {
                   setShowBulkEditModal(false);
-                  refetch();
-                  onOrderChange?.();
+                  refetch()
                 });
               }}
             />

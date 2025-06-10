@@ -102,12 +102,13 @@ export const useUpdateOrderStatus = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["order-dashboard-stats"] });
     },
   });
 };
 
 // ❌ DELETE order
-export const useDeleteOrder = (params: Pick<OrderQueryParams, "page">) => {
+export const useDeleteOrder = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -116,15 +117,16 @@ export const useDeleteOrder = (params: Pick<OrderQueryParams, "page">) => {
       await axios.delete(`order/${id}/delete`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["orders", params.page] });
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["order-dashboard-stats"] });
     },
   });
 };
 
 // 📊 GET dashboard stats
-export const useGetOrderDashboardStats = (filter: string, trigger: number) => {
+export const useGetOrderDashboardStats = () => {
   return useQuery<OrderDashboardStats>({
-    queryKey: ["order-dashboard-stats", filter, trigger],
+    queryKey: ["order-dashboard-stats"],
     queryFn: async () => {
       const response = await axios.get<OrderDashboardStatsResponse>(
         "order/dashboard-stats",
