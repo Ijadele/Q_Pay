@@ -1,19 +1,16 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { set } from "zod";
 
 interface InitialStateType {
   token: string;
 }
 
-const initialState = { token: "" };
+const initialState: InitialStateType = { token: "" };
 
 const authSlice = createSlice({
   name: "auth",
   initialState,
-  reducers: {
-    setToken: (state, action) => {},
-  },
+  reducers: {},
 });
 
-export const { setToken } = authSlice.actions;
+export const {} = authSlice.actions;
 export default authSlice;

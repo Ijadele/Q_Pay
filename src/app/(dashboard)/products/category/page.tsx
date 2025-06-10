@@ -69,10 +69,12 @@ const ItemCategoryPage = () => {
     }, 500);
 
     return () => clearTimeout(handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
   useEffect(() => {
     refetchCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
   return (

@@ -5,9 +5,10 @@ import DashboardSummaryCard from "@/components/order/SummaryCard";
 import { Button } from "@/components/ui/button";
 import { Plus, ShoppingCart } from "lucide-react";
 import Link from "next/link";
-import React, {useState } from "react";
+import React, { useState } from "react";
 import { SlHandbag } from "react-icons/sl";
 import OrderTable from "@/app/(dashboard)/order/OrderTable";
+// code cleaned up
 
 const OrderPage = () => {
    const [changeCounter, setChangeCounter] = useState(0);
@@ -23,12 +24,10 @@ const OrderPage = () => {
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-md font-semibold text-gray-800">Order Summary</h2>
           <Link href="/order/create">
-          <Button
-            className="bg-primary flex items-center gap-2 rounded-xl text-white"
-          >
-            <Plus />
-            Create a New Order
-          </Button>
+            <Button className="bg-primary flex items-center gap-2 rounded-xl text-white">
+              <Plus />
+              Create a New Order
+            </Button>
           </Link>
         </div>
 

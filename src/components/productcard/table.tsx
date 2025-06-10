@@ -22,10 +22,7 @@ import {
 } from "lucide-react";
 
 import React, { useEffect, useState } from "react";
-import {
-  useDeleteProduct,
-  useUpdateProduct,
-} from "@/services/products/products";
+import { useDeleteProduct } from "@/services/products/products";
 import { useGetInventories } from "@/services/products/inventory";
 import AddInventory from "./add-inventory";
 import DeleteConfirmationModal from "./DeleteconfirmationalModal";
@@ -49,6 +46,7 @@ export default function ProductTable() {
 
   useEffect(() => {
     refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
   const { mutateAsync: deleteProduct, isPending: isDeleting } =

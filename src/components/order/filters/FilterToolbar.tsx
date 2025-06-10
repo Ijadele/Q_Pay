@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Filter,
-  RefreshCcw,
-  ChevronDown,
-  Calendar,
-  Tag,
-  List,
-} from "lucide-react";
+import { Filter, RefreshCcw, ChevronDown } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,18 +45,21 @@ export const FilterToolbar = ({
 
   return (
     <div className="flex items-center justify-end">
-      <div className="py-1 flex items-center justify-start border rounded-lg divide-x overflow-hidden bg-white">
+      <div className="flex items-center justify-start divide-x overflow-hidden rounded-lg border bg-white py-1">
         <div className="flex items-center gap-2 px-4 py-2">
           <Filter size={18} />
         </div>
-        <div className="flex items-center gap-2 px-4 py-2 border-r">
-          <span className="font-medium text-sm">Filter By</span>
+        <div className="flex items-center gap-2 border-r px-4 py-2">
+          <span className="text-sm font-medium">Filter By</span>
         </div>
 
         {/* Date Filter Dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="flex items-center gap-2 px-4 py-2 text-sm">
+            <Button
+              variant="ghost"
+              className="flex items-center gap-2 px-4 py-2 text-sm"
+            >
               Date
               <ChevronDown size={14} />
             </Button>
@@ -76,7 +72,10 @@ export const FilterToolbar = ({
         {/* Order Type Filter Dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="flex items-center gap-2 px-4 py-2 text-sm">
+            <Button
+              variant="ghost"
+              className="flex items-center gap-2 px-4 py-2 text-sm"
+            >
               Order Type
               <ChevronDown size={14} />
             </Button>
@@ -89,7 +88,10 @@ export const FilterToolbar = ({
         {/* Order Status Filter Dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="flex items-center gap-2 px-4 py-2 text-sm">
+            <Button
+              variant="ghost"
+              className="flex items-center gap-2 px-4 py-2 text-sm"
+            >
               Order Status
               <ChevronDown size={14} />
             </Button>
