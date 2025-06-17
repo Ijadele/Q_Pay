@@ -14,7 +14,7 @@ import { OrderStatusFilter } from "./OrderStatusFilter";
 interface Filters {
   search: string;
   status: string;
-  type: string;
+  categoryIds: string;
   startDate: string;
   endDate: string;
   page: number;
@@ -33,7 +33,7 @@ export const FilterToolbar = ({
     updateFilters({
       search: "",
       status: "",
-      type: "",
+      categoryIds: "",
       startDate: "",
       endDate: "",
       page: 1,
@@ -78,7 +78,7 @@ export const FilterToolbar = ({
               variant="ghost"
               className="flex items-center gap-2 px-4 py-2 text-sm"
             >
-              Order Type
+              Category
               <ChevronDown size={14} />
             </Button>
           </DropdownMenuTrigger>

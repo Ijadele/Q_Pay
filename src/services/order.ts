@@ -16,7 +16,7 @@ type OrderQueryParams = {
   perPage: number;
   status: string;
   search: string;
-  type?: string;
+  categoryIds: string;
   startDate: string;
   endDate: string;
 };
@@ -27,11 +27,11 @@ export const useGetOrders = ({
   perPage,
   status,
   search,
-  type,
+  categoryIds,
   startDate,
   endDate,
 }: OrderQueryParams) => {
-  console.log({ page, perPage, status, search, type, startDate, endDate });
+  console.log({ page, perPage, status, search, categoryIds, startDate, endDate });
   return useQuery<OrderListResponse>({
     queryKey: [
       "orders",
@@ -39,7 +39,7 @@ export const useGetOrders = ({
       perPage,
       status,
       search,
-      type,
+      categoryIds,
       startDate,
       endDate,
     ],
@@ -51,7 +51,7 @@ export const useGetOrders = ({
         search,
         startDate,
         endDate,
-        ...(type ? { type } : {}),
+        categoryIds,
       });
       const response = await axios.get<OrderListResponse>(
         `order?${queryParams.toString()}`,

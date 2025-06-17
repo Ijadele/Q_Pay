@@ -1,12 +1,13 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useGetCategories } from "@/services/products/category";
 import { useEffect, useState } from "react";
 
 interface Filters {
   search: string;
   status: string;
-  type: string;
+  categoryIds: string;
   startDate: string;
   endDate: string;
   page: number;
@@ -20,14 +21,16 @@ interface OrderTypeFilterProps {
 export const OrderTypeFilter = ({ filters, updateFilters }: OrderTypeFilterProps) =>{
     const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
+    const {data: categories} = useGetCategories();
+
     // Sync state with filters on open
     useEffect(() => {
-      if (filters.type) {
-        setSelectedTypes(filters.type.split(","));
+      if (filters.categoryIds) {
+        setSelectedTypes(filters.categoryIds.split(","));
       } else {
         setSelectedTypes([]);
       }
-    }, [filters.type]);
+    }, [filters.categoryIds]);
 
   const toggleType = (type: string) => {
     setSelectedTypes((prev) =>
@@ -37,7 +40,7 @@ export const OrderTypeFilter = ({ filters, updateFilters }: OrderTypeFilterProps
 
   const applyFilter = () => {
     updateFilters({
-      type: selectedTypes.join(","),
+      categoryIds: selectedTypes.join(","),
       page: 1, // Reset pagination on filter change
     });
   };
@@ -45,24 +48,20 @@ export const OrderTypeFilter = ({ filters, updateFilters }: OrderTypeFilterProps
     return (
         <div className="flex justify-end">
             <div className="p-4 border rounded-lg w-full">
-            <p className="text-sm font-medium mb-2">Select Order Type</p>
+            <p className="text-sm font-medium mb-2">Select Category</p>
             <div className="grid grid-cols-3 gap-2 text-sm">
-                {[
-                "Health & Medicine", "Book & Stationary", "Services & Industry",
-                "Fashion & Beauty", "Home & Living", "Electronics",
-                "Mobile & Phone", "Accessories"
-                ].map((type) => (
+                {categories?.category.map((cat) => (
                 <Button
-                    key={type}
+                    key={cat.id}
                     variant="outline"
-                    className={`w-full ${selectedTypes.includes(type) ? "bg-orange-200" : ""} text-black border border-gray-300`}
-                    onClick={() => toggleType(type)}
+                    className={`w-full ${selectedTypes.includes(cat.id) ? "bg-orange-200" : ""} text-black border border-gray-300`}
+                    onClick={() => toggleType(cat.id)}
                 >
-                    {type}
+                    {cat.name}
                 </Button>
                 ))}
             </div>
-            <p className="text-xs text-gray-500 mt-4 py-2 border-t">*You can choose multiple Order types</p>
+            <p className="text-xs text-gray-500 mt-4 py-2 border-t">*You can choose multiple categories</p>
             <div className="flex items-center justify-center pt-3 pb-10">
                 <Button onClick={(e) => {
                   e.stopPropagation();

@@ -21,6 +21,7 @@ import {
   Loader2,
   Pencil,
   Plus,
+  ReceiptText,
   Search,
   Send,
   Trash2,
@@ -45,18 +46,19 @@ import { FilterToolbar } from "@/components/order/filters/FilterToolbar";
 import { EditOrderStatusDialog } from "@/components/order/EditOrderStatus";
 import { BulkEditOrderStatusDialog } from "@/components/order/BulkEditOrderStatus";
 import { Order } from "@/__types__/order";
+import ReceiptModal from "@/components/order/ReceiptModal";
 
 export default function OrderTable() {
   const [filters, setFilters] = useState({
     page: 1,
     search: "",
     status: "",
-    type: "",
+    categoryIds: "",
     startDate: "",
     endDate: "",
   });
   const limit = 10;
-  const { page, search, status, type, startDate, endDate } = filters;
+  const { page, search, status, categoryIds, startDate, endDate } = filters;
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -66,6 +68,14 @@ export default function OrderTable() {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showBulkEditModal, setShowBulkEditModal] = useState(false);
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
+  const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
+
+  const handleOpenReceipt = (order: Order) => {
+    setReceiptOrder(order);
+    setShowReceiptModal(true);
+  };
+
 
   const updateFilters = (updated: Partial<typeof filters>) => {
     setFilters((prev) => ({ ...prev, ...updated }));
@@ -76,7 +86,7 @@ export default function OrderTable() {
     perPage: limit,
     search,
     status,
-    type,
+    categoryIds,
     startDate,
     endDate,
   });
@@ -124,7 +134,7 @@ export default function OrderTable() {
     const handler = setTimeout(() => refetch(), 500);
     return () => clearTimeout(handler);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, search, status, type, startDate, endDate]);
+  }, [page, search, status, categoryIds, startDate, endDate]);
 
   return (
     <div>
@@ -134,7 +144,7 @@ export default function OrderTable() {
         orders.length === 0 &&
         !search &&
         !status &&
-        !type &&
+        !categoryIds &&
         !startDate &&
         !endDate ? (
           <EmptyOrderState
@@ -205,7 +215,7 @@ export default function OrderTable() {
                       "QR",
                       "Order Total",
                       "Status",
-                      "Actions",
+                      ""
                     ].map((header) => (
                       <TableHead key={header} className="text-center">
                         {header}
@@ -244,7 +254,11 @@ export default function OrderTable() {
                         <TableCell>{order.order_name}</TableCell>
                         <TableCell>
                           {new Date(order.createdAt).toLocaleDateString(
-                            "en-GB",
+                            "en-GB",  {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                            }
                           )}
                         </TableCell>
                         <TableCell>
@@ -265,13 +279,9 @@ export default function OrderTable() {
                           <StatusBadge status={order.status} />
                         </TableCell>
                         <TableCell>
-                          <OrderActionMenu
-                            onEdit={() => {
-                              setSelectedOrder(order);
-                              setShowEditModal(true);
-                            }}
-                            onDelete={() => handleDeleteClick(order.id)}
-                          />
+                          <button onClick={() => handleOpenReceipt(order)}>
+                            <ReceiptText className="cursor-pointer hover:text-orange-600" />
+                          </button>
                         </TableCell>
                       </TableRow>
                     ))
@@ -281,6 +291,11 @@ export default function OrderTable() {
             </div>
 
             {/* Modals */}
+            <ReceiptModal
+              open={showReceiptModal}
+              onClose={() => setShowReceiptModal(false)}
+              order={receiptOrder}
+            />
             <DeleteConfirmationModal
               open={showDeleteModal}
               onClose={() => setShowDeleteModal(false)}

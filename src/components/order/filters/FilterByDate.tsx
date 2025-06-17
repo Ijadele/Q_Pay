@@ -8,12 +8,11 @@ import clsx from "clsx";
 import { DateRange, RangeKeyDict } from "react-date-range";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
-import { Month } from "react-day-picker";
 
 interface Filters {
   search: string;
   status: string;
-  type: string;
+  categoryIds: string;
   page: number;
   startDate: string;
   endDate: string;

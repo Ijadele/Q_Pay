@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 interface Filters {
   search: string;
   status: string;
-  type: string;
+  categoryIds: string;
   startDate: string;
   endDate: string;
   page: number;
