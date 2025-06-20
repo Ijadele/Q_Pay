@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 interface Filters {
   search: string;
   status: string;
-  type: string;
+  categoryIds: string;
   startDate: string;
   endDate: string;
   page: number;
@@ -30,7 +30,7 @@ export const OrderStatusFilter = ({ filters, updateFilters}: OrderStatusFilterPr
       // Sync internal state from external filters when dropdown is opened
   useEffect(() => {
     if (filters.status) {
-      setSelectedStatuses(filters.status.split(","));
+      setSelectedStatuses(filters.status.split(",").map(s => s.trim()));
     } else {
       setSelectedStatuses([]);
     }
@@ -57,7 +57,7 @@ export const OrderStatusFilter = ({ filters, updateFilters}: OrderStatusFilterPr
                 <Button
                     key={value}
                     variant="outline"
-                    className={`w-full ${selectedStatuses.includes(status) ? "bg-orange-200" : ""} text-black border border-gray-300`}
+                    className={`w-full ${selectedStatuses.includes(value) ? "bg-orange-500" : ""} text-black border border-gray-300`}
                     onClick={() => toggleStatus(value)}
                 >
                     {label}

@@ -19,7 +19,7 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
 
   // const handleGenerateQrCode = () => {};
 
-  // const handleDownloadQrCode = () => {};
+  // const handleDownloadQrCode = () => {};q
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

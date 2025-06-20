@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useGetOrderDashboardStats } from "@/services/order";
 import { ChevronDown } from "lucide-react";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useState } from "react";
 
 // Types
 type SummaryItem = {
@@ -23,30 +23,25 @@ type DashboardSummaryCardProps = {
   icon: ReactNode;
   className?: string;
   cardType: DashboardCardType;
-  refetchDashboardStats?: number;
+  // refetchDashboardStats?: number;
 };
 
 export default function DashboardSummaryCard({
   icon,
   className,
   cardType,
-  refetchDashboardStats,
+  // refetchDashboardStats,
 }: DashboardSummaryCardProps) {
   const [filter, setFilter] = useState<
     "Today" | "This Week" | "This Month" | "Last Month"
   >("Today");
-  const [dashboardTrigger, setDashboardTrigger] = useState(0);
 
-  const {
-    data: stats,
-    isLoading,
-    refetch,
-  } = useGetOrderDashboardStats(filter, dashboardTrigger);
+  const { data: stats, isLoading } = useGetOrderDashboardStats();
 
-  useEffect(() => {
-    refetch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter, refetchDashboardStats]);
+  // useEffect(() => {
+  //   refetch();
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [filter, refetchDashboardStats]);
 
   const getSummaryStats = (): SummaryItem[] => {
     if (!stats) return [];

@@ -16,7 +16,7 @@ type OrderQueryParams = {
   perPage: number;
   status: string;
   search: string;
-  type?: string;
+  categoryIds: string;
   startDate: string;
   endDate: string;
 };
@@ -27,11 +27,11 @@ export const useGetOrders = ({
   perPage,
   status,
   search,
-  type,
+  categoryIds,
   startDate,
   endDate,
 }: OrderQueryParams) => {
-  console.log({ page, perPage, status, search, type, startDate, endDate });
+  console.log({ page, perPage, status, search, categoryIds, startDate, endDate });
   return useQuery<OrderListResponse>({
     queryKey: [
       "orders",
@@ -39,7 +39,7 @@ export const useGetOrders = ({
       perPage,
       status,
       search,
-      type,
+      categoryIds,
       startDate,
       endDate,
     ],
@@ -51,7 +51,7 @@ export const useGetOrders = ({
         search,
         startDate,
         endDate,
-        ...(type ? { type } : {}),
+        categoryIds,
       });
       const response = await axios.get<OrderListResponse>(
         `order?${queryParams.toString()}`,
@@ -102,12 +102,13 @@ export const useUpdateOrderStatus = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["order-dashboard-stats"] });
     },
   });
 };
 
 // ❌ DELETE order
-export const useDeleteOrder = (params: Pick<OrderQueryParams, "page">) => {
+export const useDeleteOrder = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -116,15 +117,16 @@ export const useDeleteOrder = (params: Pick<OrderQueryParams, "page">) => {
       await axios.delete(`order/${id}/delete`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["orders", params.page] });
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["order-dashboard-stats"] });
     },
   });
 };
 
 // 📊 GET dashboard stats
-export const useGetOrderDashboardStats = (filter: string, trigger: number) => {
+export const useGetOrderDashboardStats = () => {
   return useQuery<OrderDashboardStats>({
-    queryKey: ["order-dashboard-stats", filter, trigger],
+    queryKey: ["order-dashboard-stats"],
     queryFn: async () => {
       const response = await axios.get<OrderDashboardStatsResponse>(
         "order/dashboard-stats",
