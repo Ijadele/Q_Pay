@@ -9,7 +9,6 @@ import Image from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";
 
-
 //use shadch dialog below
 interface QrModalProps {
   isOpen: boolean;
@@ -21,7 +20,7 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
   const [step, setStep] = useState(1); // Step to track the QR code generation process
   const [qrImageUrl, setQrImageUrl] = useState("");
 
-  const { mutateAsync: createQr} = useCreateQr();
+  const { mutateAsync: createQr } = useCreateQr();
 
   const handleGenerateQrCode = async () => {
     if (!qrName.trim()) {
@@ -33,8 +32,8 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
       const data = await createQr({ name: qrName });
       setQrImageUrl(data.qr_data); // image URL from backend
       setStep(2);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to generate QR code");
+    } catch (err) {
+      toast.error((err as Error).message || "Failed to generate QR code");
     }
   };
 
@@ -70,14 +69,14 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
         )}
         {step === 2 && (
           <div className="flex flex-col items-center space-y-4 py-10">
-             <Image
+            <Image
               src={qrImageUrl}
               alt="Generated QR Code"
               width={200}
               height={200}
               className="rounded"
             />
-              <div className="flex items-center justify-end space-x-2">
+            <div className="flex items-center justify-end space-x-2">
               <Button
                 className="flex items-center gap-2"
                 onClick={() => setStep(3)}
@@ -96,7 +95,7 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
               height={200}
               className="rounded"
             />
-             <p className="text-lg font-semibold">Scan to Pay</p>
+            <p className="text-lg font-semibold">Scan to Pay</p>
           </div>
         )}
       </DialogContent>
