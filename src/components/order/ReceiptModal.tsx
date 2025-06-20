@@ -21,6 +21,18 @@ export default function ReceiptModal({
   const order = data;
   if (!orderId || isLoading || error || !order) return null;
 
+  const orderItems = order.orderProducts || [];
+
+  // Subtotal: sum of (price × quantity)
+  const subtotal = orderItems.reduce((sum, item) => {
+    return sum + item.quantity * item.product.price;
+  }, 0);
+
+  const discount = 0; // Set this to actual value if available
+  const tax = 0; // Set this to actual value if applicable
+
+  const total = subtotal - discount + tax;
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md rounded-2xl bg-white p-6 shadow-xl">
@@ -63,21 +75,19 @@ export default function ReceiptModal({
         <div className="mt-2 space-y-1 text-sm">
           <div className="flex justify-between">
             <span>Subtotal</span>
-            <span>{order.total_amount.toLocaleString()}</span>
+            <span>{subtotal.toLocaleString()}</span>
           </div>
           <div className="flex justify-between">
             <span>Discount</span>
-            <span className="text-red-500">
-              -{order.business_id.toLocaleString()}
-            </span>
+            <span>- {discount.toLocaleString()}</span>
           </div>
           <div className="flex justify-between">
             <span>Tax & Service Fees</span>
-            <span>{order.status.toLocaleString()}</span>
+            <span>{tax.toLocaleString()}</span>
           </div>
           <div className="mt-2 flex justify-between font-bold">
             <span>Total Amount</span>
-            <span>NGN {order.total_amount.toLocaleString()}</span>
+            <span>NGN {total.toLocaleString()}</span>
           </div>
         </div>
 
