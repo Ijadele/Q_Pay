@@ -1,23 +1,25 @@
+/* eslint-disable @next/next/no-img-element */
 // components/order/ReceiptModal.tsx
 "use client";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
-import { Order } from "@/__types__/order";
-import QRCode from "react-qr-code";
+import { useGetOrderById } from "@/services/order";
 
 type ReceiptModalProps = {
   open: boolean;
   onClose: () => void;
-  order: Order | null;
+  orderId: string | null;
 };
 
 export default function ReceiptModal({
   open,
   onClose,
-  order,
+  orderId,
 }: ReceiptModalProps) {
-  if (!order) return null;
+  const { data, isLoading, error } = useGetOrderById(orderId ?? "");
+  const order = data;
+  if (!orderId || isLoading || error || !order) return null;
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -35,10 +37,10 @@ export default function ReceiptModal({
             minute: "2-digit",
             hour12: true,
           })}{" "}
-          | Table {order.order_name}
+          | Table {order.qr?.name}
         </p>
 
-        <div className="m-auto w-4/5 border-t-2 border-dashed"></div>
+        <div className="m-auto w-4/5 border-t-2 border-dashed" />
         <table className="w-full text-sm">
           <thead className="">
             <tr>
@@ -57,7 +59,7 @@ export default function ReceiptModal({
             ))}
           </tbody>
         </table>
-        <div className="m-auto w-4/5 border-t-2 border-dashed"></div>
+        <div className="m-auto w-4/5 border-t-2 border-dashed" />
         <div className="mt-2 space-y-1 text-sm">
           <div className="flex justify-between">
             <span>Subtotal</span>
@@ -79,11 +81,17 @@ export default function ReceiptModal({
           </div>
         </div>
 
-        <div className="mt-4 flex justify-end">
-          <QRCode className="h-30 w-30" value={`https://www.example.com/`} />
-        </div>
-        <p className="text-right text-sm text-gray-500">Scan to Pay</p>
+        {order.qr?.qr_data && (
+          <div className="mt-4 flex flex-col items-end">
+            <img
+              src={order.qr.qr_data}
+              alt={order.qr.name}
+              className="h-24 w-24 rounded border"
+            />
 
+            <p className="text-right text-sm text-gray-500">Scan to Pay</p>
+          </div>
+        )}
         <Button className="mt-4 w-full bg-orange-500 hover:bg-orange-600">
           Print
           <Download className="mr-2 h-4 w-4" />

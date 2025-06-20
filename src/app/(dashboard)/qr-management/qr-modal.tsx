@@ -3,9 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useCreateQr } from "@/services/qr";
 import { Download } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
-import QRCode from "react-qr-code";
+import { toast } from "sonner";
 
 //use shadch dialog below
 interface QrModalProps {
@@ -16,13 +18,39 @@ interface QrModalProps {
 export default function QrModal({ isOpen, onClose }: QrModalProps) {
   const [qrName, setQrName] = useState("");
   const [step, setStep] = useState(1); // Step to track the QR code generation process
+  const [qrImageUrl, setQrImageUrl] = useState("");
 
-  // const handleGenerateQrCode = () => {};
+  const { mutateAsync: createQr } = useCreateQr();
 
-  // const handleDownloadQrCode = () => {};q
+  const handleGenerateQrCode = async () => {
+    if (!qrName.trim()) {
+      toast.error("QR name is required");
+      return;
+    }
+
+    try {
+      const data = await createQr({ name: qrName });
+      setQrImageUrl(data.qr_data); // image URL from backend
+      setStep(2);
+    } catch (err) {
+      toast.error((err as Error).message || "Failed to generate QR code");
+    }
+  };
+
+  // const handleDownload = () => {
+  //   saveAs(qrImageUrl, `${qrName}.png`);
+  //   setStep(3);
+  // };
+
+  const reset = () => {
+    setQrName("");
+    setQrImageUrl("");
+    setStep(1);
+    onClose();
+  };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={reset}>
       <DialogContent>
         {/* <DialogContent className="border-0 bg-transparent p-0 shadow-none"> */}
         {/* <div className="bg-white"> */}
@@ -35,13 +63,19 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
               value={qrName}
             />
             <div className="flex items-center justify-end">
-              <Button onClick={() => setStep(2)}>Generate a QR code</Button>
+              <Button onClick={handleGenerateQrCode}>Generate a QR code</Button>
             </div>
           </div>
         )}
         {step === 2 && (
           <div className="flex flex-col items-center space-y-4 py-10">
-            <QRCode value={`https://www.example.com/${qrName}`} />
+            <Image
+              src={qrImageUrl}
+              alt="Generated QR Code"
+              width={200}
+              height={200}
+              className="rounded"
+            />
             <div className="flex items-center justify-end space-x-2">
               <Button
                 className="flex items-center gap-2"
@@ -54,7 +88,13 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
         )}
         {step === 3 && (
           <div className="flex flex-col items-center space-y-4 py-10">
-            <QRCode value={`https://www.example.com/${qrName}`} />
+            <Image
+              src={qrImageUrl}
+              alt="Downloaded QR Code"
+              width={200}
+              height={200}
+              className="rounded"
+            />
             <p className="text-lg font-semibold">Scan to Pay</p>
           </div>
         )}

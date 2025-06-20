@@ -69,10 +69,10 @@ export default function OrderTable() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showBulkEditModal, setShowBulkEditModal] = useState(false);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
-  const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
+  const [receiptOrder, setReceiptOrder] = useState<string | null>(null);
 
   const handleOpenReceipt = (order: Order) => {
-    setReceiptOrder(order);
+    setReceiptOrder(order.id);
     setShowReceiptModal(true);
   };
 
@@ -268,7 +268,7 @@ export default function OrderTable() {
                             </div>
                           ))}
                         </TableCell>
-                        <TableCell>{order.order_number}</TableCell>
+                        <TableCell>{order.qr?.name}</TableCell>
                         <TableCell>
                           ₦
                           {order.total_amount.toLocaleString("en-NG", {
@@ -294,7 +294,7 @@ export default function OrderTable() {
             <ReceiptModal
               open={showReceiptModal}
               onClose={() => setShowReceiptModal(false)}
-              order={receiptOrder}
+              orderId={receiptOrder}
             />
             <DeleteConfirmationModal
               open={showDeleteModal}
