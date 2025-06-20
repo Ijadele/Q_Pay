@@ -19,6 +19,7 @@ interface ReusableModalProps {
   imageSrc?: string;
   buttonText: string;
   onButtonClick?: () => void;
+  children?: React.ReactNode;
 }
 
 export default function ReusableModal({
@@ -28,6 +29,7 @@ export default function ReusableModal({
   imageSrc,
   buttonText,
   description,
+  children,
   onButtonClick,
 }: ReusableModalProps) {
   const handleClick = () => {
@@ -62,6 +64,7 @@ export default function ReusableModal({
 
           <div className="py-2 text-sm text-gray-600">{description}</div>
         </div>
+        {/* {children} */}
         <DialogFooter className="flex pb-4 sm:justify-center">
           <Button
             onClick={handleClick}

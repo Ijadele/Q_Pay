@@ -1,14 +1,40 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+interface Filters {
+  search: string;
+  status: string;
+  type: string;
+  startDate: string;
+  endDate: string;
+  page: number;
+}
 
 interface OrderStatusFilterProps {
-    updateQueryParam: (key: string, value: string) => void;
-  }
+  filters: Filters;
+  updateFilters: (updated: Partial<Filters>) => void;
+}
+
+// Label ↔️ Value mapping
+const STATUS_LABELS = [
+  { label: "Completed", value: "completed" },
+  { label: "Pending", value: "pending" },
+  { label: "Cancelled", value: "cancelled" },
+];
     
-export const OrderStatusFilter = ({ updateQueryParam }: OrderStatusFilterProps) =>{
+export const OrderStatusFilter = ({ filters, updateFilters}: OrderStatusFilterProps) =>{
     const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+
+      // Sync internal state from external filters when dropdown is opened
+  useEffect(() => {
+    if (filters.status) {
+      setSelectedStatuses(filters.status.split(","));
+    } else {
+      setSelectedStatuses([]);
+    }
+  }, [filters.status]);
     
     const toggleStatus = (status: string) => {
         setSelectedStatuses((prev) =>
@@ -17,21 +43,24 @@ export const OrderStatusFilter = ({ updateQueryParam }: OrderStatusFilterProps) 
       };
     
     const applyFilter = () => {
-        updateQueryParam("orderStatus", selectedStatuses.join(","));
+        updateFilters({
+            status: selectedStatuses.join(", "),
+            page: 1, // Reset pagination
+        });
       };
     return (
         <div className="flex justify-end">
             <div className="p-4 border rounded-lg w-full">
             <p className="text-sm font-medium mb-2">Select Order Status</p>
             <div className="grid grid-cols-3 gap-2 text-sm">
-                {["Completed", "Pending", "Cancelled"].map((status) => (
+                {STATUS_LABELS.map(({ label, value }) => (
                 <Button
-                    key={status}
+                    key={value}
                     variant="outline"
                     className={`w-full ${selectedStatuses.includes(status) ? "bg-orange-200" : ""} text-black border border-gray-300`}
-                    onClick={() => toggleStatus(status)}
+                    onClick={() => toggleStatus(value)}
                 >
-                    {status}
+                    {label}
                 </Button>
                 ))}
             </div>
