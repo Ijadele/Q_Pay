@@ -1,10 +1,10 @@
 "use client";
 
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   useCreateOrder,
-  useGetOrderById,
+  // useGetOrderById,
 } from "@/services/order";
 import { useGetInventories } from "@/services/products/inventory";
 import Navbar from "@/components/layout/navbar";
@@ -24,13 +24,14 @@ import { toast } from "sonner";
 import { useGetQrs } from "@/services/qr";
 
 const AddOrderPage = () => {
-  const searchParams = useSearchParams();
+  // const searchParams = useSearchParams();
   const router = useRouter();
-  const id = searchParams.get("id");
+  // const id = searchParams.get("id");
 
-  const { data: inventoriesData, isLoading: loadingInventories } = useGetInventories();
+  const { data: inventoriesData, isLoading: loadingInventories } =
+    useGetInventories();
   const { data: qrData } = useGetQrs();
-  const { data: orderData} = useGetOrderById(id || "");
+  // const { data: orderData} = useGetOrderById(id || "");
   const { mutateAsync: createOrder } = useCreateOrder();
 
   const [formData, setFormData] = useState({
@@ -66,8 +67,7 @@ const AddOrderPage = () => {
         const found = inventoryList.find((inv) => inv.product.id === productId);
         return {
           product_id: productId,
-          quantity:
-            orderData?.orderProducts?.find((op) => op.product_id === productId)?.quantity || 1,
+          quantity: found?.quantity || 1,
           price: found?.product.price || 0,
         };
       });
@@ -79,7 +79,10 @@ const AddOrderPage = () => {
 
       const payload = {
         total_amount: totalAmount,
-        products: selectedInventories.map(({ product_id, quantity }) => ({ product_id, quantity })),
+        products: selectedInventories.map(({ product_id, quantity }) => ({
+          product_id,
+          quantity,
+        })),
         qr_id: formData.qr_id,
         order_name: formData.order_name,
       };
@@ -104,13 +107,20 @@ const AddOrderPage = () => {
           Create New Order
         </h1>
 
-        <form onSubmit={handleSubmit} className="space-y-6 rounded-lg bg-white p-8">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-6 rounded-lg bg-white p-8"
+        >
           {/* Inventory Select */}
           <div className="space-y-4">
-            <Label className="text-sm font-medium text-gray-800">Inventory</Label>
+            <Label className="text-sm font-medium text-gray-800">
+              Inventory
+            </Label>
             {formData.inventory.map((productId, index) =>
               loadingInventories ? (
-                <div key={index} className="min-h-8">Loading...</div>
+                <div key={index} className="min-h-8">
+                  Loading...
+                </div>
               ) : inventoriesData?.data.inventory.length ? (
                 <Select
                   key={index}
@@ -131,18 +141,23 @@ const AddOrderPage = () => {
               ) : (
                 <div className="mt-2 rounded-md border p-4 text-sm text-gray-500">
                   <p>No inventory found.</p>
-                  <Link href="/products" className="text-primary mt-2 flex items-center gap-2">
+                  <Link
+                    href="/products"
+                    className="text-primary mt-2 flex items-center gap-2"
+                  >
                     <PlusCircle className="h-4 w-4" />
                     <span>Add Products</span>
                   </Link>
                 </div>
-              )
+              ),
             )}
           </div>
 
           {/* Customer Name */}
           <div>
-            <Label className="text-sm font-medium text-gray-800">Order Name</Label>
+            <Label className="text-sm font-medium text-gray-800">
+              Order Name
+            </Label>
             <Input
               placeholder="Enter Order Name"
               className="mt-2 border-gray-400"

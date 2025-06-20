@@ -21,12 +21,10 @@ export default function ReceiptModal({
   const order = data;
   if (!orderId || isLoading || error || !order) return null;
 
-  const orderItems = order.orderProducts || [];
+  //   const orderItems = order.orderProducts || [];
 
   // Subtotal: sum of (price × quantity)
-  const subtotal = orderItems.reduce((sum, item) => {
-    return sum + item.quantity * item.product.price;
-  }, 0);
+  const subtotal = order.total_amount;
 
   const discount = 0; // Set this to actual value if available
   const tax = 0; // Set this to actual value if applicable
@@ -49,7 +47,7 @@ export default function ReceiptModal({
             minute: "2-digit",
             hour12: true,
           })}{" "}
-          | Table {order.qr?.name}
+          | {order.qr?.name}
         </p>
 
         <div className="m-auto w-4/5 border-t-2 border-dashed" />
