@@ -21,6 +21,7 @@ import {
 import { PlusCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useGetQrs } from "@/services/qr";
 
 const AddOrderPage = () => {
   const searchParams = useSearchParams();
@@ -28,26 +29,17 @@ const AddOrderPage = () => {
   const id = searchParams.get("id");
 
   const { data: inventoriesData, isLoading: loadingInventories } = useGetInventories();
+  const { data: qrData } = useGetQrs();
   const { data: orderData} = useGetOrderById(id || "");
   const { mutateAsync: createOrder } = useCreateOrder();
 
   const [formData, setFormData] = useState({
     inventory: [""],
     order_name: "",
-    table: "",
+    qr_id: "",
   });
 
   const [loading, setLoading] = useState(false);
-
-  // useEffect(() => {
-  //   if (id && orderData) {
-  //     setFormData({
-  //       order_name: orderData.order_name || "",
-  //       table: orderData.order_number || "",
-  //       inventory: orderData.orderProducts?.map((op) => op.product_id) || [""],
-  //     });
-  //   }
-  // }, [orderData, id]);
 
   const handleChange = (name: string, value: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -62,7 +54,7 @@ const AddOrderPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.order_name || !formData.table || !formData.inventory.length) {
+    if (!formData.order_name || !formData.qr_id || !formData.inventory.length) {
       toast.error("Please fill in all fields.");
       return;
     }
@@ -86,11 +78,9 @@ const AddOrderPage = () => {
       );
 
       const payload = {
-        business_id: orderData?.business_id || "",
         total_amount: totalAmount,
-        status: orderData?.status || "pending",
         products: selectedInventories.map(({ product_id, quantity }) => ({ product_id, quantity })),
-        order_number: formData.table,
+        qr_id: formData.qr_id,
         order_name: formData.order_name,
       };
 
@@ -165,15 +155,18 @@ const AddOrderPage = () => {
           <div>
             <Label className="text-sm font-medium text-gray-800">Table</Label>
             <Select
-              onValueChange={(value) => handleChange("table", value)}
-              value={formData.table}
+              onValueChange={(value) => handleChange("qr_id", value)}
+              value={formData.qr_id}
             >
               <SelectTrigger className="mt-2 w-full border-gray-400">
                 <SelectValue placeholder="Select Table" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="table1">Table 1</SelectItem>
-                <SelectItem value="table2">Table 2</SelectItem>
+                {qrData?.data?.map((qr) => (
+                  <SelectItem key={qr.id} value={qr.id}>
+                    {qr.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

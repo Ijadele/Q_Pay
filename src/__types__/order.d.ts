@@ -22,6 +22,15 @@ export interface OrderProduct {
       updatedAt: string;
     };
   }
+
+  export interface QrData {
+  id: string;
+  business_id: string;
+  name: string;
+  qr_data: string; 
+  createdAt: string;
+  updatedAt: string;
+}
   
   export interface Order {
     id: string;
@@ -30,12 +39,14 @@ export interface OrderProduct {
     order_number: string;
     total_amount: number;
     status: string;
+    qr_id: string | null;
     createdAt: string;
     updatedAt: string;
     orderProducts: OrderProduct[];
+    qr?: QrData | null;
   }
   
-  // For creating or updating orders
+  // For creating orders
  export interface CreateOrderType {
   order_name: string;
   total_amount: number;
@@ -43,6 +54,7 @@ export interface OrderProduct {
     product_id: string;
     quantity: number;
   }[];
+  qr_id: string;
 }
 
   // for updating orders
