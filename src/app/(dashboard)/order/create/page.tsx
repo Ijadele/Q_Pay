@@ -67,7 +67,7 @@ const AddOrderPage = () => {
         return {
           product_id: productId,
           quantity:
-            orderData?.orderProducts?.find((op) => op.product_id === productId)?.quantity || 1,
+            found?.quantity || 1,
           price: found?.product.price || 0,
         };
       });

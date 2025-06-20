@@ -16,12 +16,10 @@ export default function ReceiptModal({ open, onClose, orderId }: ReceiptModalPro
   const order = data
   if (!orderId || isLoading || error || !order) return null;
 
-  const orderItems = order.orderProducts || [];
+//   const orderItems = order.orderProducts || [];
 
     // Subtotal: sum of (price × quantity)
-  const subtotal = orderItems.reduce((sum, item) => {
-    return sum + item.quantity * item.product.price;
-  }, 0);
+  const subtotal = order.total_amount
 
   const discount = 0; // Set this to actual value if available
   const tax = 0; // Set this to actual value if applicable
@@ -45,7 +43,7 @@ export default function ReceiptModal({ open, onClose, orderId }: ReceiptModalPro
             minute: "2-digit",
             hour12: true,
           })}{" "}
-          | Table {order.qr?.name}
+          | {order.qr?.name}
         </p>
 
         <div className="border-t-2 w-4/5 m-auto border-dashed"/>
@@ -100,7 +98,7 @@ export default function ReceiptModal({ open, onClose, orderId }: ReceiptModalPro
         <p className="text-right text-sm text-gray-500">Scan to Pay</p>
          </div>
 )}
-        <Button className="mt-4 w-full bg-orange-500 hover:bg-orange-600">
+        <Button className="mt-4 mx-auto w-1/2 bg-orange-500 hover:bg-orange-600">
           Print
           <Download className="mr-2 h-4 w-4" />
         </Button>
