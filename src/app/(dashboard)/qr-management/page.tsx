@@ -18,7 +18,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
 
-const page = () => {
+const QrManagement = () => {
   const [openModal, setOpenModal] = useState(false);
   const { data: qrData, isLoading } = useGetQrs();
   const { mutate: deleteQr, isPending: deleting } = useDeleteQr();
@@ -132,4 +132,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default QrManagement;
