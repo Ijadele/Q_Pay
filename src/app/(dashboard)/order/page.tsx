@@ -5,13 +5,13 @@ import DashboardSummaryCard from "@/components/order/SummaryCard";
 import { Button } from "@/components/ui/button";
 import { Plus, ShoppingCart } from "lucide-react";
 import Link from "next/link";
-import React, { useState } from "react";
+import React from "react";
 import { SlHandbag } from "react-icons/sl";
 import OrderTable from "@/app/(dashboard)/order/OrderTable";
 // code cleaned up
 
 const OrderPage = () => {
-   return (
+  return (
     <div>
       <Navbar title="Orders" />
       <div className="p-8 pr-12">

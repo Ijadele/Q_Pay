@@ -32,7 +32,6 @@ import {
   useUpdateOrderStatus,
 } from "@/services/order";
 import { StatusBadge } from "@/components/order/StatusBadge";
-import { OrderActionMenu } from "@/components/order/OrderActionMenu";
 import ReusableModal from "@/components/productcard/ReusableModal";
 import DeleteConfirmationModal from "@/components/productcard/DeleteconfirmationalModal";
 import EmptyOrderState from "@/components/order/EmptyOrder";
@@ -61,6 +60,7 @@ export default function OrderTable() {
   const { page, search, status, categoryIds, startDate, endDate } = filters;
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  //eslint-disable-next-line
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
@@ -75,7 +75,6 @@ export default function OrderTable() {
     setReceiptOrder(order);
     setShowReceiptModal(true);
   };
-
 
   const updateFilters = (updated: Partial<typeof filters>) => {
     setFilters((prev) => ({ ...prev, ...updated }));
@@ -104,10 +103,10 @@ export default function OrderTable() {
     );
   };
 
-  const handleDeleteClick = (id: string) => {
-    setSelectedOrderId(id);
-    setShowDeleteModal(true);
-  };
+  // const handleDeleteClick = (id: string) => {
+  //   setSelectedOrderId(id);
+  //   setShowDeleteModal(true);
+  // };
 
   const handleConfirmDelete = () => {
     if (!selectedOrderId && selectedIds.length === 0) return;
@@ -215,7 +214,7 @@ export default function OrderTable() {
                       "QR",
                       "Order Total",
                       "Status",
-                      ""
+                      "",
                     ].map((header) => (
                       <TableHead key={header} className="text-center">
                         {header}
@@ -254,11 +253,12 @@ export default function OrderTable() {
                         <TableCell>{order.order_name}</TableCell>
                         <TableCell>
                           {new Date(order.createdAt).toLocaleDateString(
-                            "en-GB",  {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                            }
+                            "en-GB",
+                            {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            },
                           )}
                         </TableCell>
                         <TableCell>
@@ -347,7 +347,7 @@ export default function OrderTable() {
                   ),
                 ).then(() => {
                   setShowBulkEditModal(false);
-                  refetch()
+                  refetch();
                 });
               }}
             />

@@ -14,7 +14,7 @@ import { PlusCircle } from "lucide-react";
 import React, { useState } from "react";
 import QrModal from "./qr-modal";
 
-const page = () => {
+const QrManagement = () => {
   const [openModal, setOpenModal] = useState(false);
 
   return (
@@ -65,4 +65,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default QrManagement;

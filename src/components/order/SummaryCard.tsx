@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useGetOrderDashboardStats } from "@/services/order";
 import { ChevronDown } from "lucide-react";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useState } from "react";
 
 // Types
 type SummaryItem = {
@@ -36,11 +36,7 @@ export default function DashboardSummaryCard({
     "Today" | "This Week" | "This Month" | "Last Month"
   >("Today");
 
-  const {
-    data: stats,
-    isLoading,
-    refetch,
-  } = useGetOrderDashboardStats();
+  const { data: stats, isLoading } = useGetOrderDashboardStats();
 
   // useEffect(() => {
   //   refetch();

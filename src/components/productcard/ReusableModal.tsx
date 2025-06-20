@@ -29,7 +29,6 @@ export default function ReusableModal({
   imageSrc,
   buttonText,
   description,
-  children,
   onButtonClick,
 }: ReusableModalProps) {
   const handleClick = () => {
