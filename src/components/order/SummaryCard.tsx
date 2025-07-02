@@ -1,4 +1,6 @@
 "use client";
+
+import { useState, ReactNode, useEffect, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   DropdownMenu,
@@ -6,109 +8,83 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useGetOrderDashboardStats } from "@/services/order";
 import { ChevronDown } from "lucide-react";
-import { ReactNode, useState } from "react";
+import { getDateRangeFromFilter } from "@/lib/date-utils";
 
-// Types
-type SummaryItem = {
+export type SummaryItem = {
   label: string;
   value: number | string;
   color: string;
 };
 
-type DashboardCardType = "orders" | "others" | "customers";
-
-type DashboardSummaryCardProps = {
-  icon: ReactNode;
+export type DashboardSummaryCardProps = {
+  summaryStats: SummaryItem[];
+  title?: string;
+  showFilter?: boolean;
+  icon?: ReactNode;
   className?: string;
-  cardType: DashboardCardType;
-  // refetchDashboardStats?: number;
+  onFilterChange?: (range: { startDate: string; endDate: string }) => void;
 };
 
+export type FilterOption = "Today" | "This Week" | "This Month" | "Last Month";
+
 export default function DashboardSummaryCard({
+  summaryStats,
+  title,
+  showFilter = false,
   icon,
   className,
-  cardType,
-  // refetchDashboardStats,
+  onFilterChange,
 }: DashboardSummaryCardProps) {
-  const [filter, setFilter] = useState<
-    "Today" | "This Week" | "This Month" | "Last Month"
-  >("Today");
+  const [filter, setFilter] = useState<FilterOption>("Today");
 
-  const { data: stats, isLoading } = useGetOrderDashboardStats();
+   const dateRange = useMemo(() => getDateRangeFromFilter(filter), [filter]);
 
-  // useEffect(() => {
-  //   refetch();
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [filter, refetchDashboardStats]);
-
-  const getSummaryStats = (): SummaryItem[] => {
-    if (!stats) return [];
-
-    switch (cardType) {
-      case "orders":
-        return [
-          {
-            label: "All Orders",
-            value: stats.allOrders,
-            color: "text-blue-600",
-          },
-          { label: "Pending", value: stats.pending, color: "text-orange-600" },
-          {
-            label: "Completed",
-            value: stats.completed,
-            color: "text-green-600",
-          },
-        ];
-      case "others":
-        return [
-          { label: "Canceled", value: stats.canceled, color: "text-red-600" },
-          {
-            label: "Returned",
-            value: stats.returned,
-            color: "text-purple-600",
-          },
-          { label: "Damaged", value: stats.damaged, color: "text-black" },
-        ];
-      case "customers":
-        return [
-          {
-            label: "Customers",
-            value: stats.customers,
-            color: "text-gray-400",
-          },
-        ];
-      default:
-        return [];
+  useEffect(() => {
+    if (onFilterChange) {
+      onFilterChange(dateRange);
     }
-  };
-
-  const summaryStats = getSummaryStats();
+  }, [dateRange, onFilterChange]);
 
   return (
     <Card className={`rounded-2xl p-4 shadow-md ${className ?? ""}`}>
       <CardContent className="flex flex-col gap-4 p-0">
         {/* Header */}
-        <div className="flex items-start justify-between">
-          <div className="rounded-xl bg-[#F3D9C3] p-2">{icon}</div>
+        {(icon || title || showFilter) && (
+          <div className={`
+            flex items-start
+            ${!icon && !title && showFilter ? "justify-end" : "justify-between"}
+          `}
+          >
+            {/* Show icon OR title */}
+            {icon ? (
+                <div className="rounded-xl bg-[#F3D9C3] p-2 min-w-[40px] min-h-[40px] flex items-center justify-center">
+                  {icon}
+                </div>
+              ) : title ? (
+                <h3 className="text-sm font-semibold text-gray-700">{title}</h3>
+              ) : null}
 
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center gap-1 text-sm text-gray-500 focus:outline-none">
-              {filter} <ChevronDown size={18} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {["Today", "This Week", "This Month"].map((option) => (
-                <DropdownMenuItem
-                  key={option}
-                  onClick={() => setFilter(option as typeof filter)}
-                >
-                  {option}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+            {/* Optional filter */}
+            {showFilter && (
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center gap-1 text-sm text-gray-500 focus:outline-none">
+                  {filter} <ChevronDown size={18} />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {["Today", "This Week", "This Month", "Last Month"].map((option) => (
+                    <DropdownMenuItem
+                      key={option}
+                      onClick={() => setFilter(option as typeof filter)}
+                    >
+                      {option}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+        )}
 
         {/* Stats Grid */}
         <div
@@ -116,18 +92,14 @@ export default function DashboardSummaryCard({
             summaryStats.length === 1
               ? "grid-cols-1"
               : summaryStats.length === 2
-                ? "grid-cols-2"
-                : "grid-cols-3"
+              ? "grid-cols-2"
+              : "grid-cols-3"
           }`}
         >
           {summaryStats.map((item, index) => (
             <div key={index}>
-              <div className={`text-sm font-medium ${item.color}`}>
-                {item.label}
-              </div>
-              <div className="text-lg font-semibold text-black">
-                {isLoading ? "..." : item.value}
-              </div>
+              <div className={`text-sm font-medium ${item.color}`}>{item.label}</div>
+              <div className="text-lg font-semibold text-black">{item.value}</div>
             </div>
           ))}
         </div>

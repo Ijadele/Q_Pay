@@ -124,12 +124,13 @@ export const useDeleteOrder = () => {
 };
 
 // 📊 GET dashboard stats
-export const useGetOrderDashboardStats = () => {
+export const useGetOrderDashboardStats = (params?: { startDate?: string; endDate?: string }) => {
   return useQuery<OrderDashboardStats>({
-    queryKey: ["order-dashboard-stats"],
+    queryKey: ["order-dashboard-stats", params],
     queryFn: async () => {
       const response = await axios.get<OrderDashboardStatsResponse>(
         "order/dashboard-stats",
+        { params }
       );
       return response.data.data;
     },

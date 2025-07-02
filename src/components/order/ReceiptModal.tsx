@@ -16,8 +16,6 @@ export default function ReceiptModal({ open, onClose, orderId }: ReceiptModalPro
   const order = data
   if (!orderId || isLoading || error || !order) return null;
 
-//   const orderItems = order.orderProducts || [];
-
     // Subtotal: sum of (price × quantity)
   const subtotal = order.total_amount
 
