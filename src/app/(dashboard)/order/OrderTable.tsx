@@ -47,7 +47,11 @@ import { BulkEditOrderStatusDialog } from "@/components/order/BulkEditOrderStatu
 import { Order } from "@/__types__/order";
 import ReceiptModal from "@/components/order/ReceiptModal";
 
-export default function OrderTable() {
+interface OrderTableProps {
+  compact?: boolean;
+}
+
+export default function OrderTable({ compact = false }: OrderTableProps) {
   const [filters, setFilters] = useState({
     page: 1,
     search: "",
@@ -91,6 +95,7 @@ export default function OrderTable() {
   });
 
   const orders = data?.data.rows || [];
+  const visibleOrders = compact ? orders.slice(0, 3) : orders;
   const totalCount = data?.data.count || 0;
   const totalPages = Math.ceil(totalCount / limit);
 
@@ -102,11 +107,6 @@ export default function OrderTable() {
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
     );
   };
-
-  // const handleDeleteClick = (id: string) => {
-  //   setSelectedOrderId(id);
-  //   setShowDeleteModal(true);
-  // };
 
   const handleConfirmDelete = () => {
     if (!selectedOrderId && selectedIds.length === 0) return;
@@ -130,8 +130,10 @@ export default function OrderTable() {
   };
 
   useEffect(() => {
+    if (!compact) {
     const handler = setTimeout(() => refetch(), 500);
     return () => clearTimeout(handler);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, search, status, categoryIds, startDate, endDate]);
 
@@ -162,44 +164,35 @@ export default function OrderTable() {
           <>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Customer Orders</h2>
-              <div className="flex items-center gap-2">
-                <div className="relative">
-                  <Search
-                    size={20}
-                    className="text-muted-foreground absolute top-2.5 left-2.5"
-                  />
-                  <Input
-                    className="pl-10"
-                    placeholder="Search"
-                    value={filters.search}
-                    onChange={(e) =>
-                      updateFilters({ search: e.target.value, page: 1 })
-                    }
-                  />
-                </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="border-2 border-zinc-500 text-zinc-500"
-                    >
-                      <Filter className="mr-2" /> Filter
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-auto py-2">
-                    <FilterToolbar
-                      filters={filters}
-                      updateFilters={updateFilters}
+              {!compact ? (
+                <div className="flex items-center gap-2">
+                  <div className="relative">
+                    <Search size={20} className="absolute top-2.5 left-2.5 text-muted-foreground" />
+                    <Input
+                      className="pl-10"
+                      placeholder="Search"
+                      value={filters.search}
+                      onChange={(e) =>
+                        updateFilters({ search: e.target.value, page: 1 })
+                      }
                     />
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                <Button
-                  variant="outline"
-                  className="border-2 border-zinc-500 text-zinc-500"
-                >
-                  <Send className="mr-2" /> Share
-                </Button>
-              </div>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="border-2 border-zinc-500 text-zinc-500">
+                        <Filter className="mr-2" /> Filter
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-auto py-2">
+                      <FilterToolbar filters={filters} updateFilters={updateFilters} />
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              ) : (
+                <Link href="/order" className="text-primary text-center text-sm pr-12">
+                  See All 
+                </Link>
+              )}
             </div>
 
             <div className="overflow-hidden rounded-xl py-8">
@@ -231,7 +224,7 @@ export default function OrderTable() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ) : orders.length === 0 ? (
+                  ) : visibleOrders.length === 0 ? (
                     <TableRow>
                       <TableCell
                         colSpan={8}
@@ -241,7 +234,7 @@ export default function OrderTable() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    orders.map((order) => (
+                    visibleOrders.map((order) => (
                       <TableRow key={order.id}>
                         <TableCell>
                           <input
@@ -354,60 +347,32 @@ export default function OrderTable() {
           </>
         )}
       </div>
-      <div className="flex items-center justify-between pt-4">
-        {/* Bulk Actions */}
-        {selectedIds.length > 0 ? (
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowBulkEditModal(true)}
-              className="gap-1 border-2 border-gray-400 bg-transparent"
-            >
-              <Pencil className="h-4 w-4" />
-              Edit
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowDeleteModal(true)}
-              className="gap-1 border-2 border-gray-400 bg-transparent"
-            >
-              <Trash2 className="h-4 w-4" />
-              Delete
-            </Button>
-          </div>
-        ) : (
-          <div />
-        )}
+      {!compact && (
+              <div className="flex items-center justify-between pt-4">
+                {selectedIds.length > 0 ? (
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setShowBulkEditModal(true)}>
+                      <Pencil className="h-4 w-4" /> Edit
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => setShowDeleteModal(true)}>
+                      <Trash2 className="h-4 w-4" /> Delete
+                    </Button>
+                  </div>
+                ) : <div />}
 
-        {/* Pagination */}
-        <div className="text-muted-foreground flex items-center justify-end pt-2 text-sm">
-          <p className="mr-4">
-            Page {page} of {totalCount}
-          </p>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => updateFilters({ page: Math.max(page - 1, 1) })}
-              disabled={page <= 1}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() =>
-                updateFilters({ page: Math.min(page + 1, totalPages) })
-              }
-              disabled={page >= totalPages}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <p>
+                    Page {page} of {totalCount}
+                  </p>
+                  <Button variant="outline" size="icon" onClick={() => updateFilters({ page: Math.max(page - 1, 1) })} disabled={page <= 1}>
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <Button variant="outline" size="icon" onClick={() => updateFilters({ page: Math.min(page + 1, totalPages) })} disabled={page >= totalPages}>
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
     </div>
   );
 }
