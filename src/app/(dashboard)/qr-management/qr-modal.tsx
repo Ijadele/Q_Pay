@@ -69,34 +69,25 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
           </div>
         )}
         {step === 2 && (
-          <div className="flex flex-col items-center space-y-4 py-10">
+          <div className="flex flex-col items-center space-y-2 py-10">
+            <p className="text-gray-900 font-bold text-2xl">Scan to Pay</p>
              <Image
               src={qrImageUrl}
               alt="Generated QR Code"
-              width={200}
+              width={300}
               height={200}
               className="rounded"
             />
+              {/* ✅ QR Name displayed here */}
+              <p className="text-lg text-gray-900 font-bold">{qrName}</p>
               <div className="flex items-center justify-end space-x-2">
               <Button
                 className="flex items-center gap-2"
-                onClick={() => setStep(3)}
+                // onClick={() => setStep(3)}
               >
                 Download <Download />
               </Button>
             </div>
-          </div>
-        )}
-        {step === 3 && (
-          <div className="flex flex-col items-center space-y-4 py-10">
-            <Image
-              src={qrImageUrl}
-              alt="Downloaded QR Code"
-              width={200}
-              height={200}
-              className="rounded"
-            />
-             <p className="text-lg font-semibold">Scan to Pay</p>
           </div>
         )}
       </DialogContent>

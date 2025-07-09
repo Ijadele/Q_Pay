@@ -1,18 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Navbar from "@/components/layout/navbar";
 import DashboardSummaryCard from "@/components/order/SummaryCard";
 import SalesPurchaseChart from "./salesProfitChart";
 import { useGetOrderDashboardStats } from "@/services/order";
 import OrderTable from "../order/OrderTable";
+import { useGetDashboardInventory, useGetDashboardSummary } from "@/services/dashboard";
 const DashboardPage = () => {
   const { data: stats } = useGetOrderDashboardStats();
+  const {data: summaryStats} = useGetDashboardSummary();
+  const {data: inventoryStats} = useGetDashboardInventory();
 
   const profitStats = [
-    { label: "Total Profit", value: 0, color: "text-blue-600" },
-    { label: "Revenue", value: 0, color: "text-purple-600" },
-    { label: "Sales", value: 0, color: "text-green-600" },
+    { label: "Total Profit", value: summaryStats?.data.totalProfit ?? 0, color: "text-blue-600" },
+    { label: "Revenue", value: summaryStats?.data.revenue ?? 0, color: "text-purple-600" },
+    { label: "Sales", value: summaryStats?.data.sales ?? 0, color: "text-green-600" },
   ];
 
   const orderStats = [
@@ -27,8 +30,8 @@ const DashboardPage = () => {
   ];
 
   const productStats = [
-    { label: "Product Quantity", value:  0, color: "text-blue-600" },
-    { label: "Categories", value:  0, color: "text-grey-600" },
+    { label: "Product Quantity", value: inventoryStats?.data.productQuantity ?? 0, color: "text-blue-600" },
+    { label: "Categories", value: inventoryStats?.data.categories ?? 0, color: "text-grey-600" },
   ];
 
   return (

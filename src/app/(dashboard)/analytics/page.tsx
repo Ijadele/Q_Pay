@@ -5,11 +5,13 @@ import { useGetOrderDashboardStats } from "@/services/order";
 import React, { useState } from "react";
 import OrderTable from "../order/OrderTable";
 import ProfitRevenueChart from "./profitRevenueChart";
+import { useGetDashboardSummary } from "@/services/dashboard";
 
 const Analyticpage = () => {
   const [dateRange, setDateRange] = useState({ startDate: "", endDate: "" });
   
     const { data: stats } = useGetOrderDashboardStats(dateRange);
+    const {data: summaryStats} = useGetDashboardSummary();
 
     const orderStats = [
     { label: "Completed", value: stats?.completed ?? 0, color: "text-blue-600" },
@@ -18,10 +20,10 @@ const Analyticpage = () => {
   ];
 
   const profitStats = [
-    { label: "Total Profit", value: 0, color: "text-blue-600" },
-    { label: "Revenue", value: 0, color: "text-purple-600" },
-    { label: "Sales", value: 0, color: "text-green-600"}
-  ]
+    { label: "Total Profit", value: summaryStats?.data.totalProfit ?? 0, color: "text-blue-600" },
+    { label: "Revenue", value: summaryStats?.data.revenue ?? 0, color: "text-purple-600" },
+    { label: "Sales", value: summaryStats?.data.sales ?? 0, color: "text-green-600" },
+  ];
 
   return <div>
     <Navbar title="Analytics" />
