@@ -48,6 +48,7 @@ export interface OrderProduct {
   
   // For creating orders
  export interface CreateOrderType {
+  order_name: string;
   total_amount: number;
   products: {
     product_id: string;

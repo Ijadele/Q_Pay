@@ -30,6 +30,7 @@ const AddOrderPage = () => {
 
   const [formData, setFormData] = useState({
     inventory: [{ product_id: "", quantity: 1 }],
+    order_name: "",
     qr_id: "",
   });
 
@@ -81,6 +82,7 @@ const AddOrderPage = () => {
       );
 
       const payload = {
+        order_name: formData.order_name,
         total_amount: totalAmount,
         products: selectedInventories.map(({ product_id, quantity }) => ({ product_id, quantity })),
         qr_id: formData.qr_id,
