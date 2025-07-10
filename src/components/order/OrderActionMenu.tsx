@@ -32,7 +32,7 @@ export function OrderActionMenu({ onEdit, onDelete }: OrderActionMenuProps) {
             onClick={onEdit}
             className="text-foreground w-full cursor-pointer px-0 text-left text-sm"
           >
-            Complete Order
+            Edit
           </button>
           <PopoverClose asChild>
             <X className="text-muted-foreground h-4 w-4 cursor-pointer" />

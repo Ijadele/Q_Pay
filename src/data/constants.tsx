@@ -21,7 +21,7 @@ export const sidebarMenu = [
     ],
   },
   {
-    title: "Qr Management",
+    title: "QR Management",
     url: "/qr-management",
     icon: "/icons/icon.svg",
   },

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "@/config/axios";
-import { CategoryType } from "@/__types__/category";
+import { Category, CategoryType } from "@/__types__/category";
 
 // GET all categories
 export const useGetCategories = ({
@@ -45,7 +45,7 @@ export const useGetCategoryById = (id: string) => {
           status: number;
           success: boolean;
           message: string;
-          data: CategoryType;
+          data: Category;
         }>(`category/${id}`);
 
         return response.data.data;

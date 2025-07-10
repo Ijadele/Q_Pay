@@ -48,6 +48,7 @@ const QrManagement = () => {
           <Table className="rounded-lg bg-white">
             <TableHeader>
               <TableRow className="text-gray-600 *:p-4 *:text-center">
+                <TableHead>{""}</TableHead>
                 <TableHead>QR Code Name</TableHead>
                 <TableHead>Date Created</TableHead>
                 <TableHead>URL Link</TableHead>

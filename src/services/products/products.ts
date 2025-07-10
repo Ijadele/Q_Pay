@@ -98,7 +98,7 @@ export const useDeleteProduct = () => {
     mutationKey: ["delete-product"],
     mutationFn: async (id: string) => {
       try {
-        await axios.delete(`product/:${id}/delete`);
+        await axios.delete(`product/${id}/delete`);
       } catch (error) {
         throw new Error((error as Error).message);
       }
