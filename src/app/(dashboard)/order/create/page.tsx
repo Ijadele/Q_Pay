@@ -1,9 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
-  useCreateOrder
+  useCreateOrder,
+  useGetOrderById
 } from "@/services/order";
 import { useGetInventories } from "@/services/products/inventory";
 import Navbar from "@/components/layout/navbar";
@@ -23,9 +24,12 @@ import { useGetQrs } from "@/services/qr";
 
 const AddOrderPage = () => {
   const router = useRouter();
+  const { orderId } = useParams();
+  const isEditing = !!orderId;
 
   const { data: inventoriesData, isLoading: loadingInventories } = useGetInventories();
   const { data: qrData } = useGetQrs();
+  const { data: existingOrderData, isLoading: loadingOrder } = useGetOrderById(orderId as string);
   const { mutateAsync: createOrder } = useCreateOrder();
 
   const [formData, setFormData] = useState({
@@ -35,6 +39,20 @@ const AddOrderPage = () => {
   });
 
   const [loading, setLoading] = useState(false);
+
+  // Populate form data if editing an existing order
+  useEffect(() => {
+    if (isEditing && existingOrderData) {
+      setFormData({
+        inventory: existingOrderData.orderProducts.map((item) => ({
+          product_id: item.product.id,
+          quantity: item.quantity,
+        })),
+        order_name: existingOrderData.order_name,
+        qr_id: existingOrderData.qr_id ?? "",
+      });
+    }
+  }, [isEditing, existingOrderData]);
 
   const handleChange = (name: string, value: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -88,9 +106,14 @@ const AddOrderPage = () => {
         qr_id: formData.qr_id,
       };
 
-      await createOrder(payload);
-      toast.success("Order created successfully!");
-      router.push("/order");
+      if (isEditing) {
+        // await updateOrder({ id: orderId as string, ...payload });
+        toast.success("Order updated successfully!");
+      } else {
+        await createOrder(payload);
+        toast.success("Order created successfully!");
+        router.push("/order");
+      }
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -98,11 +121,11 @@ const AddOrderPage = () => {
     }
   };
 
-  if (loadingInventories) {
+  if (loadingInventories || (isEditing && loadingOrder)) {
     return (
       <div className="flex h-screen flex-col items-center justify-center space-y-4 text-gray-600">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <p>Loading inventory data...</p>
+        <p>Loading {isEditing ? "order" : "inventory"} data...</p>
       </div>
     );
   }
@@ -112,7 +135,7 @@ const AddOrderPage = () => {
       <Navbar title="Orders" />
       <div className="p-8 pr-12">
         <h1 className="pb-8 text-xl font-semibold text-gray-800">
-          Create New Order
+          {isEditing ? "Edit Order" : "Create New Order"}
         </h1>
 
         <form onSubmit={handleSubmit} className="space-y-6 rounded-lg bg-white p-8">

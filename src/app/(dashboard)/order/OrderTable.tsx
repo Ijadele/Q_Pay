@@ -45,12 +45,15 @@ import { EditOrderStatusDialog } from "@/components/order/EditOrderStatus";
 import { BulkEditOrderStatusDialog } from "@/components/order/BulkEditOrderStatus";
 import { Order } from "@/__types__/order";
 import ReceiptModal from "@/components/order/ReceiptModal";
+import { OrderActionMenu } from "@/components/order/OrderActionMenu";
+import { useRouter } from "next/navigation";
 
 interface OrderTableProps {
   compact?: boolean;
 }
 
 export default function OrderTable({ compact = false }: OrderTableProps) {
+  const router = useRouter();
   const [filters, setFilters] = useState({
     page: 1,
     search: "",
@@ -105,6 +108,11 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
     );
+  };
+
+   const handleDeleteClick = (id: string) => {
+    setSelectedOrderId(id);
+    setShowDeleteModal(true);
   };
 
   const handleConfirmDelete = () => {
@@ -202,10 +210,11 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                     {[
                       "Order Date",
                       "Items",
-                      "QR",
+                      "QR Code",
                       "Order Total",
                       "Status",
                       "",
+                      "Actions"
                     ].map((header) => (
                       <TableHead key={header} className="text-center">
                         {header}
@@ -216,7 +225,7 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                 <TableBody className="*:text-center">
                   {isLoading ? (
                     <TableRow>
-                      <TableCell colSpan={7}>
+                      <TableCell colSpan={8}>
                         <div className="flex items-center justify-center py-4">
                           <Loader2 className="animate-spin" />
                         </div>
@@ -225,7 +234,7 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                   ) : visibleOrders.length === 0 ? (
                     <TableRow>
                       <TableCell
-                        colSpan={7}
+                        colSpan={8}
                         className="text-muted-foreground py-10 text-center"
                       >
                         No results found for your search/filter.
@@ -272,6 +281,12 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                           <button onClick={() => handleOpenReceipt(order)}>
                             <ReceiptText className="cursor-pointer hover:text-orange-600" />
                           </button>
+                        </TableCell>
+                        <TableCell>
+                          <OrderActionMenu
+                            onEdit={() => router.push(`/order/create?id=${order.id}`)}
+                            onDelete={() => handleDeleteClick(order.id)}
+                          />
                         </TableCell>
                       </TableRow>
                     ))
@@ -359,12 +374,12 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
 
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <p>
-                    Page {page} of {totalCount}
+                    Page {page} of {totalPages}
                   </p>
-                  <Button variant="outline" size="icon" onClick={() => updateFilters({ page: Math.max(page - 1, 1) })} disabled={page <= 1}>
+                  <Button variant="outline" size="icon" onClick={() => updateFilters({ page: Math.max(page - 1, 1) })} disabled={filters.page <= 1}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
-                  <Button variant="outline" size="icon" onClick={() => updateFilters({ page: Math.min(page + 1, totalPages) })} disabled={page >= totalPages}>
+                  <Button variant="outline" size="icon" onClick={() => updateFilters({ page: Math.min(page + 1, totalPages) })} disabled={filters.page >= totalPages}>
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>
