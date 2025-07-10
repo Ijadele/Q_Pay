@@ -26,6 +26,7 @@ import {
 } from "@/services/products/category";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import { OrderActionMenu } from "@/components/order/OrderActionMenu";
 
 const ItemCategoryPage = () => {
   const [page, setPage] = useState(1);
@@ -141,25 +142,12 @@ const ItemCategoryPage = () => {
                   <TableCell className="p-6">{item.name}</TableCell>
                   <TableCell>{item.description}</TableCell>
                   <TableCell className="text-center">
-                    <div className="inline-flex items-center overflow-hidden rounded-md border border-gray-300 bg-gray-200">
-                      <Link href={`category/add?id=${item.id}`}>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="rounded-none border-r border-gray-300 text-gray-500 hover:bg-gray-100"
-                        >
-                          <Pencil className="size-4" />
-                        </Button>
-                      </Link>
-                      <Button
-                        variant="destructive"
-                        size="icon"
-                        className="rounded-none bg-transparent text-red-500 hover:bg-gray-100"
-                        onClick={() => handleDeleteClick(item.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    <OrderActionMenu
+                      onEdit={() => {
+                        window.location.href = `/products/category/add?id=${item.id}`;
+                      }}
+                      onDelete={() => handleDeleteClick(item.id)}
+                    />
                   </TableCell>
                 </TableRow>
               ))}
