@@ -28,6 +28,7 @@ import AddInventory from "./add-inventory";
 import DeleteConfirmationModal from "./DeleteconfirmationalModal";
 import { toast } from "sonner";
 import InventoryStatCard from "@/components/productcard/card";
+import { OrderActionMenu } from "../order/OrderActionMenu";
 
 export default function ProductTable() {
   const [page, setPage] = useState(1);
@@ -141,27 +142,17 @@ export default function ProductTable() {
                   <TableCell>{inventory.product.category.name}</TableCell>
                   <TableCell>{inventory.product.price}</TableCell>
                   <TableCell>{inventory.quantity}</TableCell>
-                  <TableCell className="flex space-x-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => {
+                  <TableCell className="text-center">
+                    <OrderActionMenu
+                      onEdit={() => {
                         setSelectedId(inventory.id);
                         setOpen(true);
                       }}
-                    >
-                      <Pencil className="size-4" />
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      onClick={() => {
+                      onDelete={() => {
                         setSelectedId(inventory.product_id);
                         setShowDeleteModal(true);
                       }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    />
                   </TableCell>
                 </TableRow>
               ))}
