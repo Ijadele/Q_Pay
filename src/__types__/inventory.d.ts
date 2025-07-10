@@ -45,8 +45,3 @@ export interface SingleInventoryResponse {
   message: string;
   data: InventoryType;
 }
-
-export type CreateOrUpdateInventoryType = Omit<
-  InventoryType,
-  "id" | "createdAt" | "updatedAt" | "product"
->;

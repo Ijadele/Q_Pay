@@ -23,7 +23,6 @@ import {
   Plus,
   ReceiptText,
   Search,
-  Send,
   Trash2,
 } from "lucide-react";
 import {
@@ -201,7 +200,6 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                   <TableRow>
                     <TableHead />
                     {[
-                      "Order Name",
                       "Order Date",
                       "Items",
                       "QR",
@@ -218,7 +216,7 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                 <TableBody className="*:text-center">
                   {isLoading ? (
                     <TableRow>
-                      <TableCell colSpan={8}>
+                      <TableCell colSpan={7}>
                         <div className="flex items-center justify-center py-4">
                           <Loader2 className="animate-spin" />
                         </div>
@@ -227,7 +225,7 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                   ) : visibleOrders.length === 0 ? (
                     <TableRow>
                       <TableCell
-                        colSpan={8}
+                        colSpan={7}
                         className="text-muted-foreground py-10 text-center"
                       >
                         No results found for your search/filter.
@@ -243,7 +241,6 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                             onChange={() => toggleCheckbox(order.id)}
                           />
                         </TableCell>
-                        <TableCell>{order.order_name}</TableCell>
                         <TableCell>
                           {new Date(order.createdAt).toLocaleDateString(
                             "en-GB",

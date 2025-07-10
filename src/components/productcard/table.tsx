@@ -60,11 +60,12 @@ export default function ProductTable() {
     if (selectedId) {
       deleteProduct(selectedId, {
         onSuccess: () => {
-          toast.success("Category deleted successfully.");
+          toast.success("Product deleted successfully.");
           setShowDeleteModal(false);
+          refetch();
         },
         onError: () => {
-          toast.error("Error deleting category.");
+          toast.error("Error deleting Product.");
           setShowDeleteModal(false);
         },
       });
@@ -88,7 +89,7 @@ export default function ProductTable() {
       />
       <AddInventory
         updateData={inventories?.data.inventory.find(
-          (item) => item.id === selectedId,
+          (item) => item.product_id === selectedId,
         )}
         openModal={open}
         onClose={onClose}
@@ -161,7 +162,7 @@ export default function ProductTable() {
                     variant="destructive"
                     size="icon"
                     onClick={() => {
-                      setSelectedId(inventory.id);
+                      setSelectedId(inventory.product_id);
                       setShowDeleteModal(true);
                     }}
                   >

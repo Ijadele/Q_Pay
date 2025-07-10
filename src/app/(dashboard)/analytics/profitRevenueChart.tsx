@@ -5,7 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { CalendarDays, ChevronDown, Loader2 } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -17,19 +17,17 @@ import {
   Legend,
 } from "recharts";
 import { useState } from "react";
-
-const chartData = [
-  { month: "Jun", revenue: 24000, profit: 40000 },
-  { month: "Jul", revenue: 37000, profit: 35000 },
-  { month: "Aug", revenue: 33000, profit: 47000 },
-  { month: "Sep", revenue: 59000, profit: 59000 },
-  { month: "Oct", revenue: 67000, profit: 53000 },
-  { month: "Nov", revenue: 51000, profit: 40000 },
-  { month: "Dec", revenue: 43000, profit: 39000 },
-];
+import { useGetAnalyticsStats } from "@/services/dashboard";
 
 export default function ProfitRevenueChart() {
+  const { data, isLoading, isError } = useGetAnalyticsStats();
   const [filter, setFilter] = useState("Weekly");
+
+  const chartData = data?.data.map((item) => ({
+    month: item.month,
+    revenue: item.revenue,
+    profit: item.profit,
+  })) || [];
 
   return (
     <Card className="rounded-2xl p-4 shadow-md">
@@ -53,6 +51,16 @@ export default function ProfitRevenueChart() {
           </DropdownMenu>
         </div>
 
+      <div className="h-[280px] w-full">
+          {isLoading ? (
+            <div className="flex h-full items-center justify-center text-gray-500">
+              <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+          ) : isError ? (
+            <div className="flex h-full items-center justify-center text-red-500">
+              Failed to load data
+            </div>
+          ) : (
         <ResponsiveContainer width="100%" height={280}>
           <LineChart data={chartData} margin={{ top: 10, right: 20, bottom: 10, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -61,7 +69,7 @@ export default function ProfitRevenueChart() {
             <Tooltip
               formatter={(value: number) => value.toLocaleString()}
               contentStyle={{ borderRadius: 8, background: "#fff", borderColor: "#eee" }}
-              labelFormatter={(label) => `This Week`}
+              labelFormatter={() => filter}
             />
             <Legend iconType="circle" verticalAlign="bottom" height={36} />
             <Line
@@ -80,6 +88,8 @@ export default function ProfitRevenueChart() {
             />
           </LineChart>
         </ResponsiveContainer>
+          )}
+      </div>
       </CardContent>
     </Card>
   );

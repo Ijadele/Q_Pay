@@ -2,10 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {
-  useCreateOrder,
-  // useGetOrderById,
-} from "@/services/order";
+import { useCreateOrder } from "@/services/order";
 import { useGetInventories } from "@/services/products/inventory";
 import Navbar from "@/components/layout/navbar";
 import { Button } from "@/components/ui/button";
@@ -19,23 +16,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PlusCircle, Loader2 } from "lucide-react";
-import Link from "next/link";
 import { toast } from "sonner";
 import { useGetQrs } from "@/services/qr";
 
 const AddOrderPage = () => {
-  // const searchParams = useSearchParams();
   const router = useRouter();
-  // const id = searchParams.get("id");
 
   const { data: inventoriesData, isLoading: loadingInventories } =
     useGetInventories();
   const { data: qrData } = useGetQrs();
-  // const { data: orderData} = useGetOrderById(id || "");
   const { mutateAsync: createOrder } = useCreateOrder();
 
   const [formData, setFormData] = useState({
-    inventory: [""],
+    inventory: [{ product_id: "", quantity: 1 }],
     order_name: "",
     qr_id: "",
   });
@@ -46,31 +39,49 @@ const AddOrderPage = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleInventoryChange = (index: number, value: string) => {
+  const handleInventoryChange = (
+    index: number,
+    field: "product_id" | "quantity",
+    value: string | number,
+  ) => {
     const updated = [...formData.inventory];
-    updated[index] = value;
+    updated[index] = {
+      ...updated[index],
+      [field]: field === "quantity" ? Number(value) : value,
+    };
     setFormData((prev) => ({ ...prev, inventory: updated }));
+  };
+
+  const addInventoryRow = () => {
+    setFormData((prev) => ({
+      ...prev,
+      inventory: [...prev.inventory, { product_id: "", quantity: 1 }],
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.order_name || !formData.qr_id || !formData.inventory.length) {
-      toast.error("Please fill in all fields.");
+    if (!formData.qr_id || !formData.inventory.length) {
+      toast.error("Please fill in all required fields.");
       return;
     }
 
     setLoading(true);
     try {
       const inventoryList = inventoriesData?.data.inventory || [];
-      const selectedInventories = formData.inventory.map((productId) => {
-        const found = inventoryList.find((inv) => inv.product.id === productId);
-        return {
-          product_id: productId,
-          quantity: found?.quantity || 1,
-          price: found?.product.price || 0,
-        };
-      });
+      const selectedInventories = formData.inventory.map(
+        ({ product_id, quantity }) => {
+          const found = inventoryList.find(
+            (inv) => inv.product.id === product_id,
+          );
+          return {
+            product_id,
+            quantity,
+            price: found?.product.price || 0,
+          };
+        },
+      );
 
       const totalAmount = selectedInventories.reduce(
         (acc, item) => acc + item.quantity * item.price,
@@ -78,13 +89,13 @@ const AddOrderPage = () => {
       );
 
       const payload = {
+        order_name: formData.order_name,
         total_amount: totalAmount,
         products: selectedInventories.map(({ product_id, quantity }) => ({
           product_id,
           quantity,
         })),
         qr_id: formData.qr_id,
-        order_name: formData.order_name,
       };
 
       await createOrder(payload);
@@ -97,7 +108,14 @@ const AddOrderPage = () => {
     }
   };
 
-  // if (id && loadingOrder) return <p className="p-8">Loading order...</p>;
+  if (loadingInventories) {
+    return (
+      <div className="flex h-screen flex-col items-center justify-center space-y-4 text-gray-600">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <p>Loading inventory data...</p>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -116,65 +134,60 @@ const AddOrderPage = () => {
             <Label className="text-sm font-medium text-gray-800">
               Inventory
             </Label>
-            {formData.inventory.map((productId, index) =>
-              loadingInventories ? (
-                <div key={index} className="min-h-8">
-                  Loading...
-                </div>
-              ) : inventoriesData?.data.inventory.length ? (
+            {formData.inventory.map((item, index) => (
+              <div key={index} className="grid grid-cols-2 gap-4">
+                {/* Inventory Item */}
                 <Select
-                  key={index}
-                  onValueChange={(value) => handleInventoryChange(index, value)}
-                  value={productId}
+                  onValueChange={(value) =>
+                    handleInventoryChange(index, "product_id", value)
+                  }
+                  value={item.product_id}
                 >
-                  <SelectTrigger className="mt-2 w-full border-gray-400">
-                    <SelectValue placeholder="Select item from inventories" />
+                  <SelectTrigger className="border-gray-400">
+                    <SelectValue placeholder="Select item" />
                   </SelectTrigger>
                   <SelectContent>
-                    {inventoriesData.data.inventory.map((item) => (
-                      <SelectItem key={item.id} value={item.product.id}>
-                        {item.product.name}
+                    {inventoriesData?.data.inventory.map((inv) => (
+                      <SelectItem key={inv.id} value={inv.product.id}>
+                        {inv.product.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-              ) : (
-                <div className="mt-2 rounded-md border p-4 text-sm text-gray-500">
-                  <p>No inventory found.</p>
-                  <Link
-                    href="/products"
-                    className="text-primary mt-2 flex items-center gap-2"
-                  >
-                    <PlusCircle className="h-4 w-4" />
-                    <span>Add Products</span>
-                  </Link>
-                </div>
-              ),
-            )}
+
+                {/* Quantity */}
+                <Input
+                  type="number"
+                  placeholder="Qty"
+                  min={1}
+                  value={item.quantity}
+                  onChange={(e) =>
+                    handleInventoryChange(index, "quantity", e.target.value)
+                  }
+                />
+              </div>
+            ))}
+
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-2 text-sm"
+              onClick={addInventoryRow}
+            >
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Add More Items
+            </Button>
           </div>
 
-          {/* Customer Name */}
+          {/* QR Select */}
           <div>
-            <Label className="text-sm font-medium text-gray-800">
-              Order Name
-            </Label>
-            <Input
-              placeholder="Enter Order Name"
-              className="mt-2 border-gray-400"
-              value={formData.order_name}
-              onChange={(e) => handleChange("order_name", e.target.value)}
-            />
-          </div>
-
-          {/* Table */}
-          <div>
-            <Label className="text-sm font-medium text-gray-800">Table</Label>
+            <Label className="text-sm font-medium text-gray-800">QR Code</Label>
             <Select
               onValueChange={(value) => handleChange("qr_id", value)}
               value={formData.qr_id}
             >
               <SelectTrigger className="mt-2 w-full border-gray-400">
-                <SelectValue placeholder="Select Table" />
+                <SelectValue placeholder="Select QR code" />
               </SelectTrigger>
               <SelectContent>
                 {qrData?.data?.map((qr) => (
@@ -187,21 +200,19 @@ const AddOrderPage = () => {
           </div>
 
           {/* Submit Button */}
-          {(inventoriesData?.data?.inventory?.length ?? 0) > 0 && (
-            <div className="flex justify-end pt-4">
-              <Button
-                type="submit"
-                className="rounded-md bg-orange-500 text-white hover:bg-orange-600"
-                disabled={loading}
-              >
-                {loading ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  "Add New Order"
-                )}
-              </Button>
-            </div>
-          )}
+          <div className="flex justify-end pt-4">
+            <Button
+              type="submit"
+              className="rounded-md bg-orange-500 text-white hover:bg-orange-600"
+              disabled={loading}
+            >
+              {loading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                "Add New Order"
+              )}
+            </Button>
+          </div>
         </form>
       </div>
     </div>

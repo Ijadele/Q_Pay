@@ -23,14 +23,10 @@ export default function ProfileUpdateForm() {
           height={60}
           className="rounded-full border object-cover"
         />
-        <div className="flex gap-2">
           <Button className="bg-orange-500 hover:bg-orange-600 text-white rounded-md px-4 py-2">
             Upload New
           </Button>
-          <Button variant="outline" className="rounded-md px-4 py-2">
-            Delete
-          </Button>
-        </div>
+         
       </div>
 
       {/* Form Fields */}
