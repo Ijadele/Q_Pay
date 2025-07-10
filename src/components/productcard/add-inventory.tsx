@@ -19,6 +19,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { InventoryType } from "@/__types__/inventory";
 import { CategoriesDropdown } from "./category-dropdown";
+import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   name: z.string().min(1, "Product name is required"),
@@ -96,17 +97,16 @@ const AddInventory = ({
   }, [openModal]);
 
   const handleDiscardForm = () => {
-    console.log("Discarding form");
     reset({
       name: "",
       description: "",
       price: 0,
       quantity: 1,
       category_id: "",
-      currency: "",
+      currency: "NGN",
       sku: "",
       expiryDate: "",
-      unit: "",
+      unit: "grams",
     });
     setPreview(null);
     if (fileInputRef.current) {
@@ -127,9 +127,9 @@ const AddInventory = ({
       formData.append("price", data.price.toString());
       formData.append("quantity", data.quantity.toString());
       formData.append("category_id", data.category_id);
-      formData.append("currency", data.currency);
+      formData.append("currency", "NGN");
       formData.append("expiryDate", data.expiryDate || "");
-      formData.append("unit", data.unit || "");
+      formData.append("unit", "grams");
       formData.append("image", file || "");
       formData.append("sku", data.sku || "");
 
@@ -188,7 +188,7 @@ const AddInventory = ({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* Image Upload */}
           <div
-            className="flex items-center justify-center gap-4"
+            className="flex items-center gap-4"
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
@@ -227,57 +227,55 @@ const AddInventory = ({
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="w-32 text-sm font-medium text-gray-600">
+            <label
+              className={cn("w-32 text-sm font-medium text-gray-600", {
+                "border-red-500": !!errors.name,
+              })}
+            >
               Product Name:
             </label>
-            <Input
-              className="flex-1 text-sm"
-              placeholder="Enter currency"
-              {...register("name")}
-            />
-            {errors.currency && (
-              <p className="text-sm text-red-500">{errors.currency.message}</p>
-            )}
+            <div className="flex-1">
+              <Input
+                className={cn("text-sm", {
+                  "border-red-500": !!errors.name,
+                })}
+                placeholder="Enter currency"
+                {...register("name")}
+              />
+              {errors.name && (
+                <p className="text-sm text-red-500">{errors.name.message}</p>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-4">
             <label className="w-32 text-sm font-medium text-gray-600">
               Product Category:
             </label>
-            <CategoriesDropdown
-              udpateCategory={updateCategory}
-              categoryId={updateData?.product.category_id || ""}
-            />
-            {errors.category_id && (
-              <p className="text-sm text-red-500">
-                {errors.category_id.message}
-              </p>
-            )}
+            <div className="flex-1">
+              <CategoriesDropdown
+                udpateCategory={updateCategory}
+                categoryId={updateData?.product.category_id || ""}
+                onclose={() => setOpen(false)}
+              />
+              {errors.category_id && (
+                <p className="text-sm text-red-500">
+                  {errors.category_id.message}
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-4">
             <label className="w-32 text-sm font-medium text-gray-600">
               Description:
             </label>
+            <div className="flex-1"></div>
             <textarea
               className="h-10 flex-1 resize-none rounded-md border px-3 py-2 text-sm outline-none"
               placeholder="Enter product description"
               {...register("description")}
             />
-          </div>
-
-          <div className="flex items-center gap-4">
-            <label className="w-32 text-sm font-medium text-gray-600">
-              Currency:
-            </label>
-            <Input
-              className="flex-1 text-sm"
-              placeholder="Enter currency"
-              {...register("currency")}
-            />
-            {errors.currency && (
-              <p className="text-sm text-red-500">{errors.currency.message}</p>
-            )}
           </div>
 
           <div className="flex items-center gap-4">
@@ -342,7 +340,7 @@ const AddInventory = ({
             </label>
             <Input
               className="flex-1 text-sm"
-              placeholder="Enter expiry date"
+              placeholder="Enter sku"
               {...register("sku")}
             />
           </div>

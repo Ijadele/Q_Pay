@@ -80,7 +80,7 @@ export default function ProductTable() {
 
   return (
     <div className="flex flex-col gap-4 p-4 md:p-8">
-      <div className="flex justify-end py-2" onClick={() => setOpen(true)}>
+      <div className="flex justify-end py-2">
         <Button className="flex items-center" onClick={() => setOpen(true)}>
           <PlusCircle />
           Add an Item
@@ -138,7 +138,7 @@ export default function ProductTable() {
                     />
                   </TableCell>
                   <TableCell>{inventory.product.name}</TableCell>
-                  <TableCell>{inventory.product.category_id}</TableCell>
+                  <TableCell>{inventory.product.category.name}</TableCell>
                   <TableCell>{inventory.product.price}</TableCell>
                   <TableCell>{inventory.quantity}</TableCell>
                   <TableCell className="flex space-x-2">
