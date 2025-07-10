@@ -130,8 +130,8 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
 
   useEffect(() => {
     if (!compact) {
-    const handler = setTimeout(() => refetch(), 500);
-    return () => clearTimeout(handler);
+      const handler = setTimeout(() => refetch(), 500);
+      return () => clearTimeout(handler);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, search, status, categoryIds, startDate, endDate]);
@@ -166,7 +166,10 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
               {!compact ? (
                 <div className="flex items-center gap-2">
                   <div className="relative">
-                    <Search size={20} className="absolute top-2.5 left-2.5 text-muted-foreground" />
+                    <Search
+                      size={20}
+                      className="text-muted-foreground absolute top-2.5 left-2.5"
+                    />
                     <Input
                       className="pl-10"
                       placeholder="Search"
@@ -178,18 +181,27 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="outline" className="border-2 border-zinc-500 text-zinc-500">
+                      <Button
+                        variant="outline"
+                        className="border-2 border-zinc-500 text-zinc-500"
+                      >
                         <Filter className="mr-2" /> Filter
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-auto py-2">
-                      <FilterToolbar filters={filters} updateFilters={updateFilters} />
+                      <FilterToolbar
+                        filters={filters}
+                        updateFilters={updateFilters}
+                      />
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
               ) : (
-                <Link href="/order" className="text-primary text-center text-sm pr-12">
-                  See All 
+                <Link
+                  href="/order"
+                  className="text-primary pr-12 text-center text-sm"
+                >
+                  See All
                 </Link>
               )}
             </div>
@@ -345,31 +357,53 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
         )}
       </div>
       {!compact && (
-              <div className="flex items-center justify-between pt-4">
-                {selectedIds.length > 0 ? (
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setShowBulkEditModal(true)}>
-                      <Pencil className="h-4 w-4" /> Edit
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => setShowDeleteModal(true)}>
-                      <Trash2 className="h-4 w-4" /> Delete
-                    </Button>
-                  </div>
-                ) : <div />}
+        <div className="flex items-center justify-between pt-4">
+          {selectedIds.length > 0 ? (
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowBulkEditModal(true)}
+              >
+                <Pencil className="h-4 w-4" /> Edit
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowDeleteModal(true)}
+              >
+                <Trash2 className="h-4 w-4" /> Delete
+              </Button>
+            </div>
+          ) : (
+            <div />
+          )}
 
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <p>
-                    Page {page} of {totalCount}
-                  </p>
-                  <Button variant="outline" size="icon" onClick={() => updateFilters({ page: Math.max(page - 1, 1) })} disabled={page <= 1}>
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                  <Button variant="outline" size="icon" onClick={() => updateFilters({ page: Math.min(page + 1, totalPages) })} disabled={page >= totalPages}>
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            )}
+          <div className="text-muted-foreground flex items-center gap-2 text-sm">
+            <p>
+              Page {page} of {totalPages}
+            </p>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => updateFilters({ page: Math.max(page - 1, 1) })}
+              disabled={page <= 1}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() =>
+                updateFilters({ page: Math.min(page + 1, totalPages) })
+              }
+              disabled={page >= totalPages}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

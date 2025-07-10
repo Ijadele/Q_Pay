@@ -25,15 +25,15 @@ const AddCategory = () => {
   const { data: category } = useGetCategoryById(id ? id : "");
 
   const [formData, setFormData] = useState({
-    name: category?.category[0].name || "",
-    description: category?.category[0].description || "",
+    name: category?.name || "",
+    description: category?.description || "",
   });
 
   useEffect(() => {
     if (category) {
       setFormData({
-        name: category?.category[0].name,
-        description: category?.category[0].description,
+        name: category?.name || "",
+        description: category?.description || "",
       });
     }
   }, [category]);
