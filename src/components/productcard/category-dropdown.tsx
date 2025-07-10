@@ -11,16 +11,27 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useGetCategories } from "@/services/products/category";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface Props {
   udpateCategory: (id: string) => void;
   categoryId: string;
+  onclose: () => void;
 }
 
-export function CategoriesDropdown({ udpateCategory, categoryId }: Props) {
+export function CategoriesDropdown({
+  udpateCategory,
+  categoryId,
+  onclose,
+}: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const { data: categories } = useGetCategories();
+  const router = useRouter();
+
+  const handleNavigation = () => {
+    router.push("/products/category/add");
+    onclose();
+  };
 
   useEffect(() => {
     udpateCategory(selectedCategory ?? "");
@@ -58,13 +69,13 @@ export function CategoriesDropdown({ udpateCategory, categoryId }: Props) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem>
-          <Link
-            href="/products/category/add"
+          <div
             className="flex items-center gap-2 py-2"
+            onClick={handleNavigation}
           >
             <PlusCircle />
             <span>Add Category</span>
-          </Link>
+          </div>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

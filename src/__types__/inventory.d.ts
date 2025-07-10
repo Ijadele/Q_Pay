@@ -11,6 +11,14 @@ export interface InventoryProduct {
   price: number;
   createdAt: string;
   updatedAt: string;
+  category: {
+    id: string;
+    name: string;
+    description: string;
+    business_id: string;
+    createdAt: string;
+    updatedAt: string;
+  };
 }
 
 export interface InventoryType {
@@ -22,6 +30,14 @@ export interface InventoryType {
   createdAt: string;
   updatedAt: string;
   product: InventoryProduct;
+  // category: {
+  //   id: string;
+  //   name: string;
+  //   description: string;
+  //   business_id: string;
+  //   createdAt: string;
+  //   updatedAt: string;
+  // };
 }
 
 export interface InventoryListResponse {

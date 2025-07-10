@@ -48,7 +48,7 @@ const LinkItem = ({
   return (
     <div
       className={cn(
-        "relative pr-2 before:absolute before:top-0 before:-left-0 before:h-full before:w-2 before:rounded-tr-md before:rounded-br-md before:transition-all before:duration-300",
+        "relative pr-2 before:absolute before:top-0 before:-left-0 before:h-full before:w-2 before:rounded-tr-md before:rounded-br-md before:transition-all before:duration-300 max-md:hidden",
         {
           "before:bg-primary": currentPath.includes(href as string),
         },

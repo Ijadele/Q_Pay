@@ -27,7 +27,8 @@ const AddOrderPage = () => {
   const { orderId } = useParams();
   const isEditing = !!orderId;
 
-  const { data: inventoriesData, isLoading: loadingInventories } = useGetInventories();
+  const { data: inventoriesData, isLoading: loadingInventories } =
+    useGetInventories();
   const { data: qrData } = useGetQrs();
   const { data: existingOrderData, isLoading: loadingOrder } = useGetOrderById(orderId as string);
   const { mutateAsync: createOrder } = useCreateOrder();
@@ -58,7 +59,11 @@ const AddOrderPage = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleInventoryChange = (index: number, field: "product_id" | "quantity", value: string | number) => {
+  const handleInventoryChange = (
+    index: number,
+    field: "product_id" | "quantity",
+    value: string | number,
+  ) => {
     const updated = [...formData.inventory];
     updated[index] = {
       ...updated[index],
@@ -85,24 +90,31 @@ const AddOrderPage = () => {
     setLoading(true);
     try {
       const inventoryList = inventoriesData?.data.inventory || [];
-      const selectedInventories = formData.inventory.map(({ product_id, quantity }) => {
-        const found = inventoryList.find((inv) => inv.product.id === product_id);
-        return {
-          product_id,
-          quantity,
-          price: found?.product.price || 0,
-        };
-      });
+      const selectedInventories = formData.inventory.map(
+        ({ product_id, quantity }) => {
+          const found = inventoryList.find(
+            (inv) => inv.product.id === product_id,
+          );
+          return {
+            product_id,
+            quantity,
+            price: found?.product.price || 0,
+          };
+        },
+      );
 
       const totalAmount = selectedInventories.reduce(
         (acc, item) => acc + item.quantity * item.price,
-        0
+        0,
       );
 
       const payload = {
         order_name: formData.order_name,
         total_amount: totalAmount,
-        products: selectedInventories.map(({ product_id, quantity }) => ({ product_id, quantity })),
+        products: selectedInventories.map(({ product_id, quantity }) => ({
+          product_id,
+          quantity,
+        })),
         qr_id: formData.qr_id,
       };
 
@@ -138,15 +150,22 @@ const AddOrderPage = () => {
           {isEditing ? "Edit Order" : "Create New Order"}
         </h1>
 
-        <form onSubmit={handleSubmit} className="space-y-6 rounded-lg bg-white p-8">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-6 rounded-lg bg-white p-8"
+        >
           {/* Inventory Select */}
           <div className="space-y-4">
-            <Label className="text-sm font-medium text-gray-800">Inventory</Label>
+            <Label className="text-sm font-medium text-gray-800">
+              Inventory
+            </Label>
             {formData.inventory.map((item, index) => (
               <div key={index} className="grid grid-cols-2 gap-4">
                 {/* Inventory Item */}
                 <Select
-                  onValueChange={(value) => handleInventoryChange(index, "product_id", value)}
+                  onValueChange={(value) =>
+                    handleInventoryChange(index, "product_id", value)
+                  }
                   value={item.product_id}
                 >
                   <SelectTrigger className="border-gray-400">
@@ -184,7 +203,6 @@ const AddOrderPage = () => {
               Add More Items
             </Button>
           </div>
-
 
           {/* QR Select */}
           <div>

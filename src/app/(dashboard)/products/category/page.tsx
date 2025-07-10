@@ -3,10 +3,10 @@
 import { Button } from "@/components/ui/button";
 import {
   Trash2,
-  SquarePen,
   ChevronLeft,
   ChevronRight,
   Loader2,
+  Pencil,
 } from "lucide-react";
 import {
   Table,
@@ -148,7 +148,7 @@ const ItemCategoryPage = () => {
                           size="icon"
                           className="rounded-none border-r border-gray-300 text-gray-500 hover:bg-gray-100"
                         >
-                          <SquarePen className="h-4 w-4" />
+                          <Pencil className="size-4" />
                         </Button>
                       </Link>
                       <Button

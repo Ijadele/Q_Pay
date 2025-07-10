@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 // components/order/ReceiptModal.tsx
 "use client";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -8,22 +9,25 @@ import { useGetOrderById } from "@/services/order";
 type ReceiptModalProps = {
   open: boolean;
   onClose: () => void;
-  orderId: string| null;
+  orderId: string | null;
 };
 
-export default function ReceiptModal({ open, onClose, orderId }: ReceiptModalProps) {
+export default function ReceiptModal({
+  open,
+  onClose,
+  orderId,
+}: ReceiptModalProps) {
   const { data, isLoading, error } = useGetOrderById(orderId ?? "");
-  const order = data
+  const order = data;
   if (!orderId || isLoading || error || !order) return null;
 
-    // Subtotal: sum of (price × quantity)
-  const subtotal = order.total_amount
+  // Subtotal: sum of (price × quantity)
+  const subtotal = order.total_amount;
 
   const discount = 0; // Set this to actual value if available
   const tax = 0; // Set this to actual value if applicable
 
   const total = subtotal - discount + tax;
-
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -44,7 +48,7 @@ export default function ReceiptModal({ open, onClose, orderId }: ReceiptModalPro
           | {order.qr?.name}
         </p>
 
-        <div className="border-t-2 w-4/5 m-auto border-dashed"/>
+        <div className="m-auto w-4/5 border-t-2 border-dashed" />
         <table className="w-full text-sm">
           <thead className="">
             <tr>
@@ -63,7 +67,7 @@ export default function ReceiptModal({ open, onClose, orderId }: ReceiptModalPro
             ))}
           </tbody>
         </table>
-        <div className="border-t-2 w-4/5 m-auto border-dashed"/>
+        <div className="m-auto w-4/5 border-t-2 border-dashed" />
         <div className="mt-2 space-y-1 text-sm">
           <div className="flex justify-between">
             <span>Subtotal</span>
@@ -71,9 +75,7 @@ export default function ReceiptModal({ open, onClose, orderId }: ReceiptModalPro
           </div>
           <div className="flex justify-between">
             <span>Discount</span>
-            <span>
-              - {discount.toLocaleString()}
-            </span>
+            <span>- {discount.toLocaleString()}</span>
           </div>
           <div className="flex justify-between">
             <span>Tax & Service Fees</span>
@@ -86,17 +88,17 @@ export default function ReceiptModal({ open, onClose, orderId }: ReceiptModalPro
         </div>
 
         {order.qr?.qr_data && (
-        <div className="mt-4 flex flex-col items-end">
-          <img
+          <div className="mt-4 flex flex-col items-end">
+            <img
               src={order.qr.qr_data}
               alt={order.qr.name}
               className="h-24 w-24 rounded border"
             />
-       
-        <p className="text-right text-sm text-gray-500">Scan to Pay</p>
-         </div>
-)}
-        <Button className="mt-4 mx-auto w-1/2 bg-orange-500 hover:bg-orange-600">
+
+            <p className="text-right text-sm text-gray-500">Scan to Pay</p>
+          </div>
+        )}
+        <Button className="mt-4 w-full bg-orange-500 hover:bg-orange-600">
           Print
           <Download className="mr-2 h-4 w-4" />
         </Button>
