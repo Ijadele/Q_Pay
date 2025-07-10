@@ -50,6 +50,7 @@ const AddInventory = ({
   const [preview, setPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [resetCategory, setResetCategory] = useState(0);
 
   useEffect(() => {
     setOpen(openModal || false);
@@ -70,23 +71,23 @@ const AddInventory = ({
 
   useEffect(() => {
     if (updateData) {
-      reset({
-        name: updateData.product.name,
-        description: updateData.product.description,
-        price: updateData.product.price,
-        quantity: updateData.quantity,
-        category_id: updateData.product.category_id,
-        // currency: "NGN",
-        sku: updateData.product.sku,
-        expiryDate: updateData.product.expiryDate,
-        // unit: updateData.product.unit,
-      });
+      setValue("name", updateData.product.name);
+      setValue("description", updateData.product.description);
+      setValue("price", updateData.product.price);
+      setValue("quantity", updateData.quantity);
+      setValue("category_id", updateData.product.category_id);
+      // setValue("currency", "NGN");
+      setValue("sku", updateData.product.sku);
+      setValue("expiryDate", updateData.product.expiryDate);
+      // setValue("unit", updateData.product.unit);
       setPreview(updateData.product.image || null);
-    } else {
-      reset(); // also reset if updateData is undefined
-      setPreview(null);
     }
-  }, [updateData, reset]);
+    // else {
+    //   reset(); // also reset if updateData is undefined
+    //   setPreview(null);
+    // }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updateData]);
 
   const updateCategory = (categoryId: string) => {
     setValue("category_id", categoryId);
@@ -97,22 +98,14 @@ const AddInventory = ({
   }, [openModal]);
 
   const handleDiscardForm = () => {
-    reset({
-      name: "",
-      description: "",
-      price: 0,
-      quantity: 1,
-      category_id: "",
-      // currency: "NGN",
-      sku: "",
-      expiryDate: "",
-      // unit: "grams",
-    });
+    // if (updateData) return;
+    reset();
     setPreview(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
     setFile(null);
+    setResetCategory((prev) => prev + 1);
   };
 
   const onSubmit = async (data: FormData) => {
@@ -134,7 +127,6 @@ const AddInventory = ({
       formData.append("sku", data.sku || "");
 
       if (updateData) {
-        console.log("id");
         await updateProduct({
           id: updateData?.product.id || "",
           data: {
@@ -146,7 +138,11 @@ const AddInventory = ({
       }
 
       handleDiscardForm();
-      toast.success("Product created successfully!");
+      toast.success(
+        updateData
+          ? "Product updated successfully!"
+          : "Product created successfully!",
+      );
       setOpen(false);
       onClose();
     } catch (error) {
@@ -197,6 +193,7 @@ const AddInventory = ({
                 const reader = new FileReader();
                 reader.onload = () => setPreview(reader.result as string);
                 reader.readAsDataURL(file);
+                setFile(file);
               }
             }}
           >
@@ -208,7 +205,7 @@ const AddInventory = ({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={preview}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full rounded-md object-cover"
                   alt="Preview"
                 />
               ) : (
@@ -257,6 +254,7 @@ const AddInventory = ({
                 udpateCategory={updateCategory}
                 categoryId={updateData?.product.category_id || ""}
                 onclose={() => setOpen(false)}
+                triggerReset={resetCategory}
               />
               {errors.category_id && (
                 <p className="text-sm text-red-500">
@@ -289,67 +287,73 @@ const AddInventory = ({
             <label className="w-32 text-sm font-medium text-gray-600">
               Buying Price:
             </label>
-            <Input
-              className="flex-1 text-sm"
-              placeholder="Enter buying price"
-              type="number"
-              {...register("price", { valueAsNumber: true })}
-            />
-            {errors.price && (
-              <p className="text-sm text-red-500">{errors.price.message}</p>
-            )}
+            <div className="flex-1">
+              <Input
+                className="flex-1 text-sm"
+                placeholder="Enter buying price"
+                type="number"
+                {...register("price", { valueAsNumber: true })}
+              />
+              {errors.price && (
+                <p className="text-sm text-red-500">{errors.price.message}</p>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-4">
             <label className="w-32 text-sm font-medium text-gray-600">
               Quantity:
             </label>
-            <Input
-              className="flex-1 text-sm"
-              placeholder="Enter product quantity"
-              type="number"
-              {...register("quantity", { valueAsNumber: true })}
-            />
-            {errors.quantity && (
-              <p className="text-sm text-red-500">{errors.quantity.message}</p>
-            )}
+            <div className="flex-1">
+              <Input
+                className="flex-1 text-sm"
+                placeholder="Enter product quantity"
+                type="number"
+                {...register("quantity", { valueAsNumber: true })}
+              />
+              {errors.quantity && (
+                <p className="text-sm text-red-500">
+                  {errors.quantity.message}
+                </p>
+              )}
+            </div>
           </div>
-
-          {/* <div className="flex items-center gap-4">
-            <label className="w-32 text-sm font-medium text-gray-600">
-              Unit:
-            </label>
-            <Input
-              className="flex-1 text-sm"
-              placeholder="Enter product unit"
-              {...register("unit")}
-            />
-            {errors.unit && (
-              <p className="text-sm text-red-500">{errors.unit.message}</p>
-            )}
-          </div> */}
 
           <div className="flex items-center gap-4">
             <label className="w-32 text-sm font-medium text-gray-600">
               Expiry Date:
             </label>
-            <Input
-              className="flex-1 text-sm"
-              placeholder="Enter expiry date"
-              type="date"
-              {...register("expiryDate")}
-            />
+            <div className="flex-1">
+              <div className="flex-1">
+                <Input
+                  className="text-sm"
+                  placeholder="Enter expiry date"
+                  type="date"
+                  {...register("expiryDate")}
+                />
+                {errors.expiryDate && (
+                  <p className="text-sm text-red-500">
+                    {errors.expiryDate.message}
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
 
           <div className="flex items-center gap-4">
             <label className="w-32 text-sm font-medium text-gray-600">
               Product SKU:
             </label>
-            <Input
-              className="flex-1 text-sm"
-              placeholder="Enter sku"
-              {...register("sku")}
-            />
+            <div className="flex-1">
+              <Input
+                className="flex-1 text-sm"
+                placeholder="Enter sku"
+                {...register("sku")}
+              />
+              {errors.sku && (
+                <p className="text-sm text-red-500">{errors.sku.message}</p>
+              )}
+            </div>
           </div>
 
           {/* Footer Buttons */}

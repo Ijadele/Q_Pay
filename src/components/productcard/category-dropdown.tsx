@@ -17,12 +17,14 @@ interface Props {
   udpateCategory: (id: string) => void;
   categoryId: string;
   onclose: () => void;
+  triggerReset: number;
 }
 
 export function CategoriesDropdown({
   udpateCategory,
   categoryId,
   onclose,
+  triggerReset,
 }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const { data: categories } = useGetCategories();
@@ -32,6 +34,14 @@ export function CategoriesDropdown({
     router.push("/products/category/add");
     onclose();
   };
+
+  useEffect(() => {
+    if (triggerReset) {
+      setSelectedCategory(null);
+      udpateCategory("");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [triggerReset]);
 
   useEffect(() => {
     udpateCategory(selectedCategory ?? "");
@@ -46,7 +56,7 @@ export function CategoriesDropdown({
     <DropdownMenu>
       <DropdownMenuTrigger asChild className="flex flex-1 items-start">
         <div
-          className={`"cursor-pointer rounded-md border p-2 text-sm ${selectedCategory ? "text-zinc-800" : "text-gray-500"}`}
+          className={`"cursor-pointer cursor-pointer rounded-md border p-2 text-sm ${selectedCategory ? "text-zinc-800" : "text-gray-500"}`}
         >
           {selectedCategory
             ? categories?.category.find(
@@ -70,7 +80,7 @@ export function CategoriesDropdown({
         <DropdownMenuSeparator />
         <DropdownMenuItem>
           <div
-            className="flex items-center gap-2 py-2"
+            className="flex w-full cursor-pointer items-center gap-2 rounded-md p-2 hover:bg-zinc-100"
             onClick={handleNavigation}
           >
             <PlusCircle />

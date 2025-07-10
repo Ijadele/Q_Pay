@@ -11,15 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Trash2,
-  // FileText,
-  Pencil,
-  Loader2,
-  PlusCircle,
-  ChevronRight,
-  ChevronLeft,
-} from "lucide-react";
+import { Loader2, PlusCircle, ChevronRight, ChevronLeft } from "lucide-react";
 
 import React, { useEffect, useState } from "react";
 import { useDeleteProduct } from "@/services/products/products";
@@ -145,7 +137,7 @@ export default function ProductTable() {
                   <TableCell className="text-center">
                     <OrderActionMenu
                       onEdit={() => {
-                        setSelectedId(inventory.id);
+                        setSelectedId(inventory.product_id);
                         setOpen(true);
                       }}
                       onDelete={() => {

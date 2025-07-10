@@ -1,13 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
-  Pencil,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import {
   Table,
   TableBody,
