@@ -97,7 +97,7 @@ export const useCreateProduct = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["inventories"] });
-      queryClient.refetchQueries({ queryKey: ["inventories"] });
+      queryClient.invalidateQueries({ queryKey: ["product-stats"] });
     },
   });
 };
@@ -123,6 +123,7 @@ export const useUpdateProduct = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["inventories"] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["product-stats"] });
     },
   });
 };
@@ -142,6 +143,7 @@ export const useDeleteProduct = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["product-stats"] });
     },
   });
 };
