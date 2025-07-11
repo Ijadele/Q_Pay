@@ -25,7 +25,7 @@ export const useGetProducts = () => {
 // GET single product by ID
 export const useGetProductById = (id: string) => {
   return useQuery({
-    queryKey: ["product", id],
+    queryKey: ["product"],
     queryFn: async () => {
       try {
         const response = await axios.get<SingleProductResponse>(
@@ -37,6 +37,43 @@ export const useGetProductById = (id: string) => {
       }
     },
     enabled: !!id,
+  });
+};
+export const useGetProductStat = () => {
+  return useQuery({
+    queryKey: ["product-stats"],
+    queryFn: async () => {
+      try {
+        const response = await axios.get<{
+          status: number;
+          success: boolean;
+          message: string;
+          data: {
+            categories: {
+              count: number;
+              period: string;
+            };
+            totalProducts: {
+              count: number;
+              revenue: number;
+              period: string;
+            };
+            topSelling: {
+              count: number;
+              cost: number;
+              period: string;
+            };
+            lowStocks: {
+              ordered: number;
+              notInStock: number;
+            };
+          };
+        }>(`product/product-stats`);
+        return response.data.data;
+      } catch (error) {
+        throw new Error((error as Error).message);
+      }
+    },
   });
 };
 
