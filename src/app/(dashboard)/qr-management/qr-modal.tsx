@@ -6,21 +6,33 @@ import { Input } from "@/components/ui/input";
 import { useCreateQr } from "@/services/qr";
 import { Download } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 //use shadch dialog below
 interface QrModalProps {
   isOpen: boolean;
   onClose: () => void;
+  viewQr?: {
+    name: string;
+    qr_data: string;
+  } | null;
 }
 
-export default function QrModal({ isOpen, onClose }: QrModalProps) {
+export default function QrModal({ isOpen, onClose, viewQr }: QrModalProps) {
   const [qrName, setQrName] = useState("");
   const [step, setStep] = useState(1); // Step to track the QR code generation process
   const [qrImageUrl, setQrImageUrl] = useState("");
 
   const { mutateAsync: createQr } = useCreateQr();
+
+  useEffect(() => {
+    if (viewQr) {
+      setQrName(viewQr.name);
+      setQrImageUrl(viewQr.qr_data);
+      setStep(2);
+    }
+  }, [viewQr]);
 
   const handleGenerateQrCode = async () => {
     if (!qrName.trim()) {
@@ -37,10 +49,12 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
     }
   };
 
-  // const handleDownload = () => {
-  //   saveAs(qrImageUrl, `${qrName}.png`);
-  //   setStep(3);
-  // };
+ const handleDownload = () => {
+    const link = document.createElement("a");
+    link.href = qrImageUrl;
+    link.download = `${qrName}.png`;
+    link.click();
+  };
 
   const reset = () => {
     setQrName("");
@@ -52,8 +66,6 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
   return (
     <Dialog open={isOpen} onOpenChange={reset}>
       <DialogContent>
-        {/* <DialogContent className="border-0 bg-transparent p-0 shadow-none"> */}
-        {/* <div className="bg-white"> */}
         {step === 1 && (
           <div className="space-y-4 py-10">
             <p>Name</p>
@@ -82,7 +94,7 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
             <div className="flex items-center justify-end space-x-2">
               <Button
                 className="flex items-center gap-2"
-                // onClick={() => setStep(3)}
+                onClick={handleDownload}
               >
                 Download <Download />
               </Button>
@@ -92,24 +104,4 @@ export default function QrModal({ isOpen, onClose }: QrModalProps) {
       </DialogContent>
     </Dialog>
   );
-}
-
-{
-  /* <div className="relative h-8 bg-black/5">
-          <div className="absolute top-0 right-0 left-0 h-4 bg-white">
-            <svg
-              viewBox="0 0 400 16"
-              className="h-full w-full"
-              preserveAspectRatio="none"
-            >
-              <path
-                d="M0,16 Q10,0 20,16 Q30,0 40,16 Q50,0 60,16 Q70,0 80,16 Q90,0 100,16 Q110,0 120,16 Q130,0 140,16 Q150,0 160,16 Q170,0 180,16 Q190,0 200,16 Q210,0 220,16 Q230,0 240,16 Q250,0 260,16 Q270,0 280,16 Q290,0 300,16 Q310,0 320,16 Q330,0 340,16 Q350,0 360,16 Q370,0 380,16 Q390,0 400,16 L400,16 L0,16 Z"
-                fill="#374151"
-              />
-            </svg>
-          </div>
-        </div> */
-}
-{
-  /* </div> */
 }

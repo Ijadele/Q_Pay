@@ -20,6 +20,10 @@ import { toast } from "sonner";
 
 const QrManagement = () => {
   const [openModal, setOpenModal] = useState(false);
+  const [viewQr, setViewQr] = useState<{
+    name: string;
+    qr_data: string;
+  } | null>(null);  
   const { data: qrData, isLoading } = useGetQrs();
   const { mutate: deleteQr, isPending: deleting } = useDeleteQr();
 
@@ -33,7 +37,7 @@ const QrManagement = () => {
   return (
     <main>
       <Navbar title="QR Management" />
-      <QrModal isOpen={openModal} onClose={() => setOpenModal(false)} />
+      <QrModal isOpen={openModal} onClose={() => {setOpenModal(false); setViewQr(null);}} viewQr={viewQr} />
 
       <section className="space-y-4 p-4 py-6 md:px-8 md:pr-12">
         <div className="mb-5 flex items-center justify-between">
@@ -86,8 +90,12 @@ const QrManagement = () => {
                     </TableCell>
                     <TableCell>
                       <Link
-                        href={qr.qr_data}
-                        target="_blank"
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setViewQr({ name: qr.name, qr_data: qr.qr_data });
+                          setOpenModal(true);
+                        }}
                         className="text-primary underline"
                       >
                         View
