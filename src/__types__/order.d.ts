@@ -48,7 +48,7 @@ export interface OrderProduct {
   
   // For creating orders
  export interface CreateOrderType {
-  order_name: string;
+  order_name?: string;
   total_amount: number;
   products: {
     product_id: string;
@@ -60,7 +60,14 @@ export interface OrderProduct {
   // for updating orders
   export interface UpdateOrderStatusType {
   id: string;
-  status: string;
+  order_name?: string;
+  products: {
+    product_id: string;
+    quantity: number;
+  }[];
+  status?: string;
+  total_amount: number;
+  qr_id: string;
 }
 
   

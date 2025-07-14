@@ -94,10 +94,8 @@ export const useUpdateOrderStatus = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["update-order-status"],
-    mutationFn: async ({ id, status }: UpdateOrderStatusType) => {
-      const response = await axios.put<{ data: Order }>(`order/${id}/status`, {
-        status,
-      });
+    mutationFn: async (data : UpdateOrderStatusType) => {
+      const response = await axios.put<{ data: Order }>(`order/${data.id}`, data);
       return response.data;
     },
     onSuccess: () => {

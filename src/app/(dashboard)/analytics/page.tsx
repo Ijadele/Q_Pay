@@ -27,7 +27,7 @@ const Analyticpage = () => {
 
   return <div>
     <Navbar title="Analytics" />
-    <div className="px-4 md:px-8 lg:px-12 py-6 space-y-4">
+    <div className="px-4 md:px-8 py-6 space-y-4">
       <h2 className="text-md font-semibold text-gray-800">Reports Overview</h2>
 
       <div className="flex flex-col gap-8 sm:flex-row sm:justify-between">

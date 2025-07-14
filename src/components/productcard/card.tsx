@@ -27,7 +27,7 @@ const stats: InventoryStat[] = [
     subtitle: "Last 7 days",
     extra: "N0",
     extraLabel: "Revenue",
-    color: "text-orange-500",
+    color: "text-orange-600",
   },
   {
     title: "Top Selling",
@@ -35,7 +35,7 @@ const stats: InventoryStat[] = [
     subtitle: "Last 7 days",
     extra: "N0",
     extraLabel: "Cost",
-    color: "text-purple-600",
+    color: "text-green-600",
   },
   {
     title: "Low Stocks",
@@ -43,7 +43,7 @@ const stats: InventoryStat[] = [
     subtitle: "Ordered",
     extra: "0",
     extraLabel: "Not in stock",
-    color: "text-red-500",
+    color: "text-red-600",
   },
 ];
 
@@ -55,7 +55,7 @@ const InventoryStatCard: React.FC<{
   <li className="flex-grow">
     <Card className={clsx("border-gray-200", !isLast && "border-r-2")}>
       <CardContent className="flex flex-col items-start gap-2 py-2 text-left">
-        <h3 className={clsx("text-sm font-semibold", stat.color)}>
+        <h3 className={clsx("text-sm font-semibold w-full text-left md:text-center", stat.color)}>
           {stat.title}
         </h3>
 
