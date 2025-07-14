@@ -17,15 +17,18 @@ import { useGetQrs, useDeleteQr } from "@/services/qr";
 import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
+import { OrderActionMenu } from "@/components/order/OrderActionMenu";
 
 const QrManagement = () => {
   const [openModal, setOpenModal] = useState(false);
   const [viewQr, setViewQr] = useState<{
+    id: string;
     name: string;
     qr_data: string;
-  } | null>(null);  
+  } | null>(null);
+  const [editMode, setEditMode] = useState(false);
   const { data: qrData, isLoading } = useGetQrs();
-  const { mutate: deleteQr, isPending: deleting } = useDeleteQr();
+  const { mutate: deleteQr } = useDeleteQr();
 
   const handleDeleteClick = (id: string) => {
     deleteQr(id, {
@@ -37,13 +40,13 @@ const QrManagement = () => {
   return (
     <main>
       <Navbar title="QR Management" />
-      <QrModal isOpen={openModal} onClose={() => {setOpenModal(false); setViewQr(null);}} viewQr={viewQr} />
+      <QrModal isOpen={openModal} onClose={() => {setOpenModal(false); setViewQr(null);}} viewQr={viewQr} editmode={editMode} />
 
       <section className="space-y-4 p-4 py-6 md:px-8 md:pr-12">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-medium">QR Code Generator</h2>
 
-          <Button className="rounded-xl" onClick={() => setOpenModal(true)}>
+          <Button className="rounded-xl" onClick={() => {setViewQr(null); setOpenModal(true)}}>
             + Generate a QR Code
           </Button>
         </div>
@@ -91,26 +94,25 @@ const QrManagement = () => {
                     <TableCell>
                       <Link
                         href="#"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setViewQr({ name: qr.name, qr_data: qr.qr_data });
-                          setOpenModal(true);
-                        }}
                         className="text-primary underline"
                       >
-                        View
+                        Link URL
                       </Link>
                     </TableCell>
                     <TableCell>
-                      <Button
-                        variant="destructive"
-                        size="icon"
-                        className="rounded-none bg-transparent text-red-500 hover:bg-gray-100"
-                        onClick={() => handleDeleteClick(qr.id)}
-                        disabled={deleting}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <OrderActionMenu
+                        onEdit={() => {
+                          setViewQr({ id: qr.id, name: qr.name, qr_data: qr.qr_data });
+                          setEditMode(true);
+                          setOpenModal(true);
+                        }}
+                        onDelete={() => handleDeleteClick(qr.id)}
+                        onView={() => {
+                          setViewQr({ id: qr.id, name: qr.name, qr_data: qr.qr_data });
+                          setEditMode(false);
+                          setOpenModal(true);
+                        }}
+                      />
                     </TableCell>
                   </TableRow>
                 ))

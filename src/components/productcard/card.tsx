@@ -15,12 +15,12 @@ type InventoryStat = {
 
 // Mock Data
 const stats: InventoryStat[] = [
-  {
-    title: "Categories",
-    value: 0,
-    subtitle: "Last 7 days",
-    color: "text-blue-600",
-  },
+  // {
+  //   title: "Categories",
+  //   value: 0,
+  //   subtitle: "Last 7 days",
+  //   color: "text-blue-600",
+  // },
   {
     title: "Total Products",
     value: 0,
@@ -55,7 +55,7 @@ const InventoryStatCard: React.FC<{
   <li className="flex-grow">
     <Card className={clsx("border-gray-200", !isLast && "border-r-2")}>
       <CardContent className="flex flex-col items-start gap-2 py-2 text-left">
-        <h3 className={clsx("text-sm font-semibold w-full text-left md:text-center", stat.color)}>
+        <h3 className={clsx("text-sm font-semibold w-full text-center", stat.color)}>
           {stat.title}
         </h3>
 
@@ -87,10 +87,10 @@ const InventoryStatCard: React.FC<{
 const InventoryStats = () => {
   return (
     <section className="w-full rounded-xl bg-white px-6 py-3 shadow-md">
-      <h2 className="mb-1 text-lg font-semibold text-gray-800">
+      {/* <h2 className="mb-1 text-lg font-semibold text-gray-800">
         Overall Inventory
-      </h2>
-      <ul className="grid grid-cols-1 gap-18 sm:grid-cols-2 lg:grid-cols-4">
+      </h2> */}
+      <ul className="grid grid-cols-1 gap-18 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map((stat, index) => (
           <InventoryStatCard
             key={index}

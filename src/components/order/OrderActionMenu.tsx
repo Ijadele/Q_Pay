@@ -10,9 +10,10 @@ import { EllipsisVertical, X } from "lucide-react";
 interface OrderActionMenuProps {
   onEdit: () => void;
   onDelete: () => void;
+  onView?: () => void; // Optional view action
 }
 
-export function OrderActionMenu({ onEdit, onDelete }: OrderActionMenuProps) {
+export function OrderActionMenu({ onEdit, onDelete, onView }: OrderActionMenuProps) {
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -38,6 +39,16 @@ export function OrderActionMenu({ onEdit, onDelete }: OrderActionMenuProps) {
             <X className="text-muted-foreground h-4 w-4 cursor-pointer" />
           </PopoverClose>
         </div>
+
+        {onView && (
+          <button
+            onClick={onView}
+            className="text-foreground hover:bg-muted w-full cursor-pointer px-4 py-2 text-left text-sm"
+          >
+            View
+          </button>
+        )}
+        
         <button
           onClick={onDelete}
           className="text-foreground hover:bg-muted w-full cursor-pointer px-4 py-2 text-left text-sm"
