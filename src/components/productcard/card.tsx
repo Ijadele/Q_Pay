@@ -46,7 +46,7 @@ const InventoryStatCard: React.FC<{
   stat: InventoryStat;
 }> = ({ stat }) => (
   <li className="flex-grow">
-    <Card className={clsx("border-gray-200 px-8 py-4 rounded hover:shadow-md transition-all duration-200 shadow-sm")}>
+    <Card className={clsx("border-gray-200 px-8 py-4 rounded-2xl hover:shadow-md shadow-sm")}>
       <CardContent className="flex flex-col items-start gap-2 py-2 text-left">
         <h3 className={clsx("text-sm font-semibold w-full text-center", stat.color)}>
           {stat.title}
@@ -80,15 +80,11 @@ const InventoryStatCard: React.FC<{
 const InventoryStats = () => {
   return (
     <section className="">
-      {/* <h2 className="mb-1 text-lg font-semibold text-gray-800">
-        Overall Inventory
-      </h2> */}
       <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map((stat, index) => (
           <InventoryStatCard
             key={index}
             stat={stat}
-            // isLast={index === stats.length - 1}
           />
         ))}
       </ul>
