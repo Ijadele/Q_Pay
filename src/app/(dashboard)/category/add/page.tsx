@@ -74,9 +74,9 @@ const AddCategory = () => {
 
   return (
     <div>
-      <Navbar title="Products" />
+      <Navbar title="Category" />
       <div className="p-6">
-        <h2 className="pb-8 text-xl font-semibold text-gray-800">Category</h2>
+        {/* <h2 className="pb-8 text-xl font-semibold text-gray-800">Category</h2> */}
 
         <form
           onSubmit={handleSubmit}
