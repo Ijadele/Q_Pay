@@ -72,7 +72,7 @@ const InventoryStats = () => {
                 currency: "NGN",
               }) || "₦0",
             extraLabel: "Revenue",
-            color: "text-orange-500",
+            color: "text-orange-600",
           }}
         />
         <InventoryStatCard
@@ -86,7 +86,7 @@ const InventoryStats = () => {
                 currency: "NGN",
               }) || "₦0",
             extraLabel: "Revenue",
-            color: "text-orange-500",
+            color: "text-green-600",
           }}
         />
         <InventoryStatCard
@@ -96,7 +96,7 @@ const InventoryStats = () => {
             subtitle: "Ordered",
             extra: productStat?.lowStocks.notInStock.toString(),
             extraLabel: "Not In Stock",
-            color: "text-orange-500",
+            color: "text-red-600",
           }}
         />
       </ul>
