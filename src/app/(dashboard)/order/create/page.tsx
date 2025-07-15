@@ -1,87 +1,117 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import {
   useCreateOrder,
-  useGetOrderById
+  useGetOrderById,
+  useUpdateOrderStatus,
 } from "@/services/order";
 import { useGetInventories } from "@/services/products/inventory";
 import Navbar from "@/components/layout/navbar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { PlusCircle, Loader2 } from "lucide-react";
+  Command,
+  CommandGroup,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Loader2, ChevronDown, MinusCircle, PlusCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useGetQrs } from "@/services/qr";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const AddOrderPage = () => {
   const router = useRouter();
-  const { orderId } = useParams();
+  const searchParams = useSearchParams(); // ✅ works only in client components
+  const orderId = searchParams.get("id"); // ✅ safely get query param
   const isEditing = !!orderId;
 
   const { data: inventoriesData, isLoading: loadingInventories } =
     useGetInventories();
   const { data: qrData } = useGetQrs();
-  const { data: existingOrderData, isLoading: loadingOrder } = useGetOrderById(orderId as string);
+  const { data: existingOrderData, isLoading: loadingOrder } =
+    useGetOrderById(orderId || "");
   const { mutateAsync: createOrder } = useCreateOrder();
+  const { mutateAsync: updateOrder } = useUpdateOrderStatus();
 
   const [formData, setFormData] = useState({
-    inventory: [{ product_id: "", quantity: 1 }],
+    inventory: [] as { product_id: string; quantity: number }[],
     order_name: "",
     qr_id: "",
   });
-
   const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // Populate form data if editing an existing order
   useEffect(() => {
-    if (isEditing && existingOrderData) {
-      setFormData({
-        inventory: existingOrderData.orderProducts.map((item) => ({
-          product_id: item.product.id,
-          quantity: item.quantity,
-        })),
-        order_name: existingOrderData.order_name,
-        qr_id: existingOrderData.qr_id ?? "",
-      });
-    }
-  }, [isEditing, existingOrderData]);
+  if ( existingOrderData && inventoriesData && qrData) {
+    setFormData({
+      inventory: existingOrderData.orderProducts.map((item) => ({
+        product_id: item.product.id,
+        quantity: item.quantity,
+      })),
+      order_name: existingOrderData.order_name,
+      qr_id: existingOrderData.qr?.id || existingOrderData.qr_id || "",
+    });
+  }
+}, [existingOrderData, inventoriesData, qrData]);
+
 
   const handleChange = (name: string, value: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleInventoryChange = (
-    index: number,
-    field: "product_id" | "quantity",
-    value: string | number,
-  ) => {
-    const updated = [...formData.inventory];
-    updated[index] = {
-      ...updated[index],
-      [field]: field === "quantity" ? Number(value) : value,
-    };
-    setFormData((prev) => ({ ...prev, inventory: updated }));
+  const toggleInventorySelection = (productId: string) => {
+    setFormData((prev) => {
+      const exists = prev.inventory.find((item) => item.product_id === productId);
+      if (exists) {
+        return {
+          ...prev,
+          inventory: prev.inventory.filter((item) => item.product_id !== productId),
+        };
+      } else {
+        return {
+          ...prev,
+          inventory: [...prev.inventory, { product_id: productId, quantity: 1 }],
+        };
+      }
+    });
   };
 
-  const addInventoryRow = () => {
-    setFormData((prev) => ({
-      ...prev,
-      inventory: [...prev.inventory, { product_id: "", quantity: 1 }],
-    }));
+  const updateInventoryQuantity = (productId: string, delta: number) => {
+    setFormData((prev) => {
+      const inventoryList = inventoriesData?.data.inventory || [];
+      const maxQuantity = inventoryList.find((inv) => inv.product.id === productId)?.quantity || 0;
+
+      const updated = prev.inventory.map((item) =>
+        item.product_id === productId
+          ? { ...item, quantity: Math.max(1, Math.min(item.quantity + delta, maxQuantity)) }
+          : item
+      );
+      return { ...prev, inventory: updated };
+    });
   };
+
+  const getQuantity = (productId: string) => {
+    return formData.inventory.find((i) => i.product_id === productId)?.quantity || 0;
+  };
+
+   const selectedNames = inventoriesData?.data.inventory
+    .filter((inv) => formData.inventory.some((i) => i.product_id === inv.product.id))
+    .map((inv) => {
+    const qty = formData.inventory.find((i) => i.product_id === inv.product.id)?.quantity;
+    return `${inv.product.name} (Qty: ${qty})`;
+  }) || [];
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!formData.qr_id || !formData.inventory.length) {
       toast.error("Please fill in all required fields.");
       return;
@@ -93,19 +123,19 @@ const AddOrderPage = () => {
       const selectedInventories = formData.inventory.map(
         ({ product_id, quantity }) => {
           const found = inventoryList.find(
-            (inv) => inv.product.id === product_id,
+            (inv) => inv.product.id === product_id
           );
           return {
             product_id,
             quantity,
             price: found?.product.price || 0,
           };
-        },
+        }
       );
 
       const totalAmount = selectedInventories.reduce(
         (acc, item) => acc + item.quantity * item.price,
-        0,
+        0
       );
 
       const payload = {
@@ -115,17 +145,17 @@ const AddOrderPage = () => {
           product_id,
           quantity,
         })),
-        qr_id: formData.qr_id,
+        qr_id: formData.qr_id,    
       };
 
       if (isEditing) {
-        // await updateOrder({ id: orderId as string, ...payload });
+        await updateOrder({id: orderId, ...payload});
         toast.success("Order updated successfully!");
       } else {
         await createOrder(payload);
         toast.success("Order created successfully!");
-        router.push("/order");
       }
+      router.push("/order");
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -152,64 +182,104 @@ const AddOrderPage = () => {
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-6 rounded-lg bg-white p-8"
+          className="space-y-6 rounded-lg bg-white p-8 shadow-md"
         >
-          {/* Inventory Select */}
-          <div className="space-y-4">
-            <Label className="text-sm font-medium text-gray-800">
-              Inventory
-            </Label>
-            {formData.inventory.map((item, index) => (
-              <div key={index} className="grid grid-cols-2 gap-4">
-                {/* Inventory Item */}
-                <Select
-                  onValueChange={(value) =>
-                    handleInventoryChange(index, "product_id", value)
-                  }
-                  value={item.product_id}
-                >
-                  <SelectTrigger className="border-gray-400">
-                    <SelectValue placeholder="Select item" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {inventoriesData?.data.inventory.map((inv) => (
-                      <SelectItem key={inv.id} value={inv.product.id}>
-                        {inv.product.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+          {/* Inventory Selection using command ui */}
+          <div className="space-y-2">
+            <Label className="text-sm font-medium text-gray-800">Inventory</Label>
+            <Popover open={open} onOpenChange={setOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  ref={triggerRef}
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={open}
+                  className="mt-2 w-full justify-between border-gray-400"
+                  >
+                    <span className={selectedNames.length > 0 ? "opacity-100" : "opacity-50"}>
+                      {selectedNames.length > 0
+                        ? selectedNames.map((name, idx) => (
+                            <span key={idx}>
+                              {name}
+                              {idx < selectedNames.length - 1 ? ", " : ""}
+                            </span>
+                          ))
+                        : "Select inventory"}
+                    </span>
+                  <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+                <Command>
+                  <CommandGroup>
+                    {inventoriesData?.data.inventory.map((inv) => {
+                      const isSelected = formData.inventory.some(
+                        (i) => i.product_id === inv.product.id
+                      );
+                      const available = inv.quantity;
+                      const currentQty = getQuantity(inv.product.id);
+                      return (
+                        <div
+                          key={inv.id}
+                          className="flex items-center justify-between rounded-md px-4 py-2"
+                        >
+                          <div className="flex items-center gap-3">
+                            <Checkbox
+                              checked={isSelected}
+                              onCheckedChange={() => toggleInventorySelection(inv.product.id)}
+                              className="data-[state=checked]:bg-primary data-[state=checked]:text-white border-gray-300"
+                            />
 
-                {/* Quantity */}
-                <Input
-                  type="number"
-                  placeholder="Qty"
-                  min={1}
-                  value={item.quantity}
-                  onChange={(e) =>
-                    handleInventoryChange(index, "quantity", e.target.value)
-                  }
-                />
-              </div>
-            ))}
-
-            <Button
-              type="button"
-              variant="outline"
-              className="mt-2 text-sm"
-              onClick={addInventoryRow}
-            >
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add More Items
-            </Button>
+                            <span className="text-sm font-medium text-gray-800">
+                              {inv.product.name}
+                            </span>
+                            {available === 0 && (
+                              <span className="ml-2 text-xs text-red-500">(Out of stock)</span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              className="rounded-full p-1 hover:bg-gray-200 disabled:opacity-50"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                updateInventoryQuantity(inv.product.id, -1);
+                              }}
+                              disabled={!isSelected || currentQty <= 0}
+                            >
+                              <MinusCircle className="h-6 w-6 text-gray-600" />
+                            </button>
+                            <span className="w-4 text-center text-sm">
+                              {currentQty}
+                            </span>
+                            <button
+                              type="button"
+                              className="rounded-full p-1 hover:bg-gray-200 disabled:opacity-50"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                updateInventoryQuantity(inv.product.id, 1);
+                              }}
+                              disabled={!isSelected || currentQty >= available }
+                            >
+                              <PlusCircle className="h-6 w-6 text-gray-600" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </CommandGroup>
+                </Command>
+              </PopoverContent>
+            </Popover>
           </div>
-
+          
           {/* QR Select */}
           <div>
             <Label className="text-sm font-medium text-gray-800">QR Code</Label>
             <Select
+              key={formData.qr_id} // Reset select when qr_id changes
               onValueChange={(value) => handleChange("qr_id", value)}
-              value={formData.qr_id}
+              value={formData.qr_id || ""}
             >
               <SelectTrigger className="mt-2 w-full border-gray-400">
                 <SelectValue placeholder="Select QR code" />
@@ -220,10 +290,15 @@ const AddOrderPage = () => {
                     {qr.name}
                   </SelectItem>
                 ))}
+                
+                {!qrData?.data?.some((qr) => qr.id === formData.qr_id) && formData.qr_id && (
+                  <SelectItem value={formData.qr_id} disabled>
+                    QR (Unavailable)
+                  </SelectItem>
+                )}
               </SelectContent>
             </Select>
           </div>
-
           {/* Submit Button */}
           <div className="flex justify-end pt-4">
             <Button
@@ -233,6 +308,8 @@ const AddOrderPage = () => {
             >
               {loading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : isEditing ? (
+                "Update Order"
               ) : (
                 "Add New Order"
               )}

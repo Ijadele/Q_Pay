@@ -38,7 +38,7 @@ const DashboardPage = () => {
     <div>
       <Navbar title="Dashboard" />
 
-      <div className="px-4 py-6 md:px-8 lg:px-12 space-y-6">
+      <div className="px-4 py-6 md:px-8 space-y-6">
         <h2 className="text-md font-semibold text-gray-800">Reports Overview</h2>
 
         {/* Top Summary Cards */}

@@ -67,13 +67,9 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   //eslint-disable-next-line
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [showBulkEditModal, setShowBulkEditModal] = useState(false);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [receiptOrder, setReceiptOrder] = useState<string | null>(null);
 
@@ -102,13 +98,6 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
   const totalPages = Math.ceil(totalCount / limit);
 
   const { mutate: deleteOrder } = useDeleteOrder();
-  const updateOrderStatus = useUpdateOrderStatus();
-
-  const toggleCheckbox = (id: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
-    );
-  };
 
    const handleDeleteClick = (id: string) => {
     setSelectedOrderId(id);
@@ -116,23 +105,14 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
   };
 
   const handleConfirmDelete = () => {
-    if (!selectedOrderId && selectedIds.length === 0) return;
-    const idsToDelete = selectedOrderId ? [selectedOrderId] : selectedIds;
-    Promise.all(
-      idsToDelete.map(
-        (id) =>
-          new Promise((resolve) => {
-            deleteOrder(id, {
-              onSuccess: () => resolve(true),
-            });
-          }),
-      ),
-    ).then(() => {
-      refetch();
-      setShowDeleteModal(false);
-      setShowSuccessModal(true);
-      setSelectedIds([]);
-      setSelectedOrderId(null);
+    if (!selectedOrderId) return;
+    deleteOrder(selectedOrderId, {
+      onSuccess: () => {
+        refetch();
+        setShowDeleteModal(false);
+        setShowSuccessModal(true);
+        setSelectedOrderId(null);
+      },
     });
   };
 
@@ -218,14 +198,13 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead />
                     {[
                       "Order Date",
                       "Items",
                       "QR Code",
                       "Order Total",
                       "Status",
-                      "",
+                      "Receipt",
                       "Actions"
                     ].map((header) => (
                       <TableHead key={header} className="text-center">
@@ -237,7 +216,7 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                 <TableBody className="*:text-center">
                   {isLoading ? (
                     <TableRow>
-                      <TableCell colSpan={8}>
+                      <TableCell colSpan={7}>
                         <div className="flex items-center justify-center py-4">
                           <Loader2 className="animate-spin" />
                         </div>
@@ -246,7 +225,7 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                   ) : visibleOrders.length === 0 ? (
                     <TableRow>
                       <TableCell
-                        colSpan={8}
+                        colSpan={7}
                         className="text-muted-foreground py-10 text-center"
                       >
                         No results found for your search/filter.
@@ -255,13 +234,6 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                   ) : (
                     visibleOrders.map((order) => (
                       <TableRow key={order.id}>
-                        <TableCell>
-                          <input
-                            type="checkbox"
-                            checked={selectedIds.includes(order.id)}
-                            onChange={() => toggleCheckbox(order.id)}
-                          />
-                        </TableCell>
                         <TableCell>
                           {new Date(order.createdAt).toLocaleDateString(
                             "en-GB",
@@ -273,13 +245,22 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                           )}
                         </TableCell>
                         <TableCell>
-                          {order.orderProducts.map((op, i) => (
-                            <div key={i}>
-                              {op.product?.name ?? "Unnamed Product"}
-                            </div>
-                          ))}
+                          {(() => {
+                            const names = order.orderProducts.map((op) => op.product?.name ?? "Unnamed Product");
+                            const display = names.slice(0, 2).join(", ");
+                            const extra = names.length > 2 ? "..." : "";
+                            const fullList = names.join(", ");
+                            return (
+                              <div title={fullList} className="truncate max-w-[200px]">
+                                {display}
+                                {extra && `, ${extra}`}
+                              </div>
+                            );
+                          })()}
                         </TableCell>
-                        <TableCell>{order.qr?.name}</TableCell>
+                        <TableCell>
+                          {order.qr?.name || "No QR Code"}
+                        </TableCell>
                         <TableCell>
                           ₦
                           {order.total_amount.toLocaleString("en-NG", {
@@ -328,71 +309,12 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
               description="Delete Successful"
               buttonText="Ok! Got it"
             />
-            <EditOrderStatusDialog
-              open={showEditModal}
-              onClose={() => setShowEditModal(false)}
-              currentStatus={selectedOrder?.status || ""}
-              onUpdate={(status) => {
-                if (!selectedOrder || !status) return;
-                updateOrderStatus.mutate(
-                  { id: selectedOrder.id, status },
-                  {
-                    onSuccess: () => {
-                      setShowEditModal(false);
-                      refetch();
-                    },
-                  },
-                );
-              }}
-            />
-            <BulkEditOrderStatusDialog
-              open={showBulkEditModal}
-              onClose={() => setShowBulkEditModal(false)}
-              selectedIds={selectedIds}
-              onUpdate={(status) => {
-                Promise.all(
-                  selectedIds.map(
-                    (id) =>
-                      new Promise((resolve) => {
-                        updateOrderStatus.mutate(
-                          { id, status },
-                          {
-                            onSuccess: () => resolve(true),
-                          },
-                        );
-                      }),
-                  ),
-                ).then(() => {
-                  setShowBulkEditModal(false);
-                  refetch();
-                });
-              }}
-            />
           </>
         )}
       </div>
       {!compact && (
         <div className="flex items-center justify-between pt-4">
-          {selectedIds.length > 0 ? (
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowBulkEditModal(true)}
-              >
-                <Pencil className="h-4 w-4" /> Edit
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowDeleteModal(true)}
-              >
-                <Trash2 className="h-4 w-4" /> Delete
-              </Button>
-            </div>
-          ) : (
-            <div />
-          )}
+          <div />
 
           <div className="text-muted-foreground flex items-center gap-2 text-sm">
             <p>
