@@ -58,13 +58,13 @@ const AddCategory = () => {
           data: formData,
         });
         toast.success("Category updated successfully!");
-        window.location.href = "/products/category";
+        window.location.href = "/category";
         return;
       }
 
       await createCategory(formData);
       toast.success("Category created successfully!");
-      window.location.href = "/products/category";
+      window.location.href = "/category";
     } catch (error) {
       toast.error((error as Error).message);
     } finally {

@@ -105,7 +105,7 @@ const ItemCategoryPage = () => {
               </svg>
             </div>
             <Button className="bg-primary text-white">
-              <Link href="/products/category/add">Add Category</Link>
+              <Link href="/category/add">Add Category</Link>
             </Button>
           </div>
         </div>
@@ -138,7 +138,7 @@ const ItemCategoryPage = () => {
                   <TableCell className="text-center">
                     <OrderActionMenu
                       onEdit={() => {
-                        window.location.href = `/products/category/add?id=${item.id}`;
+                        window.location.href = `/category/add?id=${item.id}`;
                       }}
                       onDelete={() => handleDeleteClick(item.id)}
                     />

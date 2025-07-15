@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Loader2, PlusCircle, Trash2 } from "lucide-react";
+import { Loader2, PlusCircle } from "lucide-react";
 import React, { useState } from "react";
 import QrModal from "./qr-modal";
 import { useGetQrs, useDeleteQr } from "@/services/qr";
@@ -40,13 +40,26 @@ const QrManagement = () => {
   return (
     <main>
       <Navbar title="QR Management" />
-      <QrModal isOpen={openModal} onClose={() => {setOpenModal(false); setViewQr(null);}} viewQr={viewQr} editmode={editMode} />
+      <QrModal
+        isOpen={openModal}
+        onClose={() => {
+          setOpenModal(false);
+          setViewQr(null);
+        }}
+        viewQr={viewQr}
+        editmode={editMode}
+      />
 
       <section className="space-y-4 p-4 py-6 md:px-8 md:pr-12">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-medium">QR Code Generator</h2>
 
-          <Button className="rounded-xl" onClick={() => {setViewQr(null); setOpenModal(true)}}>
+          <Button
+            onClick={() => {
+              setViewQr(null);
+              setOpenModal(true);
+            }}
+          >
             + Generate a QR Code
           </Button>
         </div>
@@ -73,7 +86,10 @@ const QrManagement = () => {
                 </TableRow>
               ) : qrData?.data.length ? (
                 qrData.data.map((qr) => (
-                  <TableRow key={qr.id} className="border-b *:px-4 *:py-2 *:text-center">
+                  <TableRow
+                    key={qr.id}
+                    className="border-b *:px-4 *:py-2 *:text-center"
+                  >
                     <TableCell>
                       <Image
                         src={qr.qr_data}
@@ -92,23 +108,28 @@ const QrManagement = () => {
                       })}
                     </TableCell>
                     <TableCell>
-                      <Link
-                        href="#"
-                        className="text-primary underline"
-                      >
+                      <Link href="#" className="text-primary underline">
                         Link URL
                       </Link>
                     </TableCell>
                     <TableCell>
                       <OrderActionMenu
                         onEdit={() => {
-                          setViewQr({ id: qr.id, name: qr.name, qr_data: qr.qr_data });
+                          setViewQr({
+                            id: qr.id,
+                            name: qr.name,
+                            qr_data: qr.qr_data,
+                          });
                           setEditMode(true);
                           setOpenModal(true);
                         }}
                         onDelete={() => handleDeleteClick(qr.id)}
                         onView={() => {
-                          setViewQr({ id: qr.id, name: qr.name, qr_data: qr.qr_data });
+                          setViewQr({
+                            id: qr.id,
+                            name: qr.name,
+                            qr_data: qr.qr_data,
+                          });
                           setEditMode(false);
                           setOpenModal(true);
                         }}
@@ -118,7 +139,7 @@ const QrManagement = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-6">
+                  <TableCell colSpan={5} className="py-6 text-center">
                     No QR codes found.
                   </TableCell>
                 </TableRow>

@@ -162,7 +162,7 @@ export function AppSidebar({
                 label={item.title}
                 href={item.url}
                 currentPath={pathName}
-                sublink={item.sublink}
+                // sublink={item.sublink}
               />
             ))}
           </div>

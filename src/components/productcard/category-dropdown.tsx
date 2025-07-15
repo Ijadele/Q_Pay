@@ -31,7 +31,7 @@ export function CategoriesDropdown({
   const router = useRouter();
 
   const handleNavigation = () => {
-    router.push("/products/category/add");
+    router.push("/category/add");
     onclose();
   };
 
