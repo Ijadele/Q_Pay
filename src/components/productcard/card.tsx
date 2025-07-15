@@ -59,14 +59,46 @@ const InventoryStats = () => {
   const { data: productStat } = useGetProductStat();
 
   return (
-    <section className="">
-      <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {stats.map((stat, index) => (
-          <InventoryStatCard
-            key={index}
-            stat={stat}
-          />
-        ))}
+    <section className="">   
+      <ul className="grid grid-cols-1 gap-18 sm:grid-cols-2 lg:grid-cols-3">
+        <InventoryStatCard
+          stat={{
+            title: "Total Products",
+            value: productStat?.totalProducts.count || 0,
+            subtitle: productStat?.totalProducts.period || "Last 7 days",
+            extra:
+              productStat?.totalProducts.revenue?.toLocaleString("en-NG", {
+                style: "currency",
+                currency: "NGN",
+              }) || "₦0",
+            extraLabel: "Revenue",
+            color: "text-orange-500",
+          }}
+        />
+        <InventoryStatCard
+          stat={{
+            title: "Top Selling",
+            value: productStat?.topSelling.count || 0,
+            subtitle: productStat?.topSelling.period || "Last 7 days",
+            extra:
+              productStat?.topSelling.cost.toLocaleString("en-NG", {
+                style: "currency",
+                currency: "NGN",
+              }) || "₦0",
+            extraLabel: "Revenue",
+            color: "text-orange-500",
+          }}
+        />
+        <InventoryStatCard
+          stat={{
+            title: "Low Stocks",
+            value: productStat?.lowStocks.ordered || 0,
+            subtitle: "Ordered",
+            extra: productStat?.lowStocks.notInStock.toString(),
+            extraLabel: "Not In Stock",
+            color: "text-orange-500",
+          }}
+        />
       </ul>
     </section>
   );
