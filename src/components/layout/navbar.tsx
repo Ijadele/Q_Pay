@@ -9,7 +9,7 @@ interface NavbarProps {
 
 const Navbar = ({ title }: NavbarProps) => {
   return (
-    <header className="flex items-center justify-between p-4 md:px-8 md:pr-12">
+    <header className="flex items-center justify-between p-4 md:px-8">
       <button className="md:hidden">
         <FcMenu size={30} className="text-black" color="black" />
       </button>

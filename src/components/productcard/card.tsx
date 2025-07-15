@@ -1,6 +1,7 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { useGetProductStat } from "@/services/products/products";
 import clsx from "clsx"; // Install with `npm i clsx` or `yarn add clsx`
 
 // Type definition for inventory stats
@@ -13,34 +14,6 @@ type InventoryStat = {
   color: string;
 };
 
-// Mock Data
-const stats: InventoryStat[] = [
-  {
-    title: "Total Products",
-    value: 0,
-    subtitle: "Last 7 days",
-    extra: "N0",
-    extraLabel: "Revenue",
-    color: "text-orange-600",
-  },
-  {
-    title: "Top Selling",
-    value: 0,
-    subtitle: "Last 7 days",
-    extra: "N0",
-    extraLabel: "Cost",
-    color: "text-green-600",
-  },
-  {
-    title: "Low Stocks",
-    value: 0,
-    subtitle: "Ordered",
-    extra: "0",
-    extraLabel: "Not in stock",
-    color: "text-red-600",
-  },
-];
-
 // Extracted Inventory Card Component
 const InventoryStatCard: React.FC<{
   stat: InventoryStat;
@@ -48,7 +21,12 @@ const InventoryStatCard: React.FC<{
   <li className="flex-grow">
     <Card className={clsx("border-gray-200 px-8 py-4 rounded-2xl hover:shadow-md shadow-sm")}>
       <CardContent className="flex flex-col items-start gap-2 py-2 text-left">
-        <h3 className={clsx("text-sm font-semibold w-full text-center", stat.color)}>
+        <h3
+          className={clsx(
+            "w-full text-center text-sm font-semibold",
+            stat.color,
+          )}
+        >
           {stat.title}
         </h3>
 
@@ -78,6 +56,8 @@ const InventoryStatCard: React.FC<{
 
 // Inventory Stats Component
 const InventoryStats = () => {
+  const { data: productStat } = useGetProductStat();
+
   return (
     <section className="">
       <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">

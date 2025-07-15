@@ -1,13 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
-  Pencil,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -80,7 +74,7 @@ const ItemCategoryPage = () => {
 
   return (
     <div>
-      <Navbar title="Product Categories" />
+      <Navbar title="Categories" />
       <div className="p-6">
         {/* Header */}
         <div className="mb-4 flex items-center justify-between">
@@ -111,7 +105,7 @@ const ItemCategoryPage = () => {
               </svg>
             </div>
             <Button className="bg-primary text-white">
-              <Link href="/products/category/add">Add Category</Link>
+              <Link href="/category/add">Add Category</Link>
             </Button>
           </div>
         </div>
@@ -144,7 +138,7 @@ const ItemCategoryPage = () => {
                   <TableCell className="text-center">
                     <OrderActionMenu
                       onEdit={() => {
-                        window.location.href = `/products/category/add?id=${item.id}`;
+                        window.location.href = `/category/add?id=${item.id}`;
                       }}
                       onDelete={() => handleDeleteClick(item.id)}
                     />

@@ -58,13 +58,13 @@ const AddCategory = () => {
           data: formData,
         });
         toast.success("Category updated successfully!");
-        window.location.href = "/products/category";
+        window.location.href = "/category";
         return;
       }
 
       await createCategory(formData);
       toast.success("Category created successfully!");
-      window.location.href = "/products/category";
+      window.location.href = "/category";
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -74,9 +74,9 @@ const AddCategory = () => {
 
   return (
     <div>
-      <Navbar title="Products" />
+      <Navbar title="Category" />
       <div className="p-6">
-        <h2 className="pb-8 text-xl font-semibold text-gray-800">Category</h2>
+        {/* <h2 className="pb-8 text-xl font-semibold text-gray-800">Category</h2> */}
 
         <form
           onSubmit={handleSubmit}
