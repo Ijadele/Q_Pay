@@ -60,7 +60,7 @@ const InventoryStats = () => {
 
   return (
     <section className="">   
-      <ul className="grid grid-cols-1 gap-18 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
         <InventoryStatCard
           stat={{
             title: "Total Products",
