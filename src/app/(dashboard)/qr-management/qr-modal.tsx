@@ -21,11 +21,16 @@ interface QrModalProps {
   editmode?: boolean;
 }
 
-export default function QrModal({ isOpen, onClose, viewQr, editmode }: QrModalProps) {
+export default function QrModal({
+  isOpen,
+  onClose,
+  viewQr,
+  editmode,
+}: QrModalProps) {
   const [qrName, setQrName] = useState("");
   const [step, setStep] = useState(1); // Step to track the QR code generation process
   const [qrImageUrl, setQrImageUrl] = useState("");
-  const [isEditing, setIsEditing] = useState(false);  
+  const [isEditing, setIsEditing] = useState(false);
 
   const { mutateAsync: createQr } = useCreateQr();
   const { mutateAsync: updateQr } = useUpdateQr();
@@ -37,7 +42,7 @@ export default function QrModal({ isOpen, onClose, viewQr, editmode }: QrModalPr
       setStep(2);
       setIsEditing(editmode ?? false);
     }
-  }, [viewQr]);
+  }, [viewQr, editmode]);
 
   const handleGenerateQrCode = async () => {
     if (!qrName.trim()) {
@@ -69,7 +74,7 @@ export default function QrModal({ isOpen, onClose, viewQr, editmode }: QrModalPr
     }
   };
 
- const handleDownload = () => {
+  const handleDownload = () => {
     const link = document.createElement("a");
     link.href = qrImageUrl;
     link.download = `${qrName}.png`;
@@ -100,7 +105,7 @@ export default function QrModal({ isOpen, onClose, viewQr, editmode }: QrModalPr
             </div>
           </div>
         )}
-        {step === 2 &&  !isEditing && (
+        {step === 2 && !isEditing && (
           <div className="flex flex-col items-center space-y-2 py-10">
             <p className="text-2xl font-bold text-gray-900">Scan to Pay</p>
             <Image
@@ -134,7 +139,9 @@ export default function QrModal({ isOpen, onClose, viewQr, editmode }: QrModalPr
               className="mb-6 rounded-lg"
             />
             <div className="mb-2 w-full text-left">
-              <label className="text-sm font-medium text-gray-800">Edit Name</label>
+              <label className="text-sm font-medium text-gray-800">
+                Edit Name
+              </label>
             </div>
             <Input
               className="mb-6 w-full rounded-lg border border-gray-300 px-4 py-2 text-sm"

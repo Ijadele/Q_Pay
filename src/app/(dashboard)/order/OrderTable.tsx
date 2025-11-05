@@ -19,17 +19,11 @@ import {
   ChevronRight,
   Filter,
   Loader2,
-  Pencil,
   Plus,
   ReceiptText,
   Search,
-  Trash2,
 } from "lucide-react";
-import {
-  useDeleteOrder,
-  useGetOrders,
-  useUpdateOrderStatus,
-} from "@/services/order";
+import { useDeleteOrder, useGetOrders } from "@/services/order";
 import { StatusBadge } from "@/components/order/StatusBadge";
 import ReusableModal from "@/components/productcard/ReusableModal";
 import DeleteConfirmationModal from "@/components/productcard/DeleteconfirmationalModal";
@@ -41,8 +35,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FilterToolbar } from "@/components/order/filters/FilterToolbar";
-import { EditOrderStatusDialog } from "@/components/order/EditOrderStatus";
-import { BulkEditOrderStatusDialog } from "@/components/order/BulkEditOrderStatus";
 import { Order } from "@/__types__/order";
 import ReceiptModal from "@/components/order/ReceiptModal";
 import { OrderActionMenu } from "@/components/order/OrderActionMenu";
@@ -65,8 +57,6 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
   const limit = 10;
   const { page, search, status, categoryIds, startDate, endDate } = filters;
 
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  //eslint-disable-next-line
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -99,7 +89,7 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
 
   const { mutate: deleteOrder } = useDeleteOrder();
 
-   const handleDeleteClick = (id: string) => {
+  const handleDeleteClick = (id: string) => {
     setSelectedOrderId(id);
     setShowDeleteModal(true);
   };
@@ -205,7 +195,7 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                       "Order Total",
                       "Status",
                       "Receipt",
-                      "Actions"
+                      "Actions",
                     ].map((header) => (
                       <TableHead key={header} className="text-center">
                         {header}
@@ -246,21 +236,24 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                         </TableCell>
                         <TableCell>
                           {(() => {
-                            const names = order.orderProducts.map((op) => op.product?.name ?? "Unnamed Product");
+                            const names = order.orderProducts.map(
+                              (op) => op.product?.name ?? "Unnamed Product",
+                            );
                             const display = names.slice(0, 2).join(", ");
                             const extra = names.length > 2 ? "..." : "";
                             const fullList = names.join(", ");
                             return (
-                              <div title={fullList} className="truncate max-w-[200px]">
+                              <div
+                                title={fullList}
+                                className="max-w-[200px] truncate"
+                              >
                                 {display}
                                 {extra && `, ${extra}`}
                               </div>
                             );
                           })()}
                         </TableCell>
-                        <TableCell>
-                          {order.qr?.name || "No QR Code"}
-                        </TableCell>
+                        <TableCell>{order.qr?.name || "No QR Code"}</TableCell>
                         <TableCell>
                           ₦
                           {order.total_amount.toLocaleString("en-NG", {
@@ -277,7 +270,9 @@ export default function OrderTable({ compact = false }: OrderTableProps) {
                         </TableCell>
                         <TableCell>
                           <OrderActionMenu
-                            onEdit={() => router.push(`/order/create?id=${order.id}`)}
+                            onEdit={() =>
+                              router.push(`/order/create?id=${order.id}`)
+                            }
                             onDelete={() => handleDeleteClick(order.id)}
                           />
                         </TableCell>

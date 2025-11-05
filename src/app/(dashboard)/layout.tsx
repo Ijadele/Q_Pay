@@ -1,7 +1,6 @@
 import DashboardLayout from "@/components/dashboard/dashboard-layout";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+// import { cookies } from "next/headers";
 
 export const metadata: Metadata = {
   title: "Qorepay qr",
@@ -13,11 +12,12 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const cookie = (await cookies()).get("token");
+  // Commented out auth redirect to allow viewing dashboard pages without login.
+  // const cookie = (await cookies()).get("token");
 
-  if (!cookie) {
-    redirect("/");
-  }
+  // if (!cookie) {
+  //   redirect("/");
+  // }
 
   return (
     <html lang="en">

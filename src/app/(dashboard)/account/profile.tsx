@@ -86,11 +86,11 @@ export default function ProfileUpdateForm() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block mb-1 font-medium text-sm">First Name</label>
-            <Input name="firstName" value={form.first_name} onChange={handleChange} placeholder="Josh" className="bg-gray-100 border border-gray-300"/>
+            <Input name="first_name" value={form.first_name} onChange={handleChange} placeholder="Josh" className="bg-gray-100 border border-gray-300"/>
           </div>
           <div>
             <label className="block mb-1 font-medium text-sm">Last Name</label>
-            <Input name="lastName" value={form.last_name} onChange={handleChange} placeholder="Warren" className="bg-gray-100 border border-gray-300" />
+            <Input name="last_name" value={form.last_name} onChange={handleChange} placeholder="Warren" className="bg-gray-100 border border-gray-300" />
           </div>
         </div>
 
