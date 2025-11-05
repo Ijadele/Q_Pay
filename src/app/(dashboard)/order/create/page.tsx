@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import {
   useCreateOrder,
   useGetOrderById,
@@ -11,10 +11,7 @@ import { useGetInventories } from "@/services/products/inventory";
 import Navbar from "@/components/layout/navbar";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import {
-  Command,
-  CommandGroup,
-} from "@/components/ui/command";
+import { Command, CommandGroup } from "@/components/ui/command";
 import {
   Popover,
   PopoverContent,
@@ -23,10 +20,24 @@ import {
 import { Loader2, ChevronDown, MinusCircle, PlusCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useGetQrs } from "@/services/qr";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 
-const AddOrderPage = () => {
+function LoadingSpinner() {
+  return (
+    <div className="flex h-[50vh] w-full items-center justify-center">
+      <Loader2 className="h-8 w-8 animate-spin" />
+    </div>
+  );
+}
+
+function OrderForm() {
   const router = useRouter();
   const searchParams = useSearchParams(); // ✅ works only in client components
   const orderId = searchParams.get("id"); // ✅ safely get query param
@@ -35,8 +46,9 @@ const AddOrderPage = () => {
   const { data: inventoriesData, isLoading: loadingInventories } =
     useGetInventories();
   const { data: qrData } = useGetQrs();
-  const { data: existingOrderData, isLoading: loadingOrder } =
-    useGetOrderById(orderId || "");
+  const { data: existingOrderData, isLoading: loadingOrder } = useGetOrderById(
+    orderId || "",
+  );
   const { mutateAsync: createOrder } = useCreateOrder();
   const { mutateAsync: updateOrder } = useUpdateOrderStatus();
 
@@ -50,18 +62,17 @@ const AddOrderPage = () => {
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-  if ( existingOrderData && inventoriesData && qrData) {
-    setFormData({
-      inventory: existingOrderData.orderProducts.map((item) => ({
-        product_id: item.product.id,
-        quantity: item.quantity,
-      })),
-      order_name: existingOrderData.order_name,
-      qr_id: existingOrderData.qr?.id || existingOrderData.qr_id || "",
-    });
-  }
-}, [existingOrderData, inventoriesData, qrData]);
-
+    if (existingOrderData && inventoriesData && qrData) {
+      setFormData({
+        inventory: existingOrderData.orderProducts.map((item) => ({
+          product_id: item.product.id,
+          quantity: item.quantity,
+        })),
+        order_name: existingOrderData.order_name,
+        qr_id: existingOrderData.qr?.id || existingOrderData.qr_id || "",
+      });
+    }
+  }, [existingOrderData, inventoriesData, qrData]);
 
   const handleChange = (name: string, value: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -69,16 +80,23 @@ const AddOrderPage = () => {
 
   const toggleInventorySelection = (productId: string) => {
     setFormData((prev) => {
-      const exists = prev.inventory.find((item) => item.product_id === productId);
+      const exists = prev.inventory.find(
+        (item) => item.product_id === productId,
+      );
       if (exists) {
         return {
           ...prev,
-          inventory: prev.inventory.filter((item) => item.product_id !== productId),
+          inventory: prev.inventory.filter(
+            (item) => item.product_id !== productId,
+          ),
         };
       } else {
         return {
           ...prev,
-          inventory: [...prev.inventory, { product_id: productId, quantity: 1 }],
+          inventory: [
+            ...prev.inventory,
+            { product_id: productId, quantity: 1 },
+          ],
         };
       }
     });
@@ -87,28 +105,42 @@ const AddOrderPage = () => {
   const updateInventoryQuantity = (productId: string, delta: number) => {
     setFormData((prev) => {
       const inventoryList = inventoriesData?.data.inventory || [];
-      const maxQuantity = inventoryList.find((inv) => inv.product.id === productId)?.quantity || 0;
+      const maxQuantity =
+        inventoryList.find((inv) => inv.product.id === productId)?.quantity ||
+        0;
 
       const updated = prev.inventory.map((item) =>
         item.product_id === productId
-          ? { ...item, quantity: Math.max(1, Math.min(item.quantity + delta, maxQuantity)) }
-          : item
+          ? {
+              ...item,
+              quantity: Math.max(
+                1,
+                Math.min(item.quantity + delta, maxQuantity),
+              ),
+            }
+          : item,
       );
       return { ...prev, inventory: updated };
     });
   };
 
   const getQuantity = (productId: string) => {
-    return formData.inventory.find((i) => i.product_id === productId)?.quantity || 0;
+    return (
+      formData.inventory.find((i) => i.product_id === productId)?.quantity || 0
+    );
   };
 
-   const selectedNames = inventoriesData?.data.inventory
-    .filter((inv) => formData.inventory.some((i) => i.product_id === inv.product.id))
-    .map((inv) => {
-    const qty = formData.inventory.find((i) => i.product_id === inv.product.id)?.quantity;
-    return `${inv.product.name} (Qty: ${qty})`;
-  }) || [];
-
+  const selectedNames =
+    inventoriesData?.data.inventory
+      .filter((inv) =>
+        formData.inventory.some((i) => i.product_id === inv.product.id),
+      )
+      .map((inv) => {
+        const qty = formData.inventory.find(
+          (i) => i.product_id === inv.product.id,
+        )?.quantity;
+        return `${inv.product.name} (Qty: ${qty})`;
+      }) || [];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,19 +155,19 @@ const AddOrderPage = () => {
       const selectedInventories = formData.inventory.map(
         ({ product_id, quantity }) => {
           const found = inventoryList.find(
-            (inv) => inv.product.id === product_id
+            (inv) => inv.product.id === product_id,
           );
           return {
             product_id,
             quantity,
             price: found?.product.price || 0,
           };
-        }
+        },
       );
 
       const totalAmount = selectedInventories.reduce(
         (acc, item) => acc + item.quantity * item.price,
-        0
+        0,
       );
 
       const payload = {
@@ -145,11 +177,11 @@ const AddOrderPage = () => {
           product_id,
           quantity,
         })),
-        qr_id: formData.qr_id,    
+        qr_id: formData.qr_id,
       };
 
       if (isEditing) {
-        await updateOrder({id: orderId, ...payload});
+        await updateOrder({ id: orderId, ...payload });
         toast.success("Order updated successfully!");
       } else {
         await createOrder(payload);
@@ -186,7 +218,9 @@ const AddOrderPage = () => {
         >
           {/* Inventory Selection using command ui */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-gray-800">Inventory</Label>
+            <Label className="text-sm font-medium text-gray-800">
+              Inventory
+            </Label>
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger asChild>
                 <Button
@@ -195,17 +229,21 @@ const AddOrderPage = () => {
                   role="combobox"
                   aria-expanded={open}
                   className="mt-2 w-full justify-between border-gray-400"
+                >
+                  <span
+                    className={
+                      selectedNames.length > 0 ? "opacity-100" : "opacity-50"
+                    }
                   >
-                    <span className={selectedNames.length > 0 ? "opacity-100" : "opacity-50"}>
-                      {selectedNames.length > 0
-                        ? selectedNames.map((name, idx) => (
-                            <span key={idx}>
-                              {name}
-                              {idx < selectedNames.length - 1 ? ", " : ""}
-                            </span>
-                          ))
-                        : "Select inventory"}
-                    </span>
+                    {selectedNames.length > 0
+                      ? selectedNames.map((name, idx) => (
+                          <span key={idx}>
+                            {name}
+                            {idx < selectedNames.length - 1 ? ", " : ""}
+                          </span>
+                        ))
+                      : "Select inventory"}
+                  </span>
                   <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
                 </Button>
               </PopoverTrigger>
@@ -214,7 +252,7 @@ const AddOrderPage = () => {
                   <CommandGroup>
                     {inventoriesData?.data.inventory.map((inv) => {
                       const isSelected = formData.inventory.some(
-                        (i) => i.product_id === inv.product.id
+                        (i) => i.product_id === inv.product.id,
                       );
                       const available = inv.quantity;
                       const currentQty = getQuantity(inv.product.id);
@@ -226,15 +264,19 @@ const AddOrderPage = () => {
                           <div className="flex items-center gap-3">
                             <Checkbox
                               checked={isSelected}
-                              onCheckedChange={() => toggleInventorySelection(inv.product.id)}
-                              className="data-[state=checked]:bg-primary data-[state=checked]:text-white border-gray-300"
+                              onCheckedChange={() =>
+                                toggleInventorySelection(inv.product.id)
+                              }
+                              className="data-[state=checked]:bg-primary border-gray-300 data-[state=checked]:text-white"
                             />
 
                             <span className="text-sm font-medium text-gray-800">
                               {inv.product.name}
                             </span>
                             {available === 0 && (
-                              <span className="ml-2 text-xs text-red-500">(Out of stock)</span>
+                              <span className="ml-2 text-xs text-red-500">
+                                (Out of stock)
+                              </span>
                             )}
                           </div>
                           <div className="flex items-center gap-2">
@@ -259,7 +301,7 @@ const AddOrderPage = () => {
                                 e.stopPropagation();
                                 updateInventoryQuantity(inv.product.id, 1);
                               }}
-                              disabled={!isSelected || currentQty >= available }
+                              disabled={!isSelected || currentQty >= available}
                             >
                               <PlusCircle className="h-6 w-6 text-gray-600" />
                             </button>
@@ -272,7 +314,7 @@ const AddOrderPage = () => {
               </PopoverContent>
             </Popover>
           </div>
-          
+
           {/* QR Select */}
           <div>
             <Label className="text-sm font-medium text-gray-800">QR Code</Label>
@@ -290,12 +332,13 @@ const AddOrderPage = () => {
                     {qr.name}
                   </SelectItem>
                 ))}
-                
-                {!qrData?.data?.some((qr) => qr.id === formData.qr_id) && formData.qr_id && (
-                  <SelectItem value={formData.qr_id} disabled>
-                    QR (Unavailable)
-                  </SelectItem>
-                )}
+
+                {!qrData?.data?.some((qr) => qr.id === formData.qr_id) &&
+                  formData.qr_id && (
+                    <SelectItem value={formData.qr_id} disabled>
+                      QR (Unavailable)
+                    </SelectItem>
+                  )}
               </SelectContent>
             </Select>
           </div>
@@ -319,6 +362,12 @@ const AddOrderPage = () => {
       </div>
     </div>
   );
-};
+}
 
-export default AddOrderPage;
+export default function OrderPage() {
+  return (
+    <Suspense fallback={<LoadingSpinner />}>
+      <OrderForm />
+    </Suspense>
+  );
+}

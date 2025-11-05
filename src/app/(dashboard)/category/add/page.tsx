@@ -12,31 +12,38 @@ import {
 } from "@/services/products/category";
 import { Loader2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-const AddCategory = () => {
+function LoadingSpinner() {
+  return (
+    <div className="flex h-[50vh] w-full items-center justify-center">
+      <Loader2 className="h-8 w-8 animate-spin" />
+    </div>
+  );
+}
+
+function CategoryForm() {
   const { mutateAsync: createCategory } = useCreateCategory();
   const { mutateAsync: updateCategory } = useUpdateCategory();
   const [loading, setLoading] = useState(false);
-
-  const id = useSearchParams()?.get("id");
-
-  const { data: category } = useGetCategoryById(id ? id : "");
+  const searchParams = useSearchParams();
+  const id = searchParams?.get("id") || "";
+  const { data: categoryData } = useGetCategoryById(id);
 
   const [formData, setFormData] = useState({
-    name: category?.name || "",
-    description: category?.description || "",
+    name: "",
+    description: "",
   });
 
   useEffect(() => {
-    if (category) {
+    if (categoryData) {
       setFormData({
-        name: category?.name || "",
-        description: category?.description || "",
+        name: categoryData.name || "",
+        description: categoryData.description || "",
       });
     }
-  }, [category]);
+  }, [categoryData]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -137,6 +144,12 @@ const AddCategory = () => {
       </div>
     </div>
   );
-};
+}
 
-export default AddCategory;
+export default function AddCategoryPage() {
+  return (
+    <Suspense fallback={<LoadingSpinner />}>
+      <CategoryForm />
+    </Suspense>
+  );
+}
